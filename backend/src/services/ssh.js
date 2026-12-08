@@ -107,6 +107,63 @@ async function fetchRemotePath(ssh, remotePath) {
   return { localPath: tmpFile, isDirectory, remoteSize };
 }
 
+// Ouvre une lecture en flux continu d'un fichier ou dossier distant :
+// aucun fichier temporaire, aucune limite de taille (sauvegardes planifiées > 1 To).
+// Retourne { iterable, isDirectory, size } — size est exacte pour un fichier,
+// estimée (taille non compressée, du -sk) pour un dossier.
+async function openRemoteReadStream(ssh, remotePath) {
+  const safe = assertSafePath(remotePath);
+  const statOut = await executeCommand(ssh, `stat --printf="%F\\n%s" ${shellQuote(safe)} 2>/dev/null || echo "NOT_FOUND"`);
+  if (statOut === 'NOT_FOUND' || statOut.trim() === '') {
+    throw Object.assign(new Error(`Chemin distant introuvable : ${safe}`), { status: 404 });
+  }
+  const [fileType = '', sizeLine = '0'] = statOut.split('\n');
+  const isDirectory = fileType.includes('directory');
+
+  if (!isDirectory) {
+    // Flux brut via « cat » : bien plus rapide que la lecture SFTP bloc par bloc
+    const iterable = await execStream(ssh, `cat -- ${shellQuote(safe)}`, 'cat');
+    return { iterable, isDirectory: false, size: parseInt(sizeLine, 10) || 0 };
+  }
+
+  const duOut = await executeCommand(ssh, `du -sk ${shellQuote(safe)} 2>/dev/null | cut -f1 || echo 0`);
+  const size = (parseInt(duOut, 10) || 0) * 1024;
+  const iterable = await execStream(
+    ssh,
+    `tar -czf - -C ${shellQuote(path.posix.dirname(safe))} ${shellQuote(path.posix.basename(safe))}`,
+    'tar',
+  );
+  return { iterable, isDirectory: true, size };
+}
+
+// Exécute une commande distante et renvoie sa sortie standard en flux (contre-pression
+// respectée). Lève une erreur en fin de flux si la commande échoue : une copie
+// incomplète ne doit jamais être enregistrée comme sauvegarde valide.
+async function execStream(ssh, command, label) {
+  const channel = await new Promise((resolve, reject) => {
+    ssh.connection.exec(command, (err, ch) => (err ? reject(err) : resolve(ch)));
+  });
+  let stderr = '';
+  channel.stderr.on('data', (d) => { stderr += d.toString(); });
+  const exited = new Promise((resolve) => {
+    channel.on('exit', (code) => resolve(code));
+    channel.on('close', () => resolve(null));
+  });
+  async function* output() {
+    let completed = false;
+    try {
+      for await (const chunk of channel) yield chunk;
+      completed = true;
+    } finally {
+      // Interruption (annulation, erreur en aval) : fermer le canal distant
+      if (!completed) channel.destroy?.();
+    }
+    const code = await exited;
+    if (code !== 0) throw new Error(`${label} distant en échec (code ${code}) : ${stderr.trim().slice(0, 300)}`);
+  }
+  return output();
+}
+
 // Calcule le hash SHA-256 d'un fichier distant
 async function remoteHash(ssh, remotePath) {
   const safe = assertSafePath(remotePath);
@@ -144,6 +201,7 @@ module.exports = {
   connect,
   closeConnection,
   fetchRemotePath,
+  openRemoteReadStream,
   remoteHash,
   executeCommand,
   shellQuote,
