@@ -325,8 +325,10 @@ async function deployNode(options, onEvent) {
     return { success: true };
 
   } catch (err) {
-    logger.error(`[node-deployer] Erreur : ${err.message}`);
-    onEvent({ step: 'error', label: 'Erreur', progress: 0, error: err.message, log: `ERREUR : ${err.message}` });
+    // execSync(... 2>&1) met la vraie cause dans err.stdout, pas dans err.message
+    const detail = err.stdout ? `${err.message}\n${err.stdout.toString().trim().split('\n').slice(-10).join('\n')}` : err.message;
+    logger.error(`[node-deployer] Erreur : ${detail}`);
+    onEvent({ step: 'error', label: 'Erreur', progress: 0, error: detail, log: `ERREUR : ${detail}` });
     return { success: false, error: err.message };
   }
 }

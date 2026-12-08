@@ -239,6 +239,8 @@ services:
       JWT_EXPIRY: 15m
       JWT_REFRESH_EXPIRY: 7d
       MASTER_KEY: ${MASTER_KEY}
+      # Requis par node-deployer pour que les nœuds IPFS Cluster additionnels rejoignent cluster0
+      CLUSTER_SECRET: ${CLUSTER_SECRET}
       FABRIC_WALLET_ABS_PATH: /securebackup/wallet
       FABRIC_CRYPTO_PATH: /securebackup/network/crypto-config
       FABRIC_PEER_HOST: peer0.org1.example.com
