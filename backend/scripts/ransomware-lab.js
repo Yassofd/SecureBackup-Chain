@@ -13,7 +13,7 @@
  *   - Fabric : un ledger immuable qui ancre le hash du fichier EN CLAIR
  *
  * Il reproduit exactement le pipeline de la route POST /api/backups :
- *     clair ──► AES-256-CBC (createEncryptStream) ──► octets stockés ("IPFS")
+ *     clair ──► SBC2 AES-256-GCM (createEncryptStream) ──► octets stockés ("IPFS")
  *     clair ──► SHA-256                            ──► hash ancré    ("Fabric")
  *
  * Lancer :  node scripts/ransomware-lab.js
@@ -96,7 +96,7 @@ function fabricVerifyIntegrity(backupId, providedHash) {
 // PIPELINE MÉTIER — fidèle à la route POST /api/backups
 // ═══════════════════════════════════════════════════════════════════════════
 async function backupFile(plainBuffer, fileName) {
-  // createEncryptStream hashe le CLAIR et chiffre en AES-256-CBC en 1 passe.
+  // createEncryptStream hashe le CLAIR et chiffre en SBC2 (AES-256-GCM segmenté, clé HKDF par fichier) en 1 passe.
   const { stream: encStream, getHash, getSize } = createEncryptStream(
     (async function* () { yield plainBuffer; })(),
     MASTER_KEY,
@@ -202,7 +202,7 @@ async function main() {
   if (!decryptedWithWrongKey || !decryptedWithWrongKey.includes(Buffer.from('Alice'))) {
     ok('Déchiffrement impossible sans le MASTER_KEY → pas de fuite exploitable.');
   }
-  proof('AES-256-CBC au repos : même à accès complet au stockage, les données restent illisibles.');
+  proof('AES-256-GCM authentifié au repos : même à accès complet au stockage, les données restent illisibles.');
 
   // ═════════════════════════════════════════════════════════════════════════
   hr();
