@@ -8,8 +8,18 @@ const bcrypt = require('bcryptjs');
 const db = require('../services/db');
 const { isInitialized, INIT_FILE } = require('../middleware/require-initialized');
 
+const authenticate = require('../middleware/auth');
+const requireRole = require('../middleware/role');
+
 const router = Router();
 const NETWORK_DIR = path.resolve(__dirname, '../../../network');
+
+// Routes sensibles du wizard : libres tant que le système n'est pas initialisé
+// (aucun utilisateur n'existe encore), réservées aux admins ensuite.
+function setupOrAdmin(req, res, next) {
+  if (!isInitialized()) return next();
+  authenticate(req, res, () => requireRole('admin')(req, res, next));
+}
 
 // ── Utilitaire : test TCP avec mesure de latence ──────────────────────────────
 function testPort(host, port, timeoutMs = 3000) {
@@ -48,7 +58,7 @@ router.get('/wizard', (req, res) => {
 // ── GET /api/setup/connectivity/stream ───────────────────────────────────────
 // SSE : teste en temps réel la connectivité vers les 3 nœuds Fabric
 // Query params : org1, org2, org3 (IPs/hostnames — défaut localhost)
-router.get('/connectivity/stream', (req, res) => {
+router.get('/connectivity/stream', setupOrAdmin, (req, res) => {
   const { org1 = 'localhost', org2 = 'localhost', org3 = 'localhost' } = req.query;
 
   res.setHeader('Content-Type', 'text/event-stream');
@@ -91,7 +101,7 @@ router.get('/connectivity/stream', (req, res) => {
 
 // ── GET /api/setup/connectivity ───────────────────────────────────────────────
 // Version one-shot (JSON) — pour les dashboards sans SSE
-router.get('/connectivity', async (req, res, next) => {
+router.get('/connectivity', setupOrAdmin, async (req, res, next) => {
   const { org1 = 'localhost', org2 = 'localhost', org3 = 'localhost' } = req.query;
 
   const checks = [
@@ -119,8 +129,8 @@ router.get('/connectivity', async (req, res, next) => {
 
 // ── GET /api/setup/download/node/:n ──────────────────────────────────────────
 // Télécharge le package tar.gz pour un nœud (docker-compose + wizard + certs)
-// Requiert l'auth (via le middleware de l'app)
-router.get('/download/node/:n', (req, res) => {
+// Requiert un admin une fois le système initialisé (contient les clés MSP)
+router.get('/download/node/:n', setupOrAdmin, (req, res) => {
   const { n } = req.params;
   if (!['1', '2', '3'].includes(n)) {
     return res.status(400).json({ error: 'Nœud invalide (1, 2 ou 3)' });
@@ -170,7 +180,7 @@ router.get('/download/node/:n', (req, res) => {
 });
 
 // ── POST /api/setup/test-server ───────────────────────────────────────────────
-router.post('/test-server', async (req, res) => {
+router.post('/test-server', setupOrAdmin, async (req, res) => {
   const { host, port } = req.body;
   if (!host || !port) return res.status(400).json({ error: 'host et port requis' });
   const result = await testPort(host, parseInt(port, 10));
