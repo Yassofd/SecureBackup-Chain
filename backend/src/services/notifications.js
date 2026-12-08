@@ -12,7 +12,7 @@ try {
       port: parseInt(process.env.SMTP_PORT || '587', 10),
       secure: process.env.SMTP_SECURE === 'true',
       auth: process.env.SMTP_USER
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD || process.env.SMTP_PASS }
         : undefined,
     });
   }
@@ -26,9 +26,13 @@ async function notify(userId, type, title, message) {
   }
 }
 
-async function notifyAdmins(type, title, message) {
+// excludeUserId : évite le doublon quand le destinataire direct est lui-même admin
+async function notifyAdmins(type, title, message, excludeUserId = null) {
   try {
-    const admins = await db.user.findMany({ where: { role: 'admin' }, select: { id: true } });
+    const admins = await db.user.findMany({
+      where: { role: 'admin', ...(excludeUserId ? { id: { not: excludeUserId } } : {}) },
+      select: { id: true },
+    });
     await Promise.all(admins.map((a) => notify(a.id, type, title, message)));
   } catch (err) {
     logger.warn('[notifications] notifyAdmins error', { err: err.message });

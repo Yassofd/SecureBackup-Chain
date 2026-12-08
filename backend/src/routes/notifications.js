@@ -10,11 +10,11 @@ router.use(authMiddleware);
 router.get('/', async (req, res, next) => {
   try {
     const notifications = await db.notification.findMany({
-      where: { userId: req.user.id },
+      where: { userId: req.user.sub },
       orderBy: { createdAt: 'desc' },
       take: 100,
     });
-    const unreadCount = notifications.filter((n) => !n.read).length;
+    const unreadCount = await db.notification.count({ where: { userId: req.user.sub, read: false } });
     res.json({ notifications, unreadCount });
   } catch (err) {
     next(err);
@@ -25,7 +25,7 @@ router.get('/', async (req, res, next) => {
 router.patch('/:id/read', async (req, res, next) => {
   try {
     await db.notification.updateMany({
-      where: { id: req.params.id, userId: req.user.id },
+      where: { id: req.params.id, userId: req.user.sub },
       data: { read: true },
     });
     res.json({ ok: true });
@@ -38,7 +38,7 @@ router.patch('/:id/read', async (req, res, next) => {
 router.patch('/read-all', async (req, res, next) => {
   try {
     await db.notification.updateMany({
-      where: { userId: req.user.id, read: false },
+      where: { userId: req.user.sub, read: false },
       data: { read: true },
     });
     res.json({ ok: true });
@@ -51,7 +51,7 @@ router.patch('/read-all', async (req, res, next) => {
 router.delete('/:id', async (req, res, next) => {
   try {
     await db.notification.deleteMany({
-      where: { id: req.params.id, userId: req.user.id },
+      where: { id: req.params.id, userId: req.user.sub },
     });
     res.json({ ok: true });
   } catch (err) {
