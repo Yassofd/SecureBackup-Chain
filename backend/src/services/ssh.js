@@ -8,6 +8,11 @@ const logger = require('../utils/logger');
 const FORBIDDEN_PATHS = ['/etc', '/root', '/var/log/auth.log', '/proc', '/sys', '/dev'];
 const MAX_SIZE_BYTES = 10 * 1024 * 1024 * 1024; // 10 Go
 
+// Échappement shell POSIX : entoure de quotes simples (aucune expansion $(), `, $VAR…)
+function shellQuote(value) {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
+
 function assertSafePath(remotePath) {
   const normalized = path.posix.normalize(remotePath);
   for (const forbidden of FORBIDDEN_PATHS) {
@@ -51,9 +56,9 @@ async function fetchDirectory(ssh, remotePath, localPath) {
   const dirName = path.posix.basename(remotePath);
   const remoteTar = `/tmp/securebackup_${Date.now()}.tar.gz`;
 
-  await executeCommand(ssh, `tar -czf ${remoteTar} -C ${remoteDir} ${dirName}`);
+  await executeCommand(ssh, `tar -czf ${shellQuote(remoteTar)} -C ${shellQuote(remoteDir)} ${shellQuote(dirName)}`);
   await ssh.getFile(localPath, remoteTar);
-  await executeCommand(ssh, `rm -f ${remoteTar}`);
+  await executeCommand(ssh, `rm -f ${shellQuote(remoteTar)}`);
 }
 
 async function pushFile(ssh, localPath, remotePath) {
@@ -77,7 +82,7 @@ async function fetchRemotePath(ssh, remotePath) {
   const safe = assertSafePath(remotePath);
 
   // Vérifier existence et type
-  const statOut = await executeCommand(ssh, `stat --printf="%F\\n%s" ${safe} 2>/dev/null || echo "NOT_FOUND"`);
+  const statOut = await executeCommand(ssh, `stat --printf="%F\\n%s" ${shellQuote(safe)} 2>/dev/null || echo "NOT_FOUND"`);
   if (statOut === 'NOT_FOUND' || statOut.trim() === '') {
     throw Object.assign(new Error(`Chemin distant introuvable : ${safe}`), { status: 404 });
   }
@@ -106,32 +111,32 @@ async function fetchRemotePath(ssh, remotePath) {
 async function remoteHash(ssh, remotePath) {
   const safe = assertSafePath(remotePath);
   // Pour un dossier, on hash le tar à la volée (sans le stocker)
-  const statOut = await executeCommand(ssh, `stat --printf="%F" ${safe} 2>/dev/null || echo "NOT_FOUND"`);
+  const statOut = await executeCommand(ssh, `stat --printf="%F" ${shellQuote(safe)} 2>/dev/null || echo "NOT_FOUND"`);
   if (statOut === 'NOT_FOUND') throw new Error(`Chemin distant introuvable : ${safe}`);
 
   let hashCmd;
   if (statOut.includes('directory')) {
-    hashCmd = `tar -czO -C ${path.posix.dirname(safe)} ${path.posix.basename(safe)} | sha256sum | cut -d' ' -f1`;
+    hashCmd = `tar -czO -C ${shellQuote(path.posix.dirname(safe))} ${shellQuote(path.posix.basename(safe))} | sha256sum | cut -d' ' -f1`;
   } else {
-    hashCmd = `sha256sum ${safe} | cut -d' ' -f1`;
+    hashCmd = `sha256sum ${shellQuote(safe)} | cut -d' ' -f1`;
   }
   return executeCommand(ssh, hashCmd);
 }
 
 async function checkDiskSpace(ssh, dirPath) {
-  const out = await executeCommand(ssh, `df -PB1 "${dirPath}" 2>/dev/null || df -PB1 /`);
+  const out = await executeCommand(ssh, `df -PB1 ${shellQuote(dirPath)} 2>/dev/null || df -PB1 /`);
   const dataLine = out.split('\n').find((l) => !l.startsWith('Filesystem'));
   if (!dataLine) throw new Error("Impossible de lire l'espace disque");
   return parseInt(dataLine.split(/\s+/)[3], 10);
 }
 
 async function remoteFileExists(ssh, remotePath) {
-  const result = await ssh.execCommand(`test -e "${remotePath}" && echo yes || echo no`);
+  const result = await ssh.execCommand(`test -e ${shellQuote(remotePath)} && echo yes || echo no`);
   return result.stdout.trim() === 'yes';
 }
 
 async function mkdirRemote(ssh, remotePath) {
-  await executeCommand(ssh, `mkdir -p "${remotePath}"`);
+  await executeCommand(ssh, `mkdir -p ${shellQuote(remotePath)}`);
 }
 
 module.exports = {
@@ -141,6 +146,7 @@ module.exports = {
   fetchRemotePath,
   remoteHash,
   executeCommand,
+  shellQuote,
   fetchFile,
   fetchDirectory,
   pushFile,

@@ -2,7 +2,7 @@
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 const SftpClient = require('ssh2-sftp-client');
 const logger = require('../utils/logger');
 
@@ -74,11 +74,14 @@ async function fetchRemotePath(sftp, remotePath) {
   const tmpFile = tmpBase + '.tmp';
 
   if (isDirectory) {
-    const tmpDir = tmpBase + '_dir';
+    // L'archive doit contenir le dossier sous son nom d'origine (comme en SSH)
+    const workDir = tmpBase + '_dir';
+    const dirName = path.posix.basename(safe) || 'racine';
+    const tmpDir = path.join(workDir, dirName);
     fs.mkdirSync(tmpDir, { recursive: true });
     await sftp.downloadDir(safe, tmpDir);
-    execSync(`tar -czf "${tmpFile}" -C "${path.dirname(tmpDir)}" "${path.basename(tmpDir)}"`);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    execFileSync('tar', ['-czf', tmpFile, '-C', workDir, dirName]);
+    fs.rmSync(workDir, { recursive: true, force: true });
   } else {
     await sftp.get(safe, tmpFile);
   }
