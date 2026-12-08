@@ -64,7 +64,8 @@ app.use('/api/health', healthRouter);
 // Toutes les autres routes nécessitent que le système soit initialisé
 app.use(requireInitialized);
 
-app.use('/api/auth', authLimiter, authRouter);
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth', authRouter);
 app.use('/api/backups', backupsRouter);
 app.use('/api/ssh-servers', sshServersRouter);
 app.use('/api/sftp-servers', sftpServersRouter);
