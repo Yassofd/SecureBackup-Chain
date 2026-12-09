@@ -30,9 +30,20 @@ const server = app.listen(PORT, async () => {
   require('./services/ipfs-peering').start();
   const snapshot = require('./services/snapshot');
   snapshot.start();
+  // Signatures post-quantiques ML-DSA-87 : rattrapage des sauvegardes non signées
+  const pqSignature = require('./services/pq-signature');
+  const fabric = require('./services/fabric');
+  // Fabric peut ne pas être prêt au démarrage : nouvel essai toutes les 30 s (10 max)
+  const runBackfill = (attempt = 1) => pqSignature.backfill(() => fabric.evaluateTransaction('getAllBackups'))
+    .catch((err) => {
+      if (attempt >= 10) return logger.error(`[pq-signature] Rattrapage abandonné : ${err.message}`);
+      logger.warn(`[pq-signature] Rattrapage différé (essai ${attempt}) : ${err.message}`);
+      setTimeout(() => runBackfill(attempt + 1), 30_000).unref();
+    });
+  setTimeout(runBackfill, 5_000).unref();
 });
 
-// Node.js 18 default requestTimeout is 5 minutes — kills large file uploads.
+// Node.js default requestTimeout is 5 minutes — kills large file uploads.
 // Disabled here; nginx proxy_read_timeout (3600s) is the effective limit.
 server.requestTimeout = 0;
 server.headersTimeout = 65000; // slightly above nginx keepalive_timeout (default 75s)

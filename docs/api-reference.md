@@ -47,10 +47,12 @@ Légende de la colonne « Accès » : **public** (sans jeton), **connecté** (to
 | Méthode | Chemin | Accès | Rôle |
 |---|---|---|---|
 | GET | `/` | connecté | Liste des sauvegardes (ledger), ordre chronologique |
-| GET | `/:id` | connecté | Métadonnées d'une sauvegarde |
+| GET | `/:id` | connecté | Métadonnées d'une sauvegarde + `pqSignature` (`valid` / `invalid` / `unsigned`, ML-DSA-87) |
+| GET | `/pq-public-keys` | connecté | Clés publiques ML-DSA-87 (PEM) pour vérification externe |
+| GET | `/:id/pq-signature` | connecté | Signature ML-DSA-87 brute + message canonique signé (base64) |
 | POST | `/` | admin, responsable | Upload `multipart/form-data` (champ `file`) : chiffrement SBC2 en flux, envoi IPFS, enregistrement Fabric → `201 { backupId, cid, txId }` |
 | POST | `/chunks/:uploadId` | admin, responsable | Upload par morceaux pour gros fichiers (en-têtes `x-chunk-index`, `x-total-chunks`, `x-filename`, `x-mime-type`) |
-| GET | `/:id/download` | admin, responsable | Télécharge et déchiffre le fichier (audit `BACKUP_READ`) |
+| GET | `/:id/download` | admin, responsable | Télécharge et déchiffre le fichier (audit `BACKUP_READ`) ; `422` si la signature ML-DSA-87 ne correspond pas au ledger |
 | POST | `/:id/verify` | connecté | Vérifie l'intégrité d'un fichier local (champ `file`) → `{ backupId, valid }` |
 | POST | `/remote` | admin, responsable | Sauvegarde depuis un serveur SSH |
 | POST | `/sftp-remote` | admin, responsable | Sauvegarde depuis un serveur SFTP |

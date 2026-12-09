@@ -56,3 +56,6 @@ network/docker-compose-node[2-9]*.yaml
 # Preuves générées par les labs anti-ransomware (rapports JSON + certificats PDF)
 backend/proofs/
 
+
+# Certificats TLS du frontend (générés ou fournis localement)
+certs/

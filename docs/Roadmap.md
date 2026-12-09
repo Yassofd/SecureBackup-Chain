@@ -46,6 +46,7 @@ Finitions, restauration distante, cluster IPFS et durcissement.
 - [x] **Phase 15** — [Restauration vers serveur distant](phases/phase-15.md)
 - [x] **Phase 16** — [Cluster IPFS et réplication](phases/phase-16.md)
 - [x] **Phase 17** — [Finitions et durcissement production](phases/phase-17.md)
+- [x] **Étape 17b** — [Cryptographie post-quantique (ML-DSA-87, TLS hybride ML-KEM, Node 24)](phases/phase-17b.md)
 
 ---
 

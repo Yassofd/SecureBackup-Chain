@@ -187,3 +187,31 @@ enum Role {
   responsable
   auditeur
 }
+
+// ── Signatures post-quantiques (étape 17b) ───────────────────────────────────
+// Clé de signature ML-DSA-87 (FIPS 204). La clé privée est chiffrée par MASTER_KEY.
+model PqSigningKey {
+  id            String   @id @db.VarChar(64)   // empreinte SHA-256 (16 hex) de la clé publique SPKI
+  algorithm     String   @db.VarChar(32)
+  publicKey     String   @map("public_key")        // SPKI DER base64
+  privateKeyEnc String   @map("private_key_enc")   // PKCS#8 DER base64, chiffré AES-256-GCM (MASTER_KEY)
+  active        Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  signatures BackupPqSignature[]
+
+  @@map("pq_signing_keys")
+}
+
+// Signature ML-DSA-87 des métadonnées d'une sauvegarde inscrites dans le ledger
+model BackupPqSignature {
+  backupId  String       @id @map("backup_id") @db.VarChar(255)
+  keyId     String       @map("key_id") @db.VarChar(64)
+  key       PqSigningKey @relation(fields: [keyId], references: [id])
+  algorithm String       @db.VarChar(32)
+  signature String       // base64
+  signedAt  DateTime     @default(now()) @map("signed_at")
+
+  @@index([keyId])
+  @@map("backup_pq_signatures")
+}

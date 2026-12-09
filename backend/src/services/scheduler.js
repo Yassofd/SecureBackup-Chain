@@ -4,6 +4,7 @@ const { randomUUID } = require('crypto');
 const path = require('path');
 const db = require('./db');
 const fabric = require('./fabric');
+const pqSignature = require('./pq-signature');
 const ipfs = require('./ipfs');
 const sshService  = require('./ssh');
 const sftpService = require('./sftp');
@@ -190,6 +191,7 @@ async function runSchedule(scheduleId) {
       'registerBackup',
       backupId, cid, fileName, localHash, String(size), mimeType,
     );
+    await pqSignature.signBackup(entry); // ML-DSA-87 (post-quantique)
 
     if (schedule.ownerId) {
       await db.backupOwnership.create({ data: { backupId: entry.backupId, userId: schedule.ownerId } });

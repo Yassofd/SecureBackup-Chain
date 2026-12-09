@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const fabric = require('../services/fabric');
+const pqSignature = require('../services/pq-signature');
 const ipfs = require('../services/ipfs');
 const busboy = require('busboy');
 const { sha256File, createEncryptStream, createDecryptStream } = require('../services/crypto');
@@ -84,6 +85,7 @@ router.post('/', requireRole('admin', 'responsable'), async (req, res, next) => 
             'registerBackup',
             backupId, cid, filename, fileHash, String(size), mimeType,
           );
+          await pqSignature.signBackup(entry); // ML-DSA-87 (post-quantique)
 
           await db.backupOwnership.create({ data: { backupId: entry.backupId, userId: req.user.sub } });
 
@@ -172,6 +174,7 @@ router.post(
         'registerBackup',
         backupId, cid, session.filename, fileHash, String(size), session.mimeType,
       );
+      await pqSignature.signBackup(entry); // ML-DSA-87 (post-quantique)
       await db.backupOwnership.create({ data: { backupId: entry.backupId, userId: session.userId } });
 
       const sizeFmt = size >= 1073741824
@@ -198,6 +201,7 @@ function isIntegrityError(err) {
 // renommage. Jamais de fichier complet en mémoire ni sur le disque local.
 // remote = { pushStream(stream, path), moveRemote(from, to), removeRemote(path) }
 async function restoreStreamTo(entry, remote, destFilePath) {
+  await pqSignature.assertNotTampered(entry); // métadonnées du ledger signées ML-DSA-87
   const partPath = `${destFilePath}.sbc-part`;
   const source = await ipfs.catStream(entry.cid);
   const dec = createDecryptStream(source, env.MASTER_KEY);
@@ -239,6 +243,38 @@ router.get('/', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// GET /api/backups/pq-public-keys — clés publiques ML-DSA-87 (vérification externe par un auditeur)
+router.get('/pq-public-keys', async (req, res, next) => {
+  try {
+    res.json({ algorithm: pqSignature.ALGORITHM, standard: 'NIST FIPS 204', keys: await pqSignature.getPublicKeys() });
+  } catch (err) { next(err); }
+});
+
+// GET /api/backups/:id/pq-signature — signature brute + message canonique (vérification externe)
+router.get('/:id/pq-signature', async (req, res, next) => {
+  try {
+    if (req.user.role === 'responsable') {
+      const own = await db.backupOwnership.findFirst({ where: { backupId: req.params.id, userId: req.user.sub } });
+      if (!own) return res.status(403).json({ error: 'Accès refusé' });
+    }
+    const entry = await fabric.evaluateTransaction('getBackup', req.params.id);
+    const row = await db.backupPqSignature.findUnique({ where: { backupId: req.params.id } });
+    if (!row) return res.status(404).json({ error: 'Sauvegarde non signée' });
+    res.json({
+      backupId: row.backupId,
+      algorithm: row.algorithm,
+      keyId: row.keyId,
+      signedAt: row.signedAt,
+      signature: row.signature,
+      message: pqSignature.canonicalMessage(entry).toString('base64'),
+      verification: await pqSignature.verifyBackup(entry),
+    });
+  } catch (err) {
+    if (err.message?.includes('introuvable')) return res.status(404).json({ error: err.message });
+    next(err);
+  }
+});
+
 // GET /api/backups/:id — tous les rôles (responsable : vérifie ownership)
 router.get('/:id', async (req, res, next) => {
   try {
@@ -250,7 +286,8 @@ router.get('/:id', async (req, res, next) => {
     }
 
     const entry = await fabric.evaluateTransaction('getBackup', req.params.id);
-    res.json(entry);
+    const pqSig = await pqSignature.verifyBackup(entry);
+    res.json({ ...entry, pqSignature: pqSig });
   } catch (err) {
     if (err.message?.includes('introuvable')) return res.status(404).json({ error: err.message });
     next(err);
@@ -290,6 +327,7 @@ router.get('/:id/download', requireRole('admin', 'responsable'), async (req, res
     }
 
     const entry = await fabric.evaluateTransaction('getBackup', req.params.id);
+    await pqSignature.assertNotTampered(entry); // 422 si la signature ML-DSA-87 ne correspond pas
     await fabric.submitTransaction('recordAuditEntry', 'BACKUP_READ', req.params.id, JSON.stringify({
       fileName: entry.fileName, userId: req.user.sub, userEmail: req.user.email,
     })).catch(() => {});
@@ -328,6 +366,7 @@ router.get('/:id/download', requireRole('admin', 'responsable'), async (req, res
     }
   } catch (err) {
     if (err.message?.includes('introuvable')) return res.status(404).json({ error: err.message });
+    if (err.status === 422 && !res.headersSent) return res.status(422).json({ error: err.message });
     next(err);
   }
 });
@@ -388,6 +427,7 @@ router.post('/remote', requireRole('admin', 'responsable'), async (req, res, nex
       'registerBackup',
       backupId, cid, fileName, localHash, String(size), mimeType,
     );
+    await pqSignature.signBackup(entry); // ML-DSA-87 (post-quantique)
 
     await db.backupOwnership.create({ data: { backupId: entry.backupId, userId: req.user.sub } });
     notify(req.user.sub, 'backup_success', 'Sauvegarde distante créée',
@@ -458,6 +498,7 @@ router.post('/sftp-remote', requireRole('admin', 'responsable'), async (req, res
       'registerBackup',
       backupId, cid, fileName, fileHash, String(size), mimeType,
     );
+    await pqSignature.signBackup(entry); // ML-DSA-87 (post-quantique)
 
     await db.backupOwnership.create({ data: { backupId: entry.backupId, userId: req.user.sub } });
 

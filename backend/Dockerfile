@@ -1,4 +1,5 @@
-FROM node:18-alpine
+# Alpine 3.24 : dernière version fournissant postgresql16-client (même majeure que le serveur)
+FROM node:24-alpine3.24
 
 # Client PostgreSQL de la même version majeure que le serveur (postgres:16-alpine) :
 # un pg_dump plus récent produit des dumps que le serveur refuse à la restauration.

@@ -17,6 +17,12 @@ Système de sauvegarde décentralisée combinant **Hyperledger Fabric** (blockch
   - Snapshots du ledger réels + export/import de configuration restaurable
   - Multi-org mono-hôte vérifié (3 orgs, bascule Raft) ; réplication IPFS corrigée (`network/ipfs-init`, `ipfs-peering.js`)
   - Le schéma est appliqué par `prisma db push` au démarrage (pas de migrations Prisma)
+- **Étape 17b complétée** : Cryptographie post-quantique ([docs/phases/phase-17b.md](docs/phases/phase-17b.md))
+  - Signature ML-DSA-87 (FIPS 204) de chaque sauvegarde — `services/pq-signature.js`, tables `pq_signing_keys` / `backup_pq_signatures`
+  - Vérification au téléchargement et à la restauration (`422` si métadonnées du ledger ≠ signées) ; rattrapage des anciennes sauvegardes au démarrage
+  - nginx : HTTPS TLS 1.3 uniquement, échange de clés hybride `X25519MLKEM768` (port `HTTPS_PORT`, défaut 8443 — le 443 de l'hôte sert un autre site)
+  - Backend et build frontend sous Node 24 LTS (OpenSSL 3.5 : ML-KEM / ML-DSA / SLH-DSA natifs)
+  - Non couvert : Fabric (ECDSA P-256) et SSH (`ssh2`) — dépendent des évolutions amont / phase 21
 - **Dernière phase complétée** : Résilience Raft multi-org (hors roadmap numérotée)
   - Cluster Raft 3 orderers (org1 + org2 + org3), voters=(1 2 3) confirmés
   - `extra_hosts: []` dans docker-compose.yml — suppression du bug DNS qui bloquait Raft en mono-hôte
@@ -71,7 +77,7 @@ docker compose down -v               # Arrêt + suppression des volumes
 |-----------|---------|-------|
 | Hyperledger Fabric | 2.5.4 | Binaires + images Docker |
 | Fabric CA | 1.5.7 | |
-| Node.js | 18+ LTS | |
+| Node.js | 24 LTS | OpenSSL 3.5 (ML-KEM, ML-DSA) |
 | IPFS (Kubo) | latest | Image `ipfs/kubo` |
 | IPFS Cluster | latest | Image `ipfs/ipfs-cluster` |
 | CouchDB | 3.3 | State database Fabric |
@@ -93,6 +99,7 @@ docker compose down -v               # Arrêt + suppression des volumes
 | IPFS Cluster | 9094 | HTTP API |
 | API backend | 3000 | HTTP |
 | Frontend dev | 5173 | HTTP |
+| Frontend (nginx) | 80 → 8443 | HTTP → HTTPS TLS 1.3 + X25519MLKEM768 |
 
 ## Règles strictes (Do / Don't)
 

@@ -16,6 +16,29 @@ function Field({ label, value }) {
   );
 }
 
+// Signature post-quantique ML-DSA-87 (FIPS 204) des métadonnées du ledger
+function PqSignatureField({ sig }) {
+  const s = sig?.status ?? 'unsigned';
+  const view = {
+    valid:    { cls: 'text-emerald-400', icon: <CheckCircle size={12} />,   text: 'Valide' },
+    invalid:  { cls: 'text-red-400',     icon: <XCircle size={12} />,       text: 'Invalide — métadonnées altérées' },
+    unsigned: { cls: 'text-ink-300',     icon: <AlertTriangle size={12} />, text: 'Non signée' },
+  }[s] ?? { cls: 'text-ink-300', icon: null, text: s };
+  return (
+    <div className="flex px-5 py-3 text-sm border-b border-ink-600 last:border-0">
+      <span className="w-40 text-ink-300 shrink-0 text-xs pt-0.5">Signature post-quantique</span>
+      <span className="text-xs">
+        <span className={`inline-flex items-center gap-1 font-medium ${view.cls}`}>{view.icon} {view.text}</span>
+        <span className="block text-ink-400 font-mono mt-0.5">
+          {sig?.algorithm ?? 'ML-DSA-87'} (NIST FIPS 204)
+          {sig?.keyId ? ` · clé ${sig.keyId}` : ''}
+          {sig?.signedAt ? ` · ${new Date(sig.signedAt).toLocaleString('fr-FR')}` : ''}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 function RestoreRemoteModal({ backup, onClose }) {
   const [servers, setServers]       = useState([]);
   const [selId, setSelId]           = useState('');
@@ -342,6 +365,7 @@ export default function BackupDetail() {
         <Field label="Statut"         value={backup.status} />
         <Field label="Organisation"   value={backup.ownerMSP} />
         <Field label="Transaction ID" value={backup.txId} />
+        <PqSignatureField sig={backup.pqSignature} />
         <Field label="Date"           value={new Date(backup.timestamp).toLocaleString('fr-FR')} />
         <Field label="Vérifications"  value={backup.verificationCount} />
         {backup.lastVerification && (

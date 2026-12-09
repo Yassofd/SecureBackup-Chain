@@ -39,7 +39,23 @@ jest.mock('../src/services/db', () => ({
     findFirst: jest.fn(),
     findMany: jest.fn().mockResolvedValue([]),
   },
+  // Stockage en mémoire des clés et signatures ML-DSA-87 (service pq-signature réel)
+  pqSigningKey: {
+    findFirst: jest.fn(async () => [...mockPq.keys.values()].filter((k) => k.active).pop() || null),
+    findUnique: jest.fn(async ({ where }) => mockPq.keys.get(where.id) || null),
+    findMany: jest.fn(async () => [...mockPq.keys.values()]),
+    create: jest.fn(async ({ data }) => { const row = { active: true, createdAt: new Date(), ...data }; mockPq.keys.set(row.id, row); return row; }),
+  },
+  backupPqSignature: {
+    findUnique: jest.fn(async ({ where }) => mockPq.sigs.get(where.backupId) || null),
+    findMany: jest.fn(async () => [...mockPq.sigs.values()]),
+    upsert: jest.fn(async ({ where, create }) => {
+      if (!mockPq.sigs.has(where.backupId)) mockPq.sigs.set(where.backupId, { signedAt: new Date(), ...create });
+      return mockPq.sigs.get(where.backupId);
+    }),
+  },
 }));
+const mockPq = { keys: new Map(), sigs: new Map() };
 
 jest.mock('../src/services/notifications', () => ({
   notify: jest.fn(),
@@ -178,7 +194,7 @@ describe('GET /api/backups/:id', () => {
 
     const res = await request(app).get('/api/backups/b001').set('Authorization', ADMIN);
     expect(res.status).toBe(200);
-    expect(res.body).toEqual(entry);
+    expect(res.body).toEqual({ ...entry, pqSignature: expect.objectContaining({ status: 'unsigned', algorithm: 'ML-DSA-87' }) });
   });
 
   it('returns 404 when backup not found', async () => {
@@ -242,5 +258,67 @@ describe('POST /api/backups/:id/verify', () => {
   it('returns 400 without file', async () => {
     const res = await request(app).post('/api/backups/b001/verify').set('Authorization', ADMIN);
     expect(res.status).toBe(400);
+  });
+});
+
+describe('Signatures post-quantiques ML-DSA-87', () => {
+  const ledgerEntry = {
+    backupId: 'pq-001', cid: 'QmPqCid', fileName: 'pq.txt', fileHash: 'ab'.repeat(32),
+    fileSize: 14, mimeType: 'text/plain', ownerMSP: 'Org1MSP', timestamp: '2026-12-09T10:00:00.000Z', txId: 'tx-pq-1',
+  };
+
+  it('signs a new backup on upload', async () => {
+    fabric.submitTransaction.mockImplementationOnce(async (fn, backupId, cid, fileName, fileHash, size) => ({
+      ...ledgerEntry, backupId, cid, fileName, fileHash, fileSize: Number(size),
+    }));
+    const res = await request(app).post('/api/backups').set('Authorization', ADMIN)
+      .attach('file', Buffer.from('pq content'), 'pq.txt');
+    expect(res.status).toBe(201);
+    const sig = mockPq.sigs.get(res.body.backupId);
+    expect(sig.algorithm).toBe('ML-DSA-87');
+    expect(Buffer.from(sig.signature, 'base64').length).toBe(4627); // taille FIPS 204 niveau 5
+  });
+
+  it('reports a valid signature on GET /:id', async () => {
+    const pq = require('../src/services/pq-signature');
+    expect(await pq.signBackup(ledgerEntry)).toBe(true);
+    fabric.evaluateTransaction.mockResolvedValueOnce({ ...ledgerEntry });
+    const res = await request(app).get('/api/backups/pq-001').set('Authorization', AUDITEUR);
+    expect(res.status).toBe(200);
+    expect(res.body.pqSignature.status).toBe('valid');
+    expect(res.body.pqSignature.algorithm).toBe('ML-DSA-87');
+  });
+
+  it('reports invalid and refuses download when ledger metadata differ from the signed ones', async () => {
+    const tampered = { ...ledgerEntry, cid: 'QmAutreCid' };
+    fabric.evaluateTransaction.mockResolvedValueOnce(tampered);
+    const detail = await request(app).get('/api/backups/pq-001').set('Authorization', AUDITEUR);
+    expect(detail.body.pqSignature.status).toBe('invalid');
+
+    fabric.evaluateTransaction.mockResolvedValueOnce(tampered);
+    const res = await request(app).get('/api/backups/pq-001/download').set('Authorization', ADMIN);
+    expect(res.status).toBe(422);
+    expect(ipfs.catStream).not.toHaveBeenCalledWith('QmAutreCid');
+  });
+
+  it('reports unsigned for legacy backups and still serves them', async () => {
+    fabric.evaluateTransaction.mockResolvedValueOnce({ ...ledgerEntry, backupId: 'legacy-001' });
+    const res = await request(app).get('/api/backups/legacy-001').set('Authorization', AUDITEUR);
+    expect(res.body.pqSignature.status).toBe('unsigned');
+  });
+
+  it('publishes the PEM public key', async () => {
+    const res = await request(app).get('/api/backups/pq-public-keys').set('Authorization', AUDITEUR);
+    expect(res.status).toBe(200);
+    expect(res.body.standard).toBe('NIST FIPS 204');
+    expect(res.body.keys[0].publicKeyPem).toMatch(/^-----BEGIN PUBLIC KEY-----/);
+  });
+
+  it('stores the private key encrypted (never in clear)', () => {
+    const key = [...mockPq.keys.values()][0];
+    const { decrypt } = require('../src/services/credentials');
+    const pkcs8 = Buffer.from(decrypt(key.privateKeyEnc), 'base64');
+    expect(key.privateKeyEnc).not.toContain(pkcs8.toString('base64'));
+    expect(require('crypto').createPrivateKey({ key: pkcs8, format: 'der', type: 'pkcs8' }).asymmetricKeyType).toBe('ml-dsa-87');
   });
 });
