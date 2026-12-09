@@ -496,7 +496,7 @@ export default function Setup() {
           {step === 4 && <Step5 serverHost={server.host} />}
         </CardBody></Card>
 
-        <p className="text-center text-ink-ghost text-xs mt-4">
+        <p className="text-center text-ink-400 text-xs mt-4">
           Étape {step + 1} sur {STEPS.length}
         </p>
       </div>

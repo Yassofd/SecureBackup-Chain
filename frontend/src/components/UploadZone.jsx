@@ -6,17 +6,10 @@ import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import Button from './ui/Button';
 import { rgba } from '../theme/palette';
+import { formatSize } from '../lib/format';
 
 const CHUNK_SIZE      = 5 * 1024 * 1024;   // 5 Mo par requête (résistant au timeout tunnel)
 const CHUNK_THRESHOLD = 20 * 1024 * 1024;  // chunked pour fichiers > 20 Mo
-
-function fmtSize(bytes) {
-  if (bytes < 1024)            return `${bytes} o`;
-  if (bytes < 1048576)         return `${(bytes / 1024).toFixed(1)} Ko`;
-  if (bytes < 1073741824)      return `${(bytes / 1048576).toFixed(1)} Mo`;
-  if (bytes < 1099511627776)   return `${(bytes / 1073741824).toFixed(2)} Go`;
-  return `${(bytes / 1099511627776).toFixed(2)} To`;
-}
 
 function fmtEta(seconds) {
   if (!isFinite(seconds) || seconds <= 0) return '—';
@@ -280,7 +273,7 @@ export default function UploadZone({ onSuccess }) {
                 {progress}%
               </p>
               <p className="text-ink-400 text-[10px] mt-0.5">
-                {fmtSize(loaded)} / {fmtSize(total)}
+                {formatSize(loaded)} / {formatSize(total)}
               </p>
             </div>
 
@@ -288,7 +281,7 @@ export default function UploadZone({ onSuccess }) {
               <div className="flex items-center justify-center gap-1">
                 <Zap size={10} className="text-amber-400" />
                 <p className="text-amber-400 font-mono font-bold text-sm">
-                  {!paused && speed > 0 ? fmtSize(Math.round(speed)) + '/s' : '—'}
+                  {!paused && speed > 0 ? formatSize(Math.round(speed)) + '/s' : '—'}
                 </p>
               </div>
               <p className="text-ink-400 text-[10px] mt-0.5">Vitesse</p>

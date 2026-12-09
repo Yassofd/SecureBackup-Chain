@@ -97,7 +97,7 @@ export default function Network() {
                     : 'bg-ink-400'
                   }`} />
                   {gs === 'healthy' ? 'Réseau sain' : gs === 'degraded' ? 'Dégradé' : 'Inconnu'}
-                  <span className="text-ink-ghost font-normal">({health.online}/{health.total})</span>
+                  <span className="text-ink-400 font-normal">({health.online}/{health.total})</span>
                 </Badge>
               )}
               <Button

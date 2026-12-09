@@ -13,13 +13,7 @@ import ThroughputChart from '../components/dashboard/ThroughputChart';
 import OngoingJobs from '../components/dashboard/OngoingJobs';
 import SystemHealth from '../components/dashboard/SystemHealth';
 import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
-
-function formatSize(bytes) {
-  if (!bytes) return '0 B';
-  if (bytes < 1048576)    return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1073741824) return `${(bytes / 1048576).toFixed(1)} MB`;
-  return `${(bytes / 1073741824).toFixed(2)} GB`;
-}
+import { formatSize } from '../lib/format';
 
 // Sur les 12 derniers jours : nombre de sauvegardes créées par jour et volume cumulé
 function dailyBackupSeries(backups) {
@@ -102,7 +96,7 @@ export default function Dashboard() {
           <MetricCard label="Sauvegardes" value={loading ? '—' : backups.length} icon={HardDrive} color="cyan" sparkData={sparkBackups} change={`+${backupsToday} aujourd'hui`} trend={backupsToday > 0 ? 'up' : 'neutral'} />
         </motion.div>
         <motion.div variants={fadeUp}>
-          <MetricCard label="Stockage IPFS" value={loading ? '—' : formatSize(totalSize)} icon={Activity} color="purple" sparkData={sparkStorage} sub="AES-256 chiffré" />
+          <MetricCard label="Stockage IPFS" value={loading ? '—' : formatSize(totalSize, '0 o')} icon={Activity} color="purple" sparkData={sparkStorage} sub="AES-256 chiffré" />
         </motion.div>
         <motion.div variants={fadeUp}>
           <MetricCard label="Réseau" value={loading ? '—' : networkOk ? 'OK' : 'ERR'} icon={Wifi} color={loading ? 'cyan' : networkOk ? 'green' : 'amber'} sparkData={sparkNetwork} change={networkOk ? 'Fabric + IPFS' : 'Vérifier les services'} trend={networkOk ? 'up' : 'down'} />

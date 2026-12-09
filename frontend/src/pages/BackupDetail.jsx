@@ -339,14 +339,14 @@ export default function BackupDetail() {
   };
 
   if (loading) return (
-    <div className="p-7 flex items-center gap-3 text-ink-300 text-sm">
+    <div className="p-6 flex items-center gap-3 text-ink-300 text-sm">
       <div className="ds-skeleton w-6 h-6 rounded-full" /> Chargement…
     </div>
   );
   if (!backup) return null;
 
   return (
-    <div className="p-7 max-w-2xl">
+    <div className="p-6 max-w-3xl">
       <Button onClick={() => navigate(-1)} variant="ghost" size="sm" className="flex items-center gap-1.5 text-sm text-ink-300 hover:text-ink-50 mb-5 transition-colors">
         <ArrowLeft size={14} /> Retour
       </Button>

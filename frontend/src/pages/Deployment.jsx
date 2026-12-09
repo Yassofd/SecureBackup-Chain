@@ -117,7 +117,7 @@ function DeployModal({ onClose, onSuccess }) {
                 <p>• peer0.orgN.example.com</p>
                 <p>• ca.orgN.example.com</p>
                 <p>• ipfsN / clusterN</p>
-                <p className="text-ink-ghost mt-1">Réseau : securebackup-net (partagé)</p>
+                <p className="text-ink-400 mt-1">Réseau : securebackup-net (partagé)</p>
               </CardBody>
             </div>
           )}

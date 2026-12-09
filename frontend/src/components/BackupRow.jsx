@@ -2,16 +2,7 @@ import { Link } from 'react-router-dom';
 import { FileText, Download } from 'lucide-react';
 import { backupsApi } from '../services/api';
 import Button from './ui/Button';
-
-function formatSize(bytes) {
-  if (bytes < 1024)    return `${bytes} B`;
-  if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1048576).toFixed(1)} MB`;
-}
-
-function formatDate(iso) {
-  return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
-}
+import { formatSize, formatDate } from '../lib/format';
 
 export default function BackupRow({ backup }) {
   const handleDownload = async (e) => {
@@ -36,20 +27,20 @@ export default function BackupRow({ backup }) {
           </Link>
         </div>
       </td>
-      <td className="td text-right text-ink-300 whitespace-nowrap font-mono text-xs">{formatSize(backup.fileSize)}</td>
-      <td className="td text-right text-ink-400 whitespace-nowrap font-mono text-xs">{formatDate(backup.timestamp)}</td>
       <td className="td">
         <span className="badge-green">{backup.status}</span>
       </td>
+      <td className="td text-right text-ink-200 whitespace-nowrap font-mono text-xs tabular-nums">{formatSize(backup.fileSize)}</td>
+      <td className="td text-right text-ink-300 whitespace-nowrap font-mono text-xs tabular-nums">{formatDate(backup.timestamp)}</td>
       <td className="td text-right pr-5">
         <Button
           variant="ghost"
           size="sm"
           onClick={handleDownload}
-          className="text-ink-ghost hover:text-brand transition-colors opacity-0 group-hover:opacity-100"
-          title="Télécharger"
+          className="text-ink-300 hover:text-brand transition-colors opacity-60 group-hover:opacity-100 focus-visible:opacity-100"
+          title="Télécharger" aria-label={`Télécharger ${backup.fileName}`}
         >
-          <Download size={14} />
+          <Download size={14} aria-hidden="true" />
         </Button>
       </td>
     </tr>

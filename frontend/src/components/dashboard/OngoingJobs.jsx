@@ -3,13 +3,7 @@ import { Loader2, CheckCircle, XCircle, Clock, HardDrive } from 'lucide-react';
 import clsx from 'clsx';
 import { backupsApi } from '../../services/api';
 import { Card, CardHeader, CardTitle, CardBody } from '../ui/Card';
-
-function formatSize(bytes) {
-  if (!bytes) return '—';
-  if (bytes < 1048576)    return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1073741824) return `${(bytes / 1048576).toFixed(1)} MB`;
-  return `${(bytes / 1073741824).toFixed(2)} GB`;
-}
+import { formatSize } from '../../lib/format';
 
 function formatDate(iso) {
   return new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });

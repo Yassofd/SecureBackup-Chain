@@ -57,7 +57,7 @@ function MetricGauge({ label, value, unit, warn, crit, color, icon: Icon }) {
             style={{ width: `${pct}%`, background: barColor, boxShadow: `0 0 8px ${barColor}60` }}
           />
         </div>
-        <div className="flex justify-between mt-1 text-[10px] text-ink-ghost font-mono">
+        <div className="flex justify-between mt-1 text-[10px] text-ink-400 font-mono">
           <span>warn {warn}{unit}</span>
           <span>crit {crit}{unit}</span>
         </div>

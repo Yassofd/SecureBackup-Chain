@@ -90,10 +90,10 @@ export default function Backups() {
                 <thead>
                   <tr>
                     <th>Fichier</th>
+                    <th>Statut</th>
                     <th className="text-right">Taille</th>
                     <th className="text-right">Date</th>
-                    <th>Statut</th>
-                    <th className="text-right w-12" />
+                    <th className="w-12"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody>
