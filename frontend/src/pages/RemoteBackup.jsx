@@ -49,8 +49,8 @@ function RemotePanel({ kind }) {
 
    return (
     <div className="max-w-xl">
-      <Card className="p-6 space-y-5">
-        <form onSubmit={handleSubmit}>
+      <Card className="p-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label className="label">Serveur {label}</label>
           {servers.length === 0 ? (
@@ -164,7 +164,7 @@ function RemotePanel({ kind }) {
 export default function RemoteBackup() {
   const [tab, setTab] = useState('ssh');
   return (
-    <div className="p-7">
+    <div className="p-6">
       <div className="ds-section mb-4">
         <div>
           <div className="ds-section-title">Sauvegarde distante</div>

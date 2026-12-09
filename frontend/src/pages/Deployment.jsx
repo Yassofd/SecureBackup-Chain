@@ -228,7 +228,7 @@ function NodeCard({ node, accent, onDelete, onStatusChange }) {
   const statusLabel = STATUS_LABEL[node.status] || node.status;
 
   return (
-    <Card className="p-4 space-y-3 hover:border-ink-400 transition-colors">
+    <Card className="p-4 flex flex-col gap-3 hover:border-ink-400 transition-colors">
       {actionErr && (
         <div className="ds-alert ds-alert-danger ds-alert-body">
           <AlertTriangle className="ds-alert-icon" size={12} />
@@ -265,7 +265,7 @@ function NodeCard({ node, accent, onDelete, onStatusChange }) {
         ))}
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-ink-600">
+      <div className="flex items-center justify-between pt-2 border-t border-ink-600 mt-auto">
         <Badge variant={statusVariant} size="sm">{statusLabel}</Badge>
 
         <div className="flex items-center gap-1">

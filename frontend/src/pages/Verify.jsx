@@ -29,7 +29,7 @@ export default function Verify() {
   };
 
   return (
-    <div className="p-7 max-w-xl">
+    <div className="p-6 max-w-xl">
       <div className="ds-section">
         <div>
           <div className="ds-section-title">Vérifier l'intégrité</div>

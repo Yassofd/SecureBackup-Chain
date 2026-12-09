@@ -162,7 +162,7 @@ function ServerPanel({ kind }) {
 
   const emptyMsg = kind === 'ssh' ? 'Aucun serveur SSH configuré' : 'Aucun serveur SFTP configuré';
   const subMsg = kind === 'ssh'
-    ? "Carnet d'adresses pour les sauvegardes et restaurations distantes"
+    ? 'Connexions SSH avec exécution de commandes distantes (empreinte SHA-256 du fichier)'
     : 'Connexions SFTP pour sauvegardes et restaurations distantes (sans exécution de commandes shell)';
 
   return (
