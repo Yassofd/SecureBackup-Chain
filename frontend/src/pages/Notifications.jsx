@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { Bell, CheckCheck, Trash2, CheckCircle, XCircle, CalendarClock } from 'lucide-react';
 import clsx from 'clsx';
 import { notificationsApi } from '../services/api';
+import Button from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
+import { Badge } from '../components/ui/Badge';
 
 const TYPE_CONFIG = {
   backup_success:   { icon: CheckCircle,  cls: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20' },
@@ -45,26 +48,28 @@ export default function Notifications() {
 
   return (
     <div className="p-7 max-w-2xl mx-auto">
-      <div className="page-header">
+      <div className="ds-section">
         <div>
-          <h1 className="page-title">Notifications</h1>
-          <p className="page-sub">{unread} non lue{unread !== 1 ? 's' : ''}</p>
+          <h1 className="ds-section-title">Notifications</h1>
+          <p className="ds-section-sub">{unread} non lue{unread !== 1 ? 's' : ''}</p>
         </div>
         {unread > 0 && (
-          <button onClick={markAllRead} className="btn-primary flex items-center gap-1.5">
+          <Button onClick={markAllRead} variant="primary" className="flex items-center gap-1.5">
             <CheckCheck size={13} /> Tout marquer lu
-          </button>
+          </Button>
         )}
       </div>
 
       {loading ? (
-        <div className="text-center py-12">
-          <div className="w-6 h-6 border-2 border-ink-500 border-t-brand rounded-full animate-spin mx-auto" />
+        <div className="ds-empty">
+          <div className="ds-skeleton ds-skeleton-text w-1/2 mx-auto" />
+          <div className="ds-skeleton ds-skeleton-text w-1/3 mx-auto mt-2" />
         </div>
       ) : notifications.length === 0 ? (
-        <div className="text-center py-20 card">
-          <Bell size={36} className="mx-auto mb-3 text-ink-400" />
-          <p className="text-ink-300 text-sm">Aucune notification</p>
+        <div className="ds-empty">
+          <Bell size={36} className="ds-empty-icon" />
+          <p className="ds-empty-title">Aucune notification</p>
+          <p className="ds-empty-desc">Vous êtes à jour.</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -82,13 +87,13 @@ export default function Notifications() {
                 </div>
                 <div className="flex items-center gap-0.5 shrink-0">
                   {!n.read && (
-                    <button onClick={() => markRead(n.id)} title="Marquer lu" className="p-1.5 text-ink-300 hover:text-brand rounded-lg hover:bg-ink-600 transition-colors">
+                    <Button onClick={() => markRead(n.id)} title="Marquer lu" variant="ghost" size="sm" className="p-1.5 text-ink-300 hover:text-brand rounded-lg hover:bg-ink-600 transition-colors">
                       <CheckCheck size={13} />
-                    </button>
+                    </Button>
                   )}
-                  <button onClick={() => remove(n.id)} title="Supprimer" className="p-1.5 text-ink-300 hover:text-red-400 rounded-lg hover:bg-red-500/10 transition-colors">
+                  <Button onClick={() => remove(n.id)} title="Supprimer" variant="ghost" size="sm" className="p-1.5 text-ink-300 hover:text-red-400 rounded-lg hover:bg-red-500/10 transition-colors">
                     <Trash2 size={13} />
-                  </button>
+                  </Button>
                 </div>
               </div>
             );

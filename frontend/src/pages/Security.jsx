@@ -4,19 +4,22 @@ import { ShieldCheck, Lock, Key, Eye, EyeOff, CheckCircle, XCircle, Loader2, Ale
 import clsx from 'clsx';
 import { authApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import Button from '../components/ui/Button';
+import { Input, Textarea, Select } from '../components/ui/Input';
+import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] } } };
 
 function SectionCard({ title, icon: Icon, iconColor = 'text-brand', children }) {
   return (
-    <div className="panel">
-      <div className="panel-header">
-        <span className="panel-title flex items-center gap-2">
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
           <Icon size={13} className={iconColor} /> {title}
-        </span>
-      </div>
-      <div className="panel-body space-y-4">{children}</div>
-    </div>
+        </CardTitle>
+      </CardHeader>
+      <CardBody className="space-y-4">{children}</CardBody>
+    </Card>
   );
 }
 
@@ -50,8 +53,10 @@ function MfaSection() {
 
   async function disable() {
     if (!window.confirm('Désactiver le MFA ? Votre compte sera moins sécurisé.')) return;
+    const code = window.prompt('Code MFA actuel (application d\'authentification) :');
+    if (!code) return;
     setLoading(true); setError('');
-    try { await authApi.mfaDisable(); setStep('idle'); alert('MFA désactivé.'); }
+    try { await authApi.mfaDisable(code.trim()); setStep('idle'); alert('MFA désactivé.'); }
     catch (err) { setError(err.response?.data?.error || err.message); }
     finally { setLoading(false); }
   }
@@ -63,12 +68,12 @@ function MfaSection() {
       </p>
       {step === 'idle' && (
         <div className="flex items-center gap-3">
-          <button onClick={enable} disabled={loading} className="btn-primary">
+          <Button onClick={enable} disabled={loading} variant="primary">
             {loading ? <Loader2 size={14} className="animate-spin" /> : <Key size={14} />} Activer le MFA
-          </button>
-          <button onClick={disable} disabled={loading} className="btn-danger">
+          </Button>
+          <Button onClick={disable} disabled={loading} variant="danger">
             Désactiver
-          </button>
+          </Button>
         </div>
       )}
       {step === 'confirming' && (
@@ -76,16 +81,16 @@ function MfaSection() {
           {qr && <img src={qr} alt="QR Code MFA" className="w-36 h-36 rounded-xl border border-ink-600 bg-white p-1" />}
           <p className="text-xs text-ink-300">Scannez ce QR code avec votre application (Authy, Google Authenticator…)</p>
           {secret && <p className="text-[11px] text-ink-400 font-mono bg-ink-800 px-3 py-2 rounded-lg border border-ink-600">Clé : {secret}</p>}
-          <div>
-            <label className="label">Code de confirmation</label>
-            <input type="text" value={token} onChange={(e) => setToken(e.target.value)} placeholder="123456" maxLength={6}
-              className="input w-40 font-mono text-center text-lg tracking-widest" />
-          </div>
+            <div>
+              <label className="label">Code de confirmation</label>
+              <Input type="text" value={token} onChange={(e) => setToken(e.target.value)} placeholder="123456" maxLength={6}
+                className="w-40 font-mono text-center text-lg tracking-widest" />
+            </div>
           <div className="flex gap-2">
-            <button onClick={confirm} disabled={loading || token.length < 6} className="btn-primary">
+            <Button onClick={confirm} disabled={loading || token.length < 6} variant="primary">
               {loading ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={14} />} Confirmer
-            </button>
-            <button onClick={() => setStep('idle')} className="btn-ghost">Annuler</button>
+            </Button>
+            <Button onClick={() => setStep('idle')} variant="ghost">Annuler</Button>
           </div>
         </div>
       )}
@@ -108,8 +113,7 @@ function ChangePasswordSection() {
     if (form.next.length < 8) { setError('Minimum 8 caractères.'); return; }
     setLoading(true); setError(''); setSuccess(false);
     try {
-      await authApi.changePassword?.({ currentPassword: form.current, newPassword: form.next })
-        ?? Promise.resolve(); // endpoint may not exist yet
+      await authApi.changePassword({ currentPassword: form.current, newPassword: form.next });
       setSuccess(true); setForm({ current: '', next: '', confirm: '' });
     } catch (err) { setError(err.response?.data?.error || err.message); }
     finally { setLoading(false); }
@@ -120,30 +124,33 @@ function ChangePasswordSection() {
       <div>
         <label className="label">Mot de passe actuel</label>
         <div className="relative">
-          <input type={show ? 'text' : 'password'} value={form.current}
+          <Input type={show ? 'text' : 'password'} value={form.current}
             onChange={(e) => setForm((f) => ({ ...f, current: e.target.value }))}
-            required className="input pr-10" placeholder="••••••••" />
-          <button type="button" onClick={() => setShow((s) => !s)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-100 transition-colors">
+            required className="pr-10" placeholder="••••••••" />
+          <Button
+            type="button" onClick={() => setShow((s) => !s)}
+            variant="ghost" size="sm"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-100 transition-colors"
+          >
             {show ? <EyeOff size={14} /> : <Eye size={14} />}
-          </button>
+          </Button>
         </div>
       </div>
       <div>
         <label className="label">Nouveau mot de passe</label>
-        <input type="password" value={form.next} onChange={(e) => setForm((f) => ({ ...f, next: e.target.value }))}
-          required className="input" placeholder="Min. 8 caractères" />
+        <Input type="password" value={form.next} onChange={(e) => setForm((f) => ({ ...f, next: e.target.value }))}
+          required className="" placeholder="Min. 8 caractères" />
       </div>
       <div>
         <label className="label">Confirmer le nouveau mot de passe</label>
-        <input type="password" value={form.confirm} onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))}
-          required className="input" placeholder="••••••••" />
+        <Input type="password" value={form.confirm} onChange={(e) => setForm((f) => ({ ...f, confirm: e.target.value }))}
+          required className="" placeholder="••••••••" />
       </div>
       {error   && <p className="text-red-400 text-xs flex items-center gap-1.5"><AlertTriangle size={12} />{error}</p>}
       {success && <p className="text-emerald-400 text-xs flex items-center gap-1.5"><CheckCircle size={12} /> Mot de passe mis à jour.</p>}
-      <button type="submit" disabled={loading} className="btn-primary">
+      <Button type="submit" disabled={loading} variant="primary">
         {loading ? <Loader2 size={14} className="animate-spin" /> : <Lock size={14} />} Changer le mot de passe
-      </button>
+      </Button>
     </form>
   );
 }
@@ -152,7 +159,11 @@ function ChangePasswordSection() {
 function SecurityChecks() {
   const checks = [
     { label: 'Chiffrement AES-256-GCM',   ok: true,  detail: 'Toutes les données chiffrées au repos' },
-    { label: 'TLS 1.3 en transit',        ok: true,  detail: 'Communications API + IPFS' },
+    // Reflète la réalité : l'interface/API n'est chiffrée que si elle est servie en HTTPS
+    // (le réseau Fabric, lui, utilise toujours TLS entre ses nœuds).
+    window.location.protocol === 'https:'
+      ? { label: 'HTTPS (TLS) en transit', ok: true,  detail: 'Interface + API chiffrées ; Fabric en TLS' }
+      : { label: 'HTTPS (TLS) en transit', ok: false, detail: 'Interface et API servies en HTTP — seul Fabric utilise TLS' },
     { label: 'JWT avec refresh tokens',   ok: true,  detail: 'Expiration 15min + rotation' },
     { label: 'Rate limiting activé',      ok: true,  detail: '500 req/15min global, 20 auth' },
     { label: 'Headers de sécurité (Helmet)', ok: true, detail: 'CSP, HSTS, XFO, etc.' },
@@ -179,9 +190,11 @@ function SecurityChecks() {
 export default function Security() {
   return (
     <div className="p-6 space-y-5">
-      <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <h1 className="page-title">Sécurité</h1>
-        <p className="page-sub">Authentification, chiffrement et posture de sécurité du système</p>
+      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section">
+        <div>
+          <h2 className="ds-section-title">Sécurité</h2>
+          <p className="ds-section-sub">Authentification, chiffrement et posture de sécurité du système</p>
+        </div>
       </motion.div>
 
       <motion.div initial="hidden" animate="visible" variants={fadeUp}>

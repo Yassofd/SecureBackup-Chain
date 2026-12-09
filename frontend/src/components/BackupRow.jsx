@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FileText, Download } from 'lucide-react';
 import { backupsApi } from '../services/api';
+import Button from './ui/Button';
 
 function formatSize(bytes) {
   if (bytes < 1024)    return `${bytes} B`;
@@ -35,19 +36,21 @@ export default function BackupRow({ backup }) {
           </Link>
         </div>
       </td>
-      <td className="td text-ink-300 whitespace-nowrap font-mono text-xs">{formatSize(backup.fileSize)}</td>
-      <td className="td text-ink-400 whitespace-nowrap font-mono text-xs">{formatDate(backup.timestamp)}</td>
+      <td className="td text-right text-ink-300 whitespace-nowrap font-mono text-xs">{formatSize(backup.fileSize)}</td>
+      <td className="td text-right text-ink-400 whitespace-nowrap font-mono text-xs">{formatDate(backup.timestamp)}</td>
       <td className="td">
         <span className="badge-green">{backup.status}</span>
       </td>
       <td className="td text-right pr-5">
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
           onClick={handleDownload}
           className="text-ink-ghost hover:text-brand transition-colors opacity-0 group-hover:opacity-100"
           title="Télécharger"
         >
           <Download size={14} />
-        </button>
+        </Button>
       </td>
     </tr>
   );

@@ -1,10 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Activity } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { rgba } from '../../theme/palette';
+import { Card, CardHeader, CardTitle, CardBody } from '../ui/Card';
 
-function ts() { return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+import { metricSeries } from '../../hooks/useHostMetrics';
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
@@ -16,37 +16,20 @@ const CustomTooltip = ({ active, payload, label }) => {
   );
 };
 
-export default function ThroughputChart() {
+// history : échantillons de /api/network/metrics (fournis par la page parente)
+export default function ThroughputChart({ history = [] }) {
   const { chart } = useTheme();
-  const [data, setData] = useState(() =>
-    Array.from({ length: 20 }, (_, i) => ({
-      t: ts(),
-      v: Math.round(10 + Math.random() * 40),
-    }))
-  );
-  const isMounted = useRef(true);
-  useEffect(() => {
-    isMounted.current = true;
-    const iv = setInterval(() => {
-      if (!isMounted.current) return;
-      setData((prev) => {
-        const last = prev[prev.length - 1]?.v ?? 20;
-        const next = Math.max(0, Math.round(last + (Math.random() - 0.45) * 12));
-        return [...prev.slice(-19), { t: ts(), v: next }];
-      });
-    }, 3000);
-    return () => { isMounted.current = false; clearInterval(iv); };
-  }, []);
+  const data = metricSeries(history, 'reqPerMin');
 
   return (
-    <div className="panel h-full flex flex-col">
-      <div className="panel-header">
-        <span className="panel-title flex items-center gap-2"><Activity size={13} className="text-accent" /> Activité temps réel</span>
+    <Card className="h-full flex flex-col">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><Activity size={13} className="text-accent" /> Requêtes API (req/min)</CardTitle>
         <span className="flex items-center gap-1.5 text-xs text-emerald-400">
           <span className="dot-live" /> Live
         </span>
-      </div>
-      <div className="flex-1 p-4 min-h-0">
+      </CardHeader>
+      <CardBody className="flex-1 p-4 min-h-0">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
             <defs>
@@ -64,7 +47,7 @@ export default function ThroughputChart() {
               activeDot={{ r: 3, strokeWidth: 0, fill: chart.accent }} />
           </AreaChart>
         </ResponsiveContainer>
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }

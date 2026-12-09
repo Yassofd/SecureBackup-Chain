@@ -4,6 +4,9 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { authApi } from '../services/api';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
+import Button from '../components/ui/Button';
+import { Input, Textarea, Select } from '../components/ui/Input';
+import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
 
 export default function Login() {
   const [email,    setEmail]    = useState('');
@@ -58,35 +61,36 @@ export default function Login() {
         </div>
 
         {/* Form panel */}
-        <div className="panel">
-          <div className="panel-header">
-            <span className="panel-title">{mfaReq ? 'Authentification MFA' : 'Connexion'}</span>
-          </div>
-          <div className="panel-body">
+        <Card>
+          <CardHeader>
+            <CardTitle>{mfaReq ? 'Authentification MFA' : 'Connexion'}</CardTitle>
+          </CardHeader>
+          <CardBody>
             <form onSubmit={handleSubmit} className="space-y-4">
               {!mfaReq && (
                 <>
                   <div>
                     <label className="label">Email</label>
-                    <input
+                    <Input
                       type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                      required className="input" placeholder="admin@example.com"
+                      required className="" placeholder="admin@example.com"
                     />
                   </div>
                   <div>
                     <label className="label">Mot de passe</label>
                     <div className="relative">
-                      <input
+                      <Input
                         type={showPwd ? 'text' : 'password'} value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        required className="input pr-10" placeholder="••••••••"
+                        required className="pr-10" placeholder="••••••••"
                       />
-                      <button
+                      <Button
                         type="button" onClick={() => setShowPwd(!showPwd)}
+                        variant="ghost" size="sm"
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-300 hover:text-ink-100 transition-colors"
                       >
                         {showPwd ? <EyeOff size={14} /> : <Eye size={14} />}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 </>
@@ -95,30 +99,30 @@ export default function Login() {
               {mfaReq && (
                 <div>
                   <label className="label">Code MFA</label>
-                  <input
-                    type="text" value={mfaToken}
-                    onChange={(e) => setMfaToken(e.target.value)}
-                    placeholder="123456" maxLength={6} autoFocus
-                    className="input font-mono text-center text-lg tracking-[0.5em]"
-                  />
+                    <Input
+                      type="text" value={mfaToken}
+                      onChange={(e) => setMfaToken(e.target.value)}
+                      placeholder="123456" maxLength={6} autoFocus
+                      className="font-mono text-center text-lg tracking-[0.5em]"
+                    />
                   <p className="text-xs text-ink-300 mt-1.5">Entrez le code de votre application d'authentification.</p>
                 </div>
               )}
 
               {error && (
-                <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-                  <p className="text-red-400 text-sm">{error}</p>
+                <div className="ds-alert ds-alert-danger">
+                  <p className="text-sm">{error}</p>
                 </div>
               )}
 
-              <button type="submit" disabled={loading} className="btn-primary w-full">
+              <Button type="submit" disabled={loading} variant="primary" className="w-full">
                 {loading
                   ? <><Loader2 size={14} className="animate-spin" /> Connexion…</>
                   : mfaReq ? 'Vérifier' : 'Se connecter'}
-              </button>
+              </Button>
             </form>
-          </div>
-        </div>
+          </CardBody>
+        </Card>
       </div>
     </div>
   );

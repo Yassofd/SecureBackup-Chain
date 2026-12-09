@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
+import Button from './ui/Button';
 
 /**
  * Bascule clair / sombre.
@@ -12,11 +13,12 @@ export default function ThemeToggle({ className, variant = 'ghost' }) {
   const label = isDark ? 'Passer en mode clair' : 'Passer en mode sombre';
 
   return (
-    <button
+    <Button
       type="button"
       onClick={toggleTheme}
       title={label}
       aria-label={label}
+      variant="ghost" size="sm"
       className={clsx(
         'inline-flex items-center justify-center rounded-lg transition-colors',
         variant === 'solid'
@@ -26,6 +28,6 @@ export default function ThemeToggle({ className, variant = 'ghost' }) {
       )}
     >
       {isDark ? <Sun size={15} /> : <Moon size={15} />}
-    </button>
+    </Button>
   );
 }

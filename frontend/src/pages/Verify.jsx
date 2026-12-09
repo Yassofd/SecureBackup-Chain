@@ -3,6 +3,10 @@ import { useDropzone } from 'react-dropzone';
 import { Shield, Upload, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { backupsApi } from '../services/api';
+import Button from '../components/ui/Button';
+import { Input, Textarea, Select } from '../components/ui/Input';
+import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
+import { Badge } from '../components/ui/Badge';
 
 export default function Verify() {
   const [backupId, setBackupId] = useState('');
@@ -26,20 +30,20 @@ export default function Verify() {
 
   return (
     <div className="p-7 max-w-xl">
-      <div className="page-header">
+      <div className="ds-section">
         <div>
-          <h1 className="page-title">Vérifier l'intégrité</h1>
-          <p className="page-sub">Comparez un fichier local avec son empreinte sur la blockchain</p>
+          <div className="ds-section-title">Vérifier l'intégrité</div>
+          <div className="ds-section-sub">Comparez un fichier local avec son empreinte sur la blockchain</div>
         </div>
       </div>
 
-      <div className="card p-6 space-y-5">
+      <Card className="p-6 space-y-5">
         <div>
           <label className="label">ID de sauvegarde</label>
-          <input
+          <Input
             type="text" value={backupId} onChange={(e) => setBackupId(e.target.value)}
             placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-            className="input font-mono"
+            className="font-mono"
           />
         </div>
 
@@ -69,20 +73,21 @@ export default function Verify() {
           </div>
         )}
 
-        <button
+        <Button
+          variant="primary"
           onClick={handleVerify}
           disabled={loading || !backupId.trim() || !file}
-          className="btn-primary w-full flex items-center justify-center gap-2"
+          className="w-full flex items-center justify-center gap-2"
         >
           {loading ? <Loader2 size={14} className="animate-spin" /> : <Shield size={14} />}
           {loading ? 'Vérification en cours…' : 'Vérifier l\'intégrité'}
-        </button>
+        </Button>
 
         {result === true && (
           <div className="flex items-start gap-3 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl">
             <CheckCircle size={18} className="text-emerald-400 mt-0.5 shrink-0" />
             <div>
-              <p className="font-semibold text-emerald-400">Fichier intègre</p>
+              <Badge variant="success" size="sm">Fichier intègre</Badge>
               <p className="text-ink-200 text-sm mt-0.5">Le hash SHA-256 correspond à l'enregistrement sur la blockchain.</p>
             </div>
           </div>
@@ -92,12 +97,12 @@ export default function Verify() {
           <div className="flex items-start gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
             <XCircle size={18} className="text-red-400 mt-0.5 shrink-0" />
             <div>
-              <p className="font-semibold text-red-400">Fichier altéré</p>
+              <Badge variant="danger" size="sm">Fichier altéré</Badge>
               <p className="text-ink-200 text-sm mt-0.5">Le hash SHA-256 ne correspond pas à l'enregistrement sur la blockchain.</p>
             </div>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

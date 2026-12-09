@@ -1,19 +1,32 @@
+import clsx from 'clsx';
 import { useState, useEffect } from 'react';
 import { ClipboardList, Download, Search, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { auditApi } from '../services/api';
+import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+import { Input, Textarea, Select } from '../components/ui/Input';
+import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
 
 const ACTION_LABELS = {
   BACKUP_REGISTERED: 'Sauvegarde créée',
-  BACKUP_READ:       'Lecture',
+  BACKUP_READ:       'Téléchargement / lecture',
   INTEGRITY_VERIFIED:'Intégrité vérifiée',
-  restore_remote:    'Restauration distante',
+  restore_remote:    'Restauration distante (SSH)',
+  restore_sftp:      'Restauration distante (SFTP)',
 };
-const ACTION_COLOR = {
-  BACKUP_REGISTERED: 'badge-green',
-  BACKUP_READ:       'badge-blue',
-  INTEGRITY_VERIFIED:'badge-purple',
-  restore_remote:    'badge-amber',
+const ACTION_VARIANT = {
+  BACKUP_REGISTERED: 'success',
+  BACKUP_READ:       'primary',
+  INTEGRITY_VERIFIED:'primary',
+  restore_remote:    'warning',
+  restore_sftp:      'warning',
 };
+
+// datetime-local est en heure locale du navigateur : l'API attend de l'ISO UTC
+function toIso(v) {
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? v : d.toISOString();
+}
 
 function saveBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
@@ -39,8 +52,8 @@ export default function Audit() {
       const params = { page: p, limit: LIMIT };
       if (f.action)   params.action   = f.action;
       if (f.actor)    params.actor    = f.actor;
-      if (f.dateFrom) params.dateFrom = f.dateFrom;
-      if (f.dateTo)   params.dateTo   = f.dateTo;
+      if (f.dateFrom) params.dateFrom = toIso(f.dateFrom);
+      if (f.dateTo)   params.dateTo   = toIso(f.dateTo);
       const { data } = await auditApi.list(params);
       setEntries(data.entries);
       setTotal(data.total);
@@ -63,8 +76,8 @@ export default function Audit() {
       const params = {};
       if (applied.action)   params.action   = applied.action;
       if (applied.actor)    params.actor    = applied.actor;
-      if (applied.dateFrom) params.dateFrom = applied.dateFrom;
-      if (applied.dateTo)   params.dateTo   = applied.dateTo;
+      if (applied.dateFrom) params.dateFrom = toIso(applied.dateFrom);
+      if (applied.dateTo)   params.dateTo   = toIso(applied.dateTo);
       const { data } = format === 'pdf' ? await auditApi.exportPdf(params) : await auditApi.exportCsv(params);
       saveBlob(data, `audit_${Date.now()}.${format}`);
     } catch (err) { alert('Export échoué : ' + err.message); }
@@ -74,121 +87,132 @@ export default function Audit() {
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
 
   return (
-    <div className="p-7">
-      <div className="page-header">
+    <div className="p-6 space-y-5">
+
+      {/* Page header */}
+      <div className="ds-section">
         <div>
-          <h1 className="page-title">Audit Trail</h1>
-          <p className="page-sub">Opérations enregistrées sur le ledger Hyperledger Fabric</p>
+          <h2 className="ds-section-title">Audit Trail</h2>
+          <p className="ds-section-sub">Opérations enregistrées sur le ledger Hyperledger Fabric</p>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => doExport('csv')} disabled={!!exporting} className="btn-outline flex items-center gap-1.5">
+        <div className="ds-section-actions">
+          <Button onClick={() => doExport('csv')} disabled={!!exporting} variant="outline" className="flex items-center gap-1.5">
             {exporting === 'csv' ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />} CSV
-          </button>
-          <button onClick={() => doExport('pdf')} disabled={!!exporting} className="btn-primary flex items-center gap-1.5">
+          </Button>
+          <Button onClick={() => doExport('pdf')} disabled={!!exporting} variant="primary" className="flex items-center gap-1.5">
             {exporting === 'pdf' ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />} PDF
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <form onSubmit={applyFilters} className="panel mb-4">
-        <div className="panel-header">
-          <span className="panel-title">Filtres</span>
-        </div>
-        <div className="panel-body">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div>
-            <label className="label">Action</label>
-            <select value={filters.action} onChange={(e) => setFilters((f) => ({ ...f, action: e.target.value }))} className="input">
-              <option value="">Toutes</option>
-              <option value="BACKUP_REGISTERED">Sauvegarde créée</option>
-              <option value="BACKUP_READ">Lecture</option>
-              <option value="INTEGRITY_VERIFIED">Intégrité vérifiée</option>
-              <option value="restore_remote">Restauration distante</option>
-            </select>
-          </div>
-          <div>
-            <label className="label">Acteur</label>
-            <input value={filters.actor} onChange={(e) => setFilters((f) => ({ ...f, actor: e.target.value }))} className="input" placeholder="Admin@org1…" />
-          </div>
-          <div>
-            <label className="label">Date début</label>
-            <input type="datetime-local" value={filters.dateFrom} onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))} className="input" />
-          </div>
-          <div>
-            <label className="label">Date fin</label>
-            <input type="datetime-local" value={filters.dateTo} onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))} className="input" />
-          </div>
-        </div>
-          <div className="flex justify-end mt-3">
-            <button type="submit" className="btn-primary">
-              <Search size={13} /> Filtrer
-            </button>
-          </div>
-        </div>
+      <form onSubmit={applyFilters} className="mb-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Filtres</CardTitle>
+          </CardHeader>
+          <CardBody className="p-0">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4">
+              <div>
+                <label className="label">Action</label>
+                <Select value={filters.action} onChange={(e) => setFilters((f) => ({ ...f, action: e.target.value }))} >
+                  <option value="">Toutes</option>
+                  <option value="BACKUP_REGISTERED">Sauvegarde créée</option>
+                  <option value="BACKUP_READ">Lecture</option>
+                  <option value="INTEGRITY_VERIFIED">Intégrité vérifiée</option>
+                  <option value="restore_remote">Restauration distante (SSH)</option>
+                  <option value="restore_sftp">Restauration distante (SFTP)</option>
+                </Select>
+              </div>
+              <div>
+                <label className="label">Acteur</label>
+                <Input value={filters.actor} onChange={(e) => setFilters((f) => ({ ...f, actor: e.target.value }))}  placeholder="email ou Admin@org1…" />
+              </div>
+              <div>
+                <label className="label">Date début</label>
+                <Input type="datetime-local" value={filters.dateFrom} onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}  />
+              </div>
+              <div>
+                <label className="label">Date fin</label>
+                <Input type="datetime-local" value={filters.dateTo} onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}  />
+              </div>
+            </div>
+            <div className="px-4 py-3 flex justify-end border-t border-ink-line">
+              <Button type="submit" variant="primary">
+                <Search size={13} /> Filtrer
+              </Button>
+            </div>
+          </CardBody>
+        </Card>
       </form>
 
       {/* Table */}
-      <div className="panel overflow-hidden">
+      <Card className="overflow-hidden">
         {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <Loader2 size={22} className="animate-spin text-brand" />
+          <div className="p-8 text-center">
+            <div className="ds-skeleton w-10 h-10 rounded-full mx-auto mb-3" />
+            <p className="text-ink-300 text-xs mt-3">Chargement…</p>
           </div>
         ) : entries.length === 0 ? (
-          <div className="text-center py-16">
-            <ClipboardList size={36} className="mx-auto mb-3 text-ink-400" />
-            <p className="text-ink-300 text-sm">Aucune entrée d'audit</p>
+          <div className="ds-empty">
+            <ClipboardList size={28} className="ds-empty-icon" />
+            <p className="ds-empty-title">Aucune entrée d'audit</p>
+            <p className="ds-empty-desc">Aucune opération n'a encore été enregistrée.</p>
           </div>
         ) : (
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-ink-500">
-                <th className="th">Horodatage</th>
-                <th className="th">Action</th>
-                <th className="th">Cible</th>
-                <th className="th">Acteur</th>
-                <th className="th">TxID</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entries.map((e, i) => (
-                <tr key={i} className="border-b border-ink-600 hover:bg-ink-650 transition-colors">
-                  <td className="td text-ink-200 whitespace-nowrap font-mono text-xs">
-                    {e.timestamp ? new Date(e.timestamp).toLocaleString('fr-FR') : '—'}
-                  </td>
-                  <td className="td">
-                    <span className={ACTION_COLOR[e.action] || 'badge-blue'}>
-                      {ACTION_LABELS[e.action] || e.action}
-                    </span>
-                  </td>
-                  <td className="td font-mono text-xs text-ink-200 max-w-[160px] truncate" title={e.target}>{e.target}</td>
-                  <td className="td text-xs text-ink-300 max-w-[180px] truncate" title={e.actor}>
-                    {e.actor ? e.actor.split('::')[0].replace('x509:/', '').split('/').pop() : '—'}
-                  </td>
-                  <td className="td font-mono text-xs text-ink-400" title={e.txId}>
-                    {e.txId ? e.txId.slice(0, 12) + '…' : '—'}
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="ds-table">
+              <thead>
+                <tr>
+                  <th>Horodatage</th>
+                  <th className="text-right">Action</th>
+                  <th className="text-right">Cible</th>
+                  <th className="text-right">Acteur</th>
+                  <th className="text-right">TxID</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {entries.map((e, i) => (
+                  <tr key={i} className="hover:bg-brand/[0.02] transition-colors duration-150">
+                    <td className="text-ink-200 whitespace-nowrap font-mono text-xs">
+                      {e.timestamp ? new Date(e.timestamp).toLocaleString('fr-FR') : '—'}
+                    </td>
+                    <td className="text-right">
+                      <Badge variant={ACTION_VARIANT[e.action] || 'info'} size="sm">
+                        {ACTION_LABELS[e.action] || e.action}
+                      </Badge>
+                    </td>
+                    <td className="text-right font-mono text-xs text-ink-200 max-w-[160px] truncate" title={e.target}>
+                      {e.target}
+                    </td>
+                    <td className="text-right text-xs text-ink-300 max-w-[180px] truncate" title={e.actor}>
+                      {e.user || e.fabricIdentity || '—'}
+                    </td>
+                    <td className="text-right font-mono text-xs text-ink-400" title={e.txId}>
+                      {e.txId ? e.txId.slice(0, 12) + '…' : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-ink-600">
-            <span className="text-xs text-ink-300 font-mono">{total} entrée(s)</span>
-            <div className="flex items-center gap-2">
-              <button onClick={() => goPage(page - 1)} disabled={page <= 1} className="p-1.5 text-ink-300 hover:text-ink-50 disabled:opacity-30 transition-colors">
+          <div className="px-5 py-3 border-t border-ink-line">
+            <span className="text-[11px] text-ink-300 font-mono">{total} entrée(s)</span>
+            <div className="ml-auto flex items-center gap-2">
+              <Button onClick={() => goPage(page - 1)} disabled={page <= 1} variant="ghost" size="sm" className="p-1.5 text-ink-300 hover:text-ink-50 disabled:opacity-30 transition-colors">
                 <ChevronLeft size={15} />
-              </button>
+              </Button>
               <span className="text-sm text-ink-100 font-mono">{page} / {totalPages}</span>
-              <button onClick={() => goPage(page + 1)} disabled={page >= totalPages} className="p-1.5 text-ink-300 hover:text-ink-50 disabled:opacity-30 transition-colors">
+              <Button onClick={() => goPage(page + 1)} disabled={page >= totalPages} variant="ghost" size="sm" className="p-1.5 text-ink-300 hover:text-ink-50 disabled:opacity-30 transition-colors">
                 <ChevronRight size={15} />
-              </button>
+              </Button>
             </div>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

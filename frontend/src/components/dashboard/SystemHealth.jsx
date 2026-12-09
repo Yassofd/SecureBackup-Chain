@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { CheckCircle, XCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { backupsApi, networkApi } from '../../services/api';
+import { Card, CardHeader, CardTitle, CardBody } from '../ui/Card';
 
 function HealthRow({ label, status, detail }) {
   const ok = status === 'ok' || status === 'healthy' || status === 'online';
@@ -46,12 +47,12 @@ export default function SystemHealth() {
   }, []);
 
   return (
-    <div className="panel h-full flex flex-col">
-      <div className="panel-header">
-        <span className="panel-title">Santé du système</span>
+    <Card className="h-full flex flex-col">
+      <CardHeader>
+        <CardTitle>Santé du système</CardTitle>
         {loading && <Loader2 size={12} className="animate-spin text-ink-400" />}
-      </div>
-      <div className="flex-1 px-5 overflow-y-auto">
+      </CardHeader>
+      <CardBody className="flex-1 px-5 overflow-y-auto">
         {loading && !health ? (
           <div className="flex items-center justify-center h-full">
             <div className="w-5 h-5 border-2 border-ink-500 border-t-brand rounded-full animate-spin" />
@@ -74,7 +75,7 @@ export default function SystemHealth() {
             )}
           </>
         )}
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Loader2, CheckCircle, XCircle, Clock, HardDrive } from 'lucide-react';
 import clsx from 'clsx';
 import { backupsApi } from '../../services/api';
+import { Card, CardHeader, CardTitle, CardBody } from '../ui/Card';
 
 function formatSize(bytes) {
   if (!bytes) return '—';
@@ -33,25 +34,25 @@ export default function OngoingJobs() {
   }, []);
 
   return (
-    <div className="panel h-full flex flex-col">
-      <div className="panel-header">
-        <span className="panel-title flex items-center gap-2">
+    <Card className="h-full flex flex-col">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
           <HardDrive size={13} className="text-brand" /> Sauvegardes récentes
-        </span>
+        </CardTitle>
         <span className="text-xs text-ink-300 font-mono">{backups.length} entrée(s)</span>
-      </div>
+      </CardHeader>
 
       {loading ? (
-        <div className="flex-1 flex items-center justify-center">
+        <CardBody className="flex-1 flex items-center justify-center">
           <div className="w-5 h-5 border-2 border-ink-500 border-t-brand rounded-full animate-spin" />
-        </div>
+        </CardBody>
       ) : backups.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center text-ink-400 text-sm gap-2">
+        <CardBody className="flex-1 flex flex-col items-center justify-center text-ink-400 text-sm gap-2">
           <HardDrive size={28} className="opacity-30" />
           Aucune sauvegarde
-        </div>
+        </CardBody>
       ) : (
-        <div className="flex-1 overflow-y-auto divide-y divide-ink-line">
+        <CardBody className="flex-1 overflow-y-auto divide-y divide-ink-line">
           {backups.map((b) => {
             const cfg = STATUS_CFG[b.status] ?? STATUS_CFG.completed;
             const Icon = cfg.icon;
@@ -71,8 +72,8 @@ export default function OngoingJobs() {
               </div>
             );
           })}
-        </div>
+        </CardBody>
       )}
-    </div>
+    </Card>
   );
 }

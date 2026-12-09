@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { useTheme } from '../../context/ThemeContext';
 import { rgba } from '../../theme/palette';
 import { networkApi, backupsApi } from '../../services/api';
+import Button from '../ui/Button';
 
 export default function ClusterOverview() {
   const { chart }    = useTheme();
@@ -89,10 +90,10 @@ export default function ClusterOverview() {
         </div>
 
         {/* Refresh */}
-        <button onClick={load} disabled={loading}
+        <Button variant="ghost" size="sm" onClick={load} disabled={loading}
           className="p-2 text-ink-400 hover:text-brand hover:bg-brand/10 rounded-lg transition-colors shrink-0">
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-        </button>
+        </Button>
       </div>
     </div>
   );

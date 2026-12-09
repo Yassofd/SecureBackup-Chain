@@ -4,6 +4,7 @@ import { Upload, CheckCircle, AlertCircle, Loader2, Lock, Clock, Zap, Pause, Pla
 import clsx from 'clsx';
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
+import Button from './ui/Button';
 import { rgba } from '../theme/palette';
 
 const CHUNK_SIZE      = 5 * 1024 * 1024;   // 5 Mo par requête (résistant au timeout tunnel)
@@ -308,7 +309,8 @@ export default function UploadZone({ onSuccess }) {
           <div className="flex gap-2 pt-0.5">
             {/* Bouton Pause — uniquement pour les uploads chunked (gros fichiers) */}
             {chunked && (
-              <button
+              <Button
+                variant="primary"
                 onClick={handlePauseResume}
                 className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 active:scale-95"
                 style={paused ? {
@@ -326,11 +328,12 @@ export default function UploadZone({ onSuccess }) {
                   ? <><Play  size={12} /> Reprendre</>
                   : <><Pause size={12} /> Pause</>
                 }
-              </button>
+              </Button>
             )}
 
             {/* Bouton Annuler */}
-            <button
+            <Button
+              variant="primary"
               onClick={handleCancel}
               className="flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-150 active:scale-95"
               style={{
@@ -340,7 +343,7 @@ export default function UploadZone({ onSuccess }) {
               }}
             >
               <X size={12} /> Annuler
-            </button>
+            </Button>
           </div>
 
           <p className="text-xs text-ink-400 text-center">

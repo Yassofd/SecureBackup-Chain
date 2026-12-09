@@ -6,11 +6,15 @@ import {
 import clsx from 'clsx';
 import { useTheme } from '../context/ThemeContext';
 import { deploymentApi } from '../services/api';
+import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+import { Card, CardBody } from '../components/ui/Card';
 
 const BASE  = '/api';
 const token = () => localStorage.getItem('accessToken');
 
 const STATUS_LABEL = { running: 'Actif', deploying: 'Déploiement', error: 'Erreur', stopped: 'Arrêté' };
+const STATUS_VARIANT = { running: 'success', deploying: 'warning', error: 'danger', stopped: 'secondary' };
 
 const STEP_PCT = {
   crypto: 10, channel: 25, compose: 40,
@@ -87,34 +91,34 @@ function DeployModal({ onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-      <div className="bg-ink-700 border border-ink-500 rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col">
+      <Card className="w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl">
 
         <div className="flex items-center justify-between px-6 py-4 border-b border-ink-500">
           <h2 className="text-sm font-semibold text-ink-50">
             Ajouter un nœud
             {assignedOrg && <span className="ml-2 text-xs font-normal text-brand">(Org{assignedOrg})</span>}
           </h2>
-          <button onClick={onClose} className="p-1.5 text-ink-300 hover:text-ink-50 hover:bg-ink-600 rounded-lg transition-colors">
+          <Button onClick={onClose} className="p-1.5 text-ink-300 hover:text-ink-50 hover:bg-ink-600 rounded-lg transition-colors" variant="ghost" size="sm">
             <X size={15} />
-          </button>
+          </Button>
         </div>
 
         <div className="overflow-y-auto flex-1 p-6 space-y-5">
           {status === 'idle' && (
             <div className="space-y-4">
-              <div className="bg-brand/10 border border-brand/20 rounded-lg p-4 text-xs text-brand/90 space-y-1.5">
+              <CardBody className="bg-brand/10 border border-brand/20 rounded-lg p-4 text-xs text-brand/90 space-y-1.5">
                 <p className="font-semibold text-brand">Déploiement mono-hôte Docker</p>
                 <p>Un nouveau nœud Fabric (orderer + peer + CA) et IPFS sera créé sous forme de conteneurs Docker sur cette machine.</p>
                 <p>Le numéro d'organisation est assigné automatiquement. Aucune configuration SSH requise.</p>
-              </div>
-              <div className="bg-ink-800 border border-ink-600 rounded-lg p-3 text-xs font-mono text-ink-300 space-y-1">
+              </CardBody>
+              <CardBody className="bg-ink-800 border border-ink-600 rounded-lg p-3 text-xs font-mono text-ink-300 space-y-1">
                 <p className="text-ink-400 text-[10px] uppercase tracking-wider mb-2">Ce qui sera créé</p>
                 <p>• orderer.orgN.example.com</p>
                 <p>• peer0.orgN.example.com</p>
                 <p>• ca.orgN.example.com</p>
                 <p>• ipfsN / clusterN</p>
                 <p className="text-ink-ghost mt-1">Réseau : securebackup-net (partagé)</p>
-              </div>
+              </CardBody>
             </div>
           )}
 
@@ -139,7 +143,7 @@ function DeployModal({ onClose, onSuccess }) {
           )}
 
           {events.length > 0 && (
-            <div className="bg-ink-900 border border-ink-600 rounded-xl p-4">
+            <CardBody className="bg-ink-900 border border-ink-600 rounded-xl p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Terminal size={11} className="text-ink-400" />
                 <span className="text-xs text-ink-400 font-semibold uppercase tracking-wider">Logs</span>
@@ -156,23 +160,23 @@ function DeployModal({ onClose, onSuccess }) {
                 ))}
                 {status === 'running' && <span className="text-ink-ghost animate-pulse">▋</span>}
               </div>
-            </div>
+            </CardBody>
           )}
         </div>
 
         <div className="px-6 py-4 border-t border-ink-500 flex justify-between">
-          <button onClick={onClose} className="btn-ghost text-sm">
+          <Button onClick={onClose} className="text-sm" variant="ghost">
             {status === 'done' ? 'Fermer' : 'Annuler'}
-          </button>
+          </Button>
           {status === 'idle' && (
-            <button onClick={submit} disabled={submitting} className="btn-primary flex items-center gap-2">
+            <Button onClick={submit} disabled={submitting} className="flex items-center gap-2" variant="primary">
               {submitting
                 ? <><Loader2 size={13} className="animate-spin" /> Lancement…</>
                 : <><Play size={13} /> Déployer</>}
-            </button>
+            </Button>
           )}
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
@@ -220,11 +224,17 @@ function NodeCard({ node, accent, onDelete, onStatusChange }) {
   const canStop  = node.status === 'running';
   const canStart = node.status === 'stopped' || node.status === 'error';
 
+  const statusVariant = STATUS_VARIANT[node.status] || 'secondary';
+  const statusLabel = STATUS_LABEL[node.status] || node.status;
+
   return (
-    <div className="card p-4 space-y-3 hover:border-ink-400 transition-colors">
+    <Card className="p-4 space-y-3 hover:border-ink-400 transition-colors">
       {actionErr && (
-        <div className="text-[10px] text-red-400 bg-red-500/10 border border-red-500/20 rounded px-2 py-1 break-all">
-          {actionErr}
+        <div className="ds-alert ds-alert-danger ds-alert-body">
+          <AlertTriangle className="ds-alert-icon" size={12} />
+          <div className="ds-alert-body">
+            <p className="ds-alert-desc text-[10px]">{actionErr}</p>
+          </div>
         </div>
       )}
       <div className="flex items-center justify-between">
@@ -232,14 +242,13 @@ function NodeCard({ node, accent, onDelete, onStatusChange }) {
           <div className="flex items-center gap-2">
             <div className="w-2 h-2 rounded-full" style={{ background: accent }} />
             <p className="text-xs font-bold uppercase tracking-wide text-ink-50">Nœud {node.orgNum}</p>
-            {isLocal && <span className="text-[10px] text-ink-400 bg-ink-600 px-1.5 py-0.5 rounded">principal</span>}
+            {isLocal && <Badge variant="secondary" size="sm">principal</Badge>}
           </div>
           <p className="text-xs text-ink-400 font-mono mt-0.5">localhost</p>
         </div>
-        <span className="text-xs px-2 py-0.5 rounded-full font-medium border"
-          style={{ color: accent, background: `${accent}18`, borderColor: `${accent}30` }}>
+        <Badge variant="primary" size="sm" style={{ background: `${accent}18`, borderColor: `${accent}30`, color: accent }}>
           {node.orgName}
-        </span>
+        </Badge>
       </div>
 
       <div className="space-y-1.5 text-xs">
@@ -257,41 +266,33 @@ function NodeCard({ node, accent, onDelete, onStatusChange }) {
       </div>
 
       <div className="flex items-center justify-between pt-2 border-t border-ink-600">
-        <span className={clsx(
-          'text-xs px-2 py-0.5 rounded-full font-medium border',
-          node.status === 'running'   ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20'
-          : node.status === 'deploying' ? 'text-amber-400 bg-amber-400/10 border-amber-400/20'
-          : node.status === 'error'     ? 'text-red-400 bg-red-400/10 border-red-400/20'
-          : 'text-ink-400 bg-ink-600 border-ink-500',
-        )}>
-          {STATUS_LABEL[node.status] || node.status}
-        </span>
+        <Badge variant={statusVariant} size="sm">{statusLabel}</Badge>
 
         <div className="flex items-center gap-1">
           {canStart && (
-            <button onClick={handleStart} disabled={starting}
+            <Button onClick={handleStart} disabled={starting}
               className="p-1.5 text-ink-400 hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-colors disabled:opacity-40"
-              title="Démarrer ce nœud">
+              title="Démarrer ce nœud" variant="ghost" size="sm">
               {starting ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
-            </button>
+            </Button>
           )}
           {canStop && (
-            <button onClick={handleStop} disabled={stopping}
+            <Button onClick={handleStop} disabled={stopping}
               className="p-1.5 text-ink-400 hover:text-amber-400 hover:bg-amber-500/10 rounded-lg transition-colors disabled:opacity-40"
-              title="Arrêter ce nœud (conteneurs, données conservées)">
+              title="Arrêter ce nœud (conteneurs, données conservées)" variant="ghost" size="sm">
               {stopping ? <Loader2 size={13} className="animate-spin" /> : <Square size={13} />}
-            </button>
+            </Button>
           )}
           {!isLocal && (
-            <button onClick={handleDelete} disabled={deleting}
+            <Button onClick={handleDelete} disabled={deleting}
               className="p-1.5 text-ink-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors disabled:opacity-40"
-              title="Supprimer ce nœud (arrêt + données effacées)">
+              title="Supprimer ce nœud (arrêt + données effacées)" variant="ghost" size="sm">
               {deleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
-            </button>
+            </Button>
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -319,21 +320,24 @@ export default function Deployment() {
 
   return (
     <div className="p-7 max-w-6xl space-y-6">
-      <div className="page-header">
+      <div className="ds-section">
         <div>
-          <h1 className="page-title">Nœuds du réseau</h1>
-          <p className="page-sub">
+          <h2 className="ds-section-title">Nœuds du réseau</h2>
+          <p className="ds-section-sub">
             {nodes.length} nœud{nodes.length > 1 ? 's' : ''} — tous sur cet hôte Docker
           </p>
         </div>
-        <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-1.5">
-          <Plus size={14} /> Ajouter un nœud
-        </button>
+        <div className="ds-section-actions">
+          <Button onClick={() => setShowModal(true)} variant="primary" className="flex items-center gap-1.5">
+            <Plus size={14} /> Ajouter un nœud
+          </Button>
+        </div>
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 size={24} className="animate-spin text-brand" />
+          <div className="ds-skeleton w-10 h-10 rounded-full mx-auto mb-3" />
+          <p className="text-ink-400">Chargement des nœuds...</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -349,7 +353,7 @@ export default function Deployment() {
         </div>
       )}
 
-      <div className="bg-ink-800 border border-ink-600 rounded-xl p-4">
+      <Card className="p-4">
         <div className="flex items-start gap-2.5">
           <Package size={14} className="text-ink-400 mt-0.5 shrink-0" />
           <div className="text-xs text-ink-400 space-y-1">
@@ -357,7 +361,7 @@ export default function Deployment() {
             <p>Chaque nœud tourne dans ses propres conteneurs Docker sur cette machine et partage le réseau <span className="font-mono text-ink-200">securebackup-net</span>. Les ports sont alloués automatiquement (Org2 : Peer 8051, Orderer 8050…).</p>
           </div>
         </div>
-      </div>
+      </Card>
 
       {showModal && (
         <DeployModal

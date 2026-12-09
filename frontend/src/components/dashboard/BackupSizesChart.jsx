@@ -3,6 +3,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { HardDrive } from 'lucide-react';
 import { backupsApi } from '../../services/api';
 import { useTheme } from '../../context/ThemeContext';
+import { Card, CardHeader, CardTitle, CardBody } from '../ui/Card';
 
 function fmtShort(bytes) {
   if (!bytes) return '0';
@@ -40,33 +41,33 @@ export default function BackupSizesChart() {
   }, []);
 
   if (loading) return (
-    <div className="panel h-full flex items-center justify-center">
+    <Card className="h-full flex items-center justify-center">
       <div className="w-5 h-5 border-2 border-ink-500 border-t-brand rounded-full animate-spin" />
-    </div>
+    </Card>
   );
 
   return (
-    <div className="panel h-full flex flex-col">
-      <div className="panel-header">
-        <span className="panel-title flex items-center gap-2"><HardDrive size={13} className="text-brand" /> Tailles des sauvegardes</span>
+    <Card className="h-full flex flex-col">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2"><HardDrive size={13} className="text-brand" /> Tailles des sauvegardes</CardTitle>
         <span className="text-xs text-ink-300 font-mono">8 dernières</span>
-      </div>
-      <div className="flex-1 p-4 min-h-0">
+      </CardHeader>
+      <CardBody className="flex-1 p-4 min-h-0">
         {data.length === 0 ? (
           <div className="flex items-center justify-center h-full text-ink-400 text-sm">Aucune donnée</div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+            <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
               <CartesianGrid stroke={chart.grid} strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="name" tick={{ fontSize: 9, fill: chart.tick }} tickLine={false} axisLine={false} />
-              <YAxis tick={{ fontSize: 9, fill: chart.tick }} tickLine={false} axisLine={false} tickFormatter={fmtShort} />
+              <YAxis width={52} tick={{ fontSize: 9, fill: chart.tick }} tickLine={false} axisLine={false} tickFormatter={fmtShort} />
               <Tooltip content={<CustomTooltip />} cursor={{ fill: chart.cursor }} />
               <Bar dataKey="size" fill={chart.brand} radius={[4, 4, 0, 0]} barSize={20}
                 style={{ filter: `drop-shadow(0 0 6px ${chart.brand}55)` }} />
             </BarChart>
           </ResponsiveContainer>
         )}
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }

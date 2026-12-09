@@ -6,6 +6,8 @@ import { NodeDetailsPanel } from '../components/network/NodeDetailsPanel';
 import { NodeTooltip } from '../components/network/NodeTooltip';
 import { NetworkLegend } from '../components/network/NetworkLegend';
 import { networkApi } from '../services/api';
+import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
 
 function toCanvasNode(n) {
   const cpu = n.metrics?.cpuPercent ?? 0;
@@ -14,8 +16,10 @@ function toCanvasNode(n) {
     : 0;
   return {
     id: n.id,
-    label: n.name.split('.')[0],
-    role: (n.isLeader || n.type === 'orderer') ? 'master' : 'slave',
+    // peer0.org1.example.com → « peer0.org1 » (sinon les 3 orgs ont le même libellé)
+    label: n.name.split('.').slice(0, 2).filter((p) => p !== 'example').join('.'),
+    // Seul le leader Raft réel est « master » (pas tous les orderers)
+    role: n.isLeader ? 'master' : 'slave',
     status: n.status ?? 'unknown',
     cpu,
     ram,
@@ -60,6 +64,12 @@ export default function Network() {
   const gs = health?.status ?? 'unknown';
   const onlineCount = canvasNodes.filter((n) => n.status === 'online').length;
 
+  const getStatusBadgeVariant = (status) => {
+    if (status === 'healthy') return 'success';
+    if (status === 'degraded') return 'warning';
+    return 'secondary';
+  };
+
   return (
     <div className="flex h-full overflow-hidden">
 
@@ -68,42 +78,40 @@ export default function Network() {
 
         {/* Header bar */}
         <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between pointer-events-none">
-          <div className="glass-surface shadow-glass rounded-lg px-4 py-2.5 flex items-center gap-2.5 pointer-events-auto">
-            <Radio className="w-4 h-4 text-brand" />
-            <span className="text-sm font-semibold text-ink-50">Topologie réseau</span>
-            {!loading && (
-              <span className="text-xs text-ink-400 ml-1">
-                {canvasNodes.length} nœuds · {onlineCount} en ligne
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 pointer-events-auto">
-            {health && (
-              <div className={`glass-surface shadow-glass rounded-lg px-3 py-2 flex items-center gap-2 text-xs font-medium ${
-                gs === 'healthy' ? 'text-emerald-400'
-                : gs === 'degraded' ? 'text-amber-400'
-                : 'text-ink-300'
-              }`}>
-                <span className={`w-2 h-2 rounded-full status-pulse ${
-                  gs === 'healthy' ? 'bg-emerald-400'
-                  : gs === 'degraded' ? 'bg-amber-400'
-                  : 'bg-ink-400'
-                }`} />
-                {gs === 'healthy' ? 'Réseau sain' : gs === 'degraded' ? 'Dégradé' : 'Inconnu'}
-                <span className="text-ink-ghost font-normal">({health.online}/{health.total})</span>
-              </div>
-            )}
-            <button
-              onClick={loadTopology}
-              disabled={loading}
-              className="glass-surface shadow-glass rounded-lg px-3 py-2 flex items-center gap-1.5 text-xs text-ink-300 hover:text-ink-50 transition-colors disabled:opacity-40"
-            >
-              {loading
-                ? <Loader2 size={13} className="animate-spin" />
-                : <RefreshCw size={13} />}
-              {lastRefresh ? lastRefresh.toLocaleTimeString('fr-FR') : 'Actualiser'}
-            </button>
+          <div className="glass-surface shadow-glass rounded-lg px-4 py-2.5 flex items-center gap-2.5 pointer-events-auto ds-section">
+            <div className="flex items-center gap-2.5">
+              <Radio className="w-4 h-4 text-brand" />
+              <span className="text-sm font-semibold text-ink-50">Topologie réseau</span>
+              {!loading && (
+                <Badge variant="secondary" size="sm">
+                  {canvasNodes.length} nœuds · {onlineCount} en ligne
+                </Badge>
+              )}
+            </div>
+            <div className="ds-section-actions flex items-center gap-2">
+              {health && (
+                <Badge variant={getStatusBadgeVariant(gs)} className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium">
+                  <span className={`w-2 h-2 rounded-full status-pulse ${
+                    gs === 'healthy' ? 'bg-emerald-400'
+                    : gs === 'degraded' ? 'bg-amber-400'
+                    : 'bg-ink-400'
+                  }`} />
+                  {gs === 'healthy' ? 'Réseau sain' : gs === 'degraded' ? 'Dégradé' : 'Inconnu'}
+                  <span className="text-ink-ghost font-normal">({health.online}/{health.total})</span>
+                </Badge>
+              )}
+              <Button
+                variant="primary"
+                onClick={loadTopology}
+                disabled={loading}
+                className="glass-surface shadow-glass rounded-lg px-3 py-2 flex items-center gap-1.5 text-xs text-ink-300 hover:text-ink-50 transition-colors disabled:opacity-40"
+              >
+                {loading
+                  ? <Loader2 size={13} className="animate-spin" />
+                  : <RefreshCw size={13} />}
+                {lastRefresh ? lastRefresh.toLocaleTimeString('fr-FR') : 'Actualiser'}
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -123,10 +131,10 @@ export default function Network() {
             <Loader2 size={28} className="animate-spin text-brand" />
           </div>
         ) : canvasNodes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-ink-400">
-            <Radio size={40} className="mb-3 opacity-25" />
-            <p className="text-sm font-medium">Aucun nœud détecté</p>
-            <p className="text-xs text-ink-ghost mt-1">Vérifiez que le réseau Fabric est démarré</p>
+          <div className="ds-empty h-full">
+            <Radio className="ds-empty-icon" size={40} />
+            <p className="ds-empty-title">Aucun nœud détecté</p>
+            <p className="ds-empty-desc">Vérifiez que le réseau Fabric est démarré</p>
           </div>
         ) : (
           <NetworkCanvas

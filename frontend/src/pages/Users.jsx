@@ -1,16 +1,20 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Users as UsersIcon, Plus, Loader2, AlertTriangle, User, Mail, Shield, ShieldCheck, Eye } from 'lucide-react';
+import { Users as UsersIcon, Plus, Loader2, AlertTriangle, User, Mail, Shield, ShieldCheck, Eye, Trash2, Ban, CheckCircle2 } from 'lucide-react';
 import clsx from 'clsx';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+import { Input, Textarea, Select } from '../components/ui/Input';
+import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] } } };
 
 const ROLE_CFG = {
-  admin:       { label: 'Admin',       badge: 'badge-red',    icon: Shield },
-  responsable: { label: 'Responsable', badge: 'badge-blue',   icon: ShieldCheck },
-  auditeur:    { label: 'Auditeur',    badge: 'badge-green',  icon: Eye },
+  admin:       { label: 'Admin',       variant: 'danger', icon: Shield },
+  responsable: { label: 'Responsable', variant: 'primary', icon: ShieldCheck },
+  auditeur:    { label: 'Auditeur',    variant: 'success', icon: Eye },
 };
 
 function AddUserForm({ onDone }) {
@@ -28,36 +32,36 @@ function AddUserForm({ onDone }) {
   }
 
   return (
-    <form onSubmit={submit} className="card p-5 space-y-4">
+    <Card className="p-5 space-y-4" as="form" onSubmit={submit}>
       <h3 className="text-sm font-semibold text-ink-50 flex items-center gap-2"><Plus size={14} className="text-brand" /> Ajouter un utilisateur</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="label">Email</label>
-          <input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-            required className="input" placeholder="user@exemple.com" />
+          <Input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+            required  placeholder="user@exemple.com" />
         </div>
         <div>
           <label className="label">Mot de passe temporaire</label>
-          <input type="password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-            required minLength={8} className="input" placeholder="Min. 8 caractères" />
+          <Input type="password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+            required minLength={8}  placeholder="Min. 8 caractères" />
         </div>
         <div>
           <label className="label">Rôle</label>
-          <select value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} className="input">
+          <Select value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} >
             <option value="admin">Admin</option>
             <option value="responsable">Responsable</option>
             <option value="auditeur">Auditeur</option>
-          </select>
+          </Select>
         </div>
       </div>
       {error && <p className="text-red-400 text-xs flex items-center gap-1.5"><AlertTriangle size={12} />{error}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={loading} className="btn-primary">
+        <Button type="submit" disabled={loading} variant="primary">
           {loading ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Créer l'utilisateur
-        </button>
-        <button type="button" onClick={() => onDone()} className="btn-ghost">Annuler</button>
+        </Button>
+        <Button type="button" onClick={() => onDone()} variant="ghost">Annuler</Button>
       </div>
-    </form>
+    </Card>
   );
 }
 
@@ -67,6 +71,7 @@ export default function Users() {
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [error, setError]   = useState('');
+  const [acting, setActing] = useState(null);
 
   async function load() {
     setLoading(true); setError('');
@@ -78,21 +83,40 @@ export default function Users() {
     } finally { setLoading(false); }
   }
 
+  async function handleToggle(u) {
+    setActing(u.id);
+    try {
+      await api.patch('/auth/users/' + u.id, { disabled: !u.disabled });
+      await load();
+    } catch (err) { setError(err.response?.data?.error || 'Action impossible.'); }
+    finally { setActing(null); }
+  }
+
+  async function handleDelete(u) {
+    if (!confirm('Supprimer le compte ' + u.email + ' ?')) return;
+    setActing(u.id);
+    try {
+      await api.delete('/auth/users/' + u.id);
+      await load();
+    } catch (err) { setError(err.response?.data?.error || 'Suppression impossible.'); }
+    finally { setActing(null); }
+  }
+
   useEffect(() => { load(); }, []);
 
   const isAdmin = me?.role === 'admin';
 
   return (
     <div className="p-6 space-y-5">
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex items-start justify-between">
+      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section">
         <div>
-          <h1 className="page-title">Utilisateurs</h1>
-          <p className="page-sub">Gestion des comptes et des rôles</p>
+          <h2 className="ds-section-title">Utilisateurs</h2>
+          <p className="ds-section-sub">Gestion des comptes et des rôles</p>
         </div>
         {isAdmin && !adding && (
-          <button onClick={() => setAdding(true)} className="btn-primary">
+          <Button onClick={() => setAdding(true)} variant="primary">
             <Plus size={14} /> Ajouter
-          </button>
+          </Button>
         )}
       </motion.div>
 
@@ -102,31 +126,31 @@ export default function Users() {
         </motion.div>
       )}
 
-      {/* Roles legend */}
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex flex-wrap gap-2">
-        {Object.entries(ROLE_CFG).map(([role, { label, badge, icon: Icon }]) => (
-          <div key={role} className={clsx(badge, 'flex items-center gap-1.5')}>
-            <Icon size={11} /> {label}
-          </div>
-        ))}
-      </motion.div>
+        {/* Roles legend */}
+        <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex flex-wrap gap-2">
+          {Object.entries(ROLE_CFG).map(([role, { label, variant, icon: Icon }]) => (
+            <Badge key={role} variant={variant} size="sm">
+              <Icon size={11} /> {label}
+            </Badge>
+          ))}
+        </motion.div>
 
       <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <div className="panel">
-          <div className="panel-header">
-            <span className="panel-title flex items-center gap-2"><UsersIcon size={13} className="text-brand" /> Comptes</span>
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><UsersIcon size={13} className="text-brand" /> Comptes</CardTitle>
             <span className="text-xs text-ink-300 font-mono">{users.length} utilisateur(s)</span>
-          </div>
+          </CardHeader>
 
           {loading ? (
-            <div className="p-12 text-center">
-              <div className="w-5 h-5 border-2 border-ink-500 border-t-brand rounded-full animate-spin mx-auto" />
-              <p className="text-ink-300 text-xs mt-3">Chargement…</p>
+            <div className="ds-empty">
+              <div className="ds-skeleton w-10 h-10 rounded-full mx-auto mb-3" />
+              <p className="ds-empty-title">Chargement…</p>
             </div>
           ) : error ? (
-            <div className="p-12 text-center">
-              <AlertTriangle size={24} className="text-amber-400 mx-auto mb-2" />
-              <p className="text-ink-300 text-sm">{error}</p>
+            <div className="ds-empty">
+              <AlertTriangle size={24} className="text-amber-400 mb-2" />
+              <p className="ds-empty-title">{error}</p>
             </div>
           ) : (
             <div className="divide-y divide-ink-line">
@@ -150,24 +174,37 @@ export default function Users() {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {u.mfaEnabled && (
-                        <span className="text-[10px] badge-green flex items-center gap-1"><ShieldCheck size={9} /> MFA</span>
+                        <Badge variant="success" size="sm"><ShieldCheck size={9} /> MFA</Badge>
                       )}
-                      <span className={clsx(cfg.badge, 'flex items-center gap-1')}>
+                      <Badge variant={cfg.variant} size="sm">
                         <RIcon size={10} /> {cfg.label}
-                      </span>
+                      </Badge>
+                      {u.disabled && (
+                        <Badge variant="danger" size="sm"><Ban size={9} /> Suspendu</Badge>
+                      )}
+                      {isAdmin && !isMe && (
+                        <>
+                          <Button onClick={() => handleToggle(u)} disabled={acting === u.id} title={u.disabled ? "Réactiver" : "Suspendre"} variant="ghost" size="sm" className="p-2 text-ink-300 hover:text-amber-400 disabled:opacity-40 transition-colors rounded-lg hover:bg-amber-500/10">
+                            {acting === u.id ? <Loader2 size={14} className="animate-spin" /> : (u.disabled ? <CheckCircle2 size={14} /> : <Ban size={14} />)}
+                          </Button>
+                          <Button onClick={() => handleDelete(u)} disabled={acting === u.id} title="Supprimer" variant="ghost" size="sm" className="p-2 text-ink-300 hover:text-red-400 disabled:opacity-40 transition-colors rounded-lg hover:bg-red-500/10">
+                            <Trash2 size={14} />
+                          </Button>
+                        </>
+                      )}
                     </div>
                   </div>
                 );
               })}
               {users.length === 0 && (
-                <div className="p-12 text-center">
-                  <User size={24} className="text-ink-ghost mx-auto mb-2" />
-                  <p className="text-ink-300 text-sm">Aucun utilisateur trouvé.</p>
+                <div className="ds-empty">
+                  <User size={24} className="ds-empty-icon" />
+                  <p className="ds-empty-title">Aucun utilisateur trouvé.</p>
                 </div>
               )}
             </div>
           )}
-        </div>
+        </Card>
       </motion.div>
     </div>
   );

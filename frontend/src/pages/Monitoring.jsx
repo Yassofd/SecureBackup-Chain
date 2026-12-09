@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   AreaChart, Area, BarChart, Bar,
@@ -10,33 +10,13 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useTheme } from '../context/ThemeContext';
-import { backupsApi, networkApi } from '../services/api';
+import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+import { backupsApi, networkApi, notificationsApi } from '../services/api';
+import { useHostMetrics, metricSeries as series } from '../hooks/useHostMetrics';
+import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
 
 /* ── Helpers ─────────────────────────────────────────────────────────────── */
-function ts() { return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
-
-function useLiveSeries(base, variance, intervalMs = 3000) {
-  const [data, setData] = useState(() =>
-    Array.from({ length: 30 }, (_, i) => ({
-      t: new Date(Date.now() - (29 - i) * intervalMs).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-      v: +(base + (Math.random() - 0.4) * variance).toFixed(1),
-    }))
-  );
-  const ref = useRef(true);
-  useEffect(() => {
-    ref.current = true;
-    const iv = setInterval(() => {
-      if (!ref.current) return;
-      setData((prev) => {
-        const last = prev[prev.length - 1].v;
-        const next = Math.max(0, +(last + (Math.random() - 0.48) * (variance * 0.35)).toFixed(1));
-        return [...prev.slice(1), { t: ts(), v: next }];
-      });
-    }, intervalMs);
-    return () => { ref.current = false; clearInterval(iv); };
-  }, [base, variance, intervalMs]);
-  return data;
-}
 
 /* ── Custom tooltip ──────────────────────────────────────────────────────── */
 function ChartTooltip({ active, payload, label, unit = '' }) {
@@ -52,8 +32,9 @@ function ChartTooltip({ active, payload, label, unit = '' }) {
 /* ── Live metric gauge ───────────────────────────────────────────────────── */
 function MetricGauge({ label, value, unit, warn, crit, color, icon: Icon }) {
   const { status } = useTheme();
-  const pct = Math.min(100, (value / crit) * 100);
-  const severity = value >= crit ? 'crit' : value >= warn ? 'warn' : 'ok';
+  const known = typeof value === 'number';
+  const pct = known ? Math.min(100, (value / crit) * 100) : 0;
+  const severity = !known ? 'ok' : value >= crit ? 'crit' : value >= warn ? 'warn' : 'ok';
   const barColor = severity === 'crit' ? status.crit : severity === 'warn' ? status.warn : color;
   const textColor = severity === 'crit' ? 'text-red-400' : severity === 'warn' ? 'text-amber-400' : 'text-ink-100';
 
@@ -67,7 +48,7 @@ function MetricGauge({ label, value, unit, warn, crit, color, icon: Icon }) {
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-xs font-medium text-ink-200">{label}</span>
           <span className={clsx('text-sm font-bold font-mono tabular-nums', textColor)}>
-            {value}{unit}
+            {known ? `${value}${unit}` : '—'}
           </span>
         </div>
         <div className="h-1.5 bg-ink-700 rounded-full overflow-hidden">
@@ -86,34 +67,48 @@ function MetricGauge({ label, value, unit, warn, crit, color, icon: Icon }) {
 }
 
 /* ── Alert feed ──────────────────────────────────────────────────────────── */
-const INITIAL_ALERTS = [
-  { id: 1, sev: 'warning',  title: 'IPFS pin queue saturée',      source: 'ipfs-cluster',  time: new Date(Date.now() - 900_000),  ack: false },
-  { id: 2, sev: 'info',     title: 'Backup planifié complété',    source: 'scheduler',     time: new Date(Date.now() - 1800_000), ack: true  },
-  { id: 3, sev: 'critical', title: 'Fabric peer latence élevée',  source: 'peer0.org1',   time: new Date(Date.now() - 3600_000), ack: false },
-  { id: 4, sev: 'info',     title: 'Rotation de tokens JWT',      source: 'auth-service',  time: new Date(Date.now() - 7200_000), ack: true  },
-];
+// Alertes réelles = notifications d'incident de l'utilisateur (nœuds, planifications, intégrité)
+const ALERT_TYPES = {
+  node_alert:        { source: 'monitoring', sev: (n) => (n.title.includes('hors ligne') ? 'critical' : 'warning') },
+  integrity_failure: { source: 'vérification', sev: () => 'critical' },
+  schedule_error:    { source: 'planificateur', sev: () => 'warning' },
+};
+
+function toAlerts(notifications) {
+  return notifications
+    .filter((n) => ALERT_TYPES[n.type])
+    .map((n) => ({
+      id: n.id,
+      sev: ALERT_TYPES[n.type].sev(n),
+      title: n.title,
+      message: n.message,
+      source: ALERT_TYPES[n.type].source,
+      time: new Date(n.createdAt),
+      ack: n.read,
+    }));
+}
 
 const SEV_CFG = {
-  critical: { color: 'text-red-400',    bg: 'bg-red-500/10',    icon: XCircle,       border: 'border-red-500/20' },
-  warning:  { color: 'text-amber-400',  bg: 'bg-amber-500/10',  icon: AlertTriangle, border: 'border-amber-500/20' },
-  info:     { color: 'text-brand',      bg: 'bg-brand/10',      icon: Bell,          border: 'border-brand/20' },
+  critical: { color: 'text-red-400',    bg: 'bg-red-500/10',    icon: XCircle,       border: 'border-red-500/20', badgeVariant: 'danger' },
+  warning:  { color: 'text-amber-400',  bg: 'bg-amber-500/10',  icon: AlertTriangle, border: 'border-amber-500/20', badgeVariant: 'warning' },
+  info:     { color: 'text-brand',      bg: 'bg-brand/10',      icon: Bell,          border: 'border-brand/20',      badgeVariant: 'info' },
 };
 
 function AlertFeed({ alerts, onAck, onDismiss }) {
   const unread = alerts.filter((a) => !a.ack).length;
   return (
-    <div className="panel flex flex-col h-full">
-      <div className="panel-header">
+    <Card className="flex flex-col h-full">
+      <CardHeader>
         <div className="flex items-center gap-2">
           <Bell size={13} className="text-amber-400" />
-          <span className="panel-title">Alertes actives</span>
+          <CardTitle>Alertes actives</CardTitle>
           {unread > 0 && (
-            <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-red-500/15 text-red-400 border border-red-500/20">{unread}</span>
+            <Badge variant="danger" size="sm">{unread}</Badge>
           )}
         </div>
         <span className="text-xs text-ink-300 font-mono">{alerts.length} total</span>
-      </div>
-      <div className="flex-1 overflow-y-auto divide-y divide-ink-line">
+      </CardHeader>
+      <CardBody className="flex-1 overflow-y-auto divide-y divide-ink-line">
         {alerts.map((a) => {
           const cfg = SEV_CFG[a.sev];
           const Icon = cfg.icon;
@@ -124,41 +119,40 @@ function AlertFeed({ alerts, onAck, onDismiss }) {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={clsx('text-[10px] font-bold px-1.5 py-0.5 rounded border', cfg.bg, cfg.color, cfg.border)}>
-                    {a.sev.toUpperCase()}
-                  </span>
+                  <Badge variant={cfg.badgeVariant} size="sm">{a.sev.toUpperCase()}</Badge>
                   <span className="text-sm font-medium text-ink-100">{a.title}</span>
                 </div>
+                {a.message && <p className="text-xs text-ink-300 mt-0.5 truncate" title={a.message}>{a.message}</p>}
                 <div className="flex items-center gap-3 mt-1 text-[10px] text-ink-400 font-mono">
                   <span>{a.source}</span>
                   <span>·</span>
-                  <span>{a.time.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</span>
+                  <span>{a.time.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
                   {a.ack && <span className="text-emerald-400 flex items-center gap-0.5"><CheckCircle size={10} /> Acquitté</span>}
                 </div>
               </div>
               <div className="flex items-center gap-1 shrink-0">
                 {!a.ack && (
-                  <button onClick={() => onAck(a.id)}
-                    className="h-7 px-2.5 text-[11px] font-medium rounded-md bg-brand/10 text-brand border border-brand/20 hover:bg-brand/20 transition-colors">
+                  <Button onClick={() => onAck(a.id)} variant="outline" size="sm" className="h-7 px-2.5 text-[11px] font-medium rounded-md">
                     Acquitter
-                  </button>
+                  </Button>
                 )}
-                <button onClick={() => onDismiss(a.id)}
+                <Button onClick={() => onDismiss(a.id)} variant="ghost" size="sm"
                   className="w-7 h-7 rounded-md flex items-center justify-center text-ink-400 hover:text-ink-100 hover:bg-ink-600 transition-colors">
                   <X size={13} />
-                </button>
+                </Button>
               </div>
             </div>
           );
         })}
         {alerts.length === 0 && (
-          <div className="py-10 text-center">
-            <CheckCircle size={24} className="text-emerald-400/40 mx-auto mb-2" />
-            <p className="text-sm text-ink-400">Aucune alerte active</p>
+          <div className="ds-empty">
+            <CheckCircle className="ds-empty-icon" size={24} />
+            <p className="ds-empty-title">Aucune alerte active</p>
+            <p className="ds-empty-desc">Tout fonctionne normalement</p>
           </div>
         )}
-      </div>
-    </div>
+      </CardBody>
+    </Card>
   );
 }
 
@@ -168,27 +162,32 @@ const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, tra
 export default function Monitoring() {
   const [health, setHealth]   = useState(null);
   const [loading, setLoading] = useState(true);
-  const [alerts, setAlerts]   = useState(INITIAL_ALERTS);
+  const [alerts, setAlerts]   = useState([]);
 
-  /* Live metric series */
-  const cpuData    = useLiveSeries(62, 15);
-  const ramData    = useLiveSeries(74, 10);
-  const diskData   = useLiveSeries(312, 60, 5000);
-  const latData    = useLiveSeries(8.4, 3, 4000);
+  /* Real metric series */
+  const { current, history } = useHostMetrics();
+  const cpuData  = series(history, 'cpu');
+  const ramData  = series(history, 'ram');
+  const diskData = series(history, 'disk');
+  const latData  = series(history, 'fabricMs');
+  const gauges = {
+    cpu: current?.cpu, ram: current?.ram, disk: current?.disk, lat: current?.fabricMs,
+  };
 
-  /* Simulated live gauge values */
-  const [gauges, setGauges] = useState({ cpu: 62, ram: 74, disk: 312, lat: 8.4 });
-  useEffect(() => {
-    const iv = setInterval(() => {
-      setGauges((prev) => ({
-        cpu:  Math.max(1, Math.min(100, +(prev.cpu  + (Math.random() - 0.5) * 6).toFixed(1))),
-        ram:  Math.max(1, Math.min(100, +(prev.ram  + (Math.random() - 0.5) * 4).toFixed(1))),
-        disk: Math.max(0, +(prev.disk + (Math.random() - 0.5) * 30).toFixed(0)),
-        lat:  Math.max(0.5, +(prev.lat + (Math.random() - 0.5) * 2).toFixed(1)),
-      }));
-    }, 2000);
-    return () => clearInterval(iv);
-  }, []);
+  async function loadAlerts() {
+    try {
+      const { data } = await notificationsApi.list();
+      setAlerts(toAlerts(data.notifications));
+    } catch (_) {}
+  }
+  async function ackAlert(id) {
+    await notificationsApi.markRead(id).catch(() => {});
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, ack: true } : a)));
+  }
+  async function dismissAlert(id) {
+    await notificationsApi.remove(id).catch(() => {});
+    setAlerts((prev) => prev.filter((a) => a.id !== id));
+  }
 
   /* Real health data */
   async function loadHealth() {
@@ -203,24 +202,28 @@ export default function Monitoring() {
 
   const { chart, metric, status } = useTheme();
 
-  useEffect(() => { loadHealth(); const iv = setInterval(loadHealth, 30_000); return () => clearInterval(iv); }, []);
+  useEffect(() => {
+    loadHealth(); loadAlerts();
+    const iv = setInterval(() => { loadHealth(); loadAlerts(); }, 30_000);
+    return () => clearInterval(iv);
+  }, []);
 
   return (
     <div className="p-6 space-y-5">
 
       {/* Header */}
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex items-center justify-between">
+      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section">
         <div>
-          <h1 className="page-title">Monitoring</h1>
-          <p className="page-sub">Métriques système en temps réel — mise à jour toutes les 2s</p>
+          <h2 className="ds-section-title">Monitoring</h2>
+          <p className="ds-section-sub">Métriques système en temps réel — mise à jour toutes les 10 s</p>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5 badge-green">
+        <div className="ds-section-actions flex items-center gap-3">
+          <Badge variant="success" className="flex items-center gap-1.5">
             <span className="dot-live" /> Live
-          </span>
-          <button onClick={loadHealth} disabled={loading} className="btn-outline flex items-center gap-1.5">
+          </Badge>
+          <Button onClick={loadHealth} disabled={loading} variant="outline" className="flex items-center gap-1.5">
             {loading ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />} Actualiser
-          </button>
+          </Button>
         </div>
       </motion.div>
 
@@ -232,28 +235,29 @@ export default function Monitoring() {
           { label: 'Base de données',    ok: health?.sys?.database !== 'error', loading },
           { label: `Réseau (${health?.net?.online ?? '?'}/${health?.net?.total ?? '?'})`, ok: health?.net?.status === 'healthy', loading },
         ].map(({ label, ok, loading: l }) => (
-          <div key={label} className={clsx('panel px-4 py-3 flex items-center gap-3', ok ? 'border-emerald-500/20' : 'border-red-500/20')}>
+          <Card key={label} className={clsx('px-4 py-3 flex items-center gap-3', ok ? 'border-emerald-500/20' : 'border-red-500/20')}>
             {l ? <Loader2 size={14} className="animate-spin text-ink-400" /> :
               ok ? <CheckCircle size={14} className="text-emerald-400 shrink-0" /> : <XCircle size={14} className="text-red-400 shrink-0" />}
             <span className="text-xs font-medium text-ink-100 truncate">{label}</span>
-          </div>
+            <Badge variant={ok ? 'success' : 'danger'} size="sm">{ok ? 'OK' : 'KO'}</Badge>
+          </Card>
         ))}
       </motion.div>
 
       {/* Gauge cards */}
       <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <div className="panel">
-          <div className="panel-header">
-            <span className="panel-title">Ressources système</span>
+        <Card>
+          <CardHeader>
+            <CardTitle>Ressources système</CardTitle>
             <span className="flex items-center gap-1.5 text-xs text-emerald-400"><span className="dot-live" /> Temps réel</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2">
+          </CardHeader>
+          <CardBody className="grid grid-cols-1 sm:grid-cols-2">
             <MetricGauge label="CPU" value={gauges.cpu} unit="%" warn={75} crit={90} color={metric.cpu} icon={Cpu} />
             <MetricGauge label="Mémoire" value={gauges.ram} unit="%" warn={80} crit={95} color={metric.ram} icon={Activity} />
             <MetricGauge label="I/O disque" value={gauges.disk} unit=" MB/s" warn={400} crit={480} color={metric.disk} icon={HardDrive} />
-            <MetricGauge label="Latence réseau" value={gauges.lat} unit=" ms" warn={20} crit={50} color={metric.lat} icon={Wifi} />
-          </div>
-        </div>
+            <MetricGauge label="Latence Fabric" value={gauges.lat} unit=" ms" warn={1000} crit={3000} color={metric.lat} icon={Wifi} />
+          </CardBody>
+        </Card>
       </motion.div>
 
       {/* Live charts grid */}
@@ -262,17 +266,17 @@ export default function Monitoring() {
           { title: 'CPU Usage', data: cpuData, color: metric.cpu, unit: '%', warn: 75, crit: 90, gradId: 'grad-cpu' },
           { title: 'Memory Usage', data: ramData, color: metric.ram, unit: '%', warn: 80, crit: 95, gradId: 'grad-ram' },
         ].map(({ title, data, color, unit, warn, crit, gradId }) => (
-          <div key={title} className="panel flex flex-col" style={{ minHeight: 220 }}>
-            <div className="panel-header">
+          <Card key={title} className="flex flex-col" style={{ minHeight: 220 }}>
+            <CardHeader>
               <div>
-                <span className="panel-title">{title}</span>
+                <CardTitle>{title}</CardTitle>
                 <p className="text-[10px] text-ink-400 mt-0.5">30 dernières minutes</p>
               </div>
               <span className={clsx('text-lg font-bold font-mono tabular-nums', data[data.length - 1]?.v >= crit ? 'text-red-400' : data[data.length - 1]?.v >= warn ? 'text-amber-400' : 'text-ink-100')}>
-                {data[data.length - 1]?.v}{unit}
+                {data[data.length - 1]?.v ?? '—'}{data[data.length - 1]?.v != null ? unit : ''}
               </span>
-            </div>
-            <div className="flex-1 p-4 min-h-0" style={{ height: 160 }}>
+            </CardHeader>
+            <CardBody className="flex-1 p-4 min-h-0" style={{ height: 160 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
                   <defs>
@@ -290,8 +294,8 @@ export default function Monitoring() {
                   <Area type="monotone" dataKey="v" stroke={color} strokeWidth={2} fill={`url(#${gradId})`} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: color }} />
                 </AreaChart>
               </ResponsiveContainer>
-            </div>
-          </div>
+            </CardBody>
+          </Card>
         ))}
       </motion.div>
 
@@ -299,19 +303,19 @@ export default function Monitoring() {
       <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         {[
           { title: 'Disk I/O', data: diskData, color: metric.disk, unit: ' MB/s', warn: 400, crit: 480, gradId: 'grad-disk' },
-          { title: 'Latence réseau', data: latData, color: metric.lat, unit: ' ms', warn: 20, crit: 50, gradId: 'grad-lat' },
+          { title: 'Latence Fabric (requête peer)', data: latData, color: metric.lat, unit: ' ms', warn: 1000, crit: 3000, gradId: 'grad-lat' },
         ].map(({ title, data, color, unit, warn, crit, gradId }) => (
-          <div key={title} className="panel flex flex-col" style={{ minHeight: 220 }}>
-            <div className="panel-header">
+          <Card key={title} className="flex flex-col" style={{ minHeight: 220 }}>
+            <CardHeader>
               <div>
-                <span className="panel-title">{title}</span>
+                <CardTitle>{title}</CardTitle>
                 <p className="text-[10px] text-ink-400 mt-0.5">30 dernières minutes</p>
               </div>
               <span className="text-lg font-bold font-mono tabular-nums text-ink-100">
-                {data[data.length - 1]?.v}{unit}
+                {data[data.length - 1]?.v ?? '—'}{data[data.length - 1]?.v != null ? unit : ''}
               </span>
-            </div>
-            <div className="flex-1 p-4 min-h-0" style={{ height: 160 }}>
+            </CardHeader>
+            <CardBody className="flex-1 p-4 min-h-0" style={{ height: 160 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -24 }}>
                   <defs>
@@ -329,8 +333,8 @@ export default function Monitoring() {
                   <Area type="monotone" dataKey="v" stroke={color} strokeWidth={2} fill={`url(#${gradId})`} dot={false} activeDot={{ r: 3, strokeWidth: 0, fill: color }} />
                 </AreaChart>
               </ResponsiveContainer>
-            </div>
-          </div>
+            </CardBody>
+          </Card>
         ))}
       </motion.div>
 
@@ -338,8 +342,8 @@ export default function Monitoring() {
       <motion.div initial="hidden" animate="visible" variants={fadeUp} style={{ minHeight: 320 }}>
         <AlertFeed
           alerts={alerts}
-          onAck={(id) => setAlerts((prev) => prev.map((a) => a.id === id ? { ...a, ack: true } : a))}
-          onDismiss={(id) => setAlerts((prev) => prev.filter((a) => a.id !== id))}
+          onAck={ackAlert}
+          onDismiss={dismissAlert}
         />
       </motion.div>
     </div>

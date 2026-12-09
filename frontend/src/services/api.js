@@ -40,9 +40,10 @@ export const authApi = {
   me: () => api.get('/auth/me'),
   register: (body) => api.post('/auth/register', body),
   logout: (refreshToken) => api.post('/auth/logout', { refreshToken }),
+  changePassword: (body) => api.patch('/auth/change-password', body),
   mfaEnable: () => api.post('/auth/mfa/enable'),
   mfaConfirm: (token) => api.post('/auth/mfa/confirm', { token }),
-  mfaDisable: () => api.post('/auth/mfa/disable'),
+  mfaDisable: (token) => api.post('/auth/mfa/disable', { token }),
 };
 
 export const backupsApi = {
@@ -91,6 +92,7 @@ export const auditApi = {
 export const networkApi = {
   topology: () => api.get('/network/topology'),
   health:   () => api.get('/network/health'),
+  metrics:  () => api.get('/network/metrics'),
   node:     (id) => api.get(`/network/nodes/${id}`),
   logs:     (id, lines = 50) => api.get(`/network/nodes/${id}/logs`, { params: { lines } }),
 };

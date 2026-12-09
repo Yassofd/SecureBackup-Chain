@@ -6,6 +6,9 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 import clsx from 'clsx';
+import Button from '../components/ui/Button';
+import { Card, CardBody } from '../components/ui/Card';
+import { Input, Textarea, Select } from '../components/ui/Input';
 import ThemeToggle from '../components/ThemeToggle';
 
 const api = axios.create({ baseURL: '/api' });
@@ -71,50 +74,50 @@ function Step1({ data, setData, onNext }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <Field label="Nom de l'organisation *" error={errors.name}>
-          <input value={data.name} onChange={e => setData({ ...data, name: e.target.value })} className="input" placeholder="Mon Organisation" />
+          <Input value={data.name} onChange={e => setData({ ...data, name: e.target.value })}  placeholder="Mon Organisation" />
         </Field>
         <Field label="Statut juridique">
-          <select value={data.legalStatus} onChange={e => setData({ ...data, legalStatus: e.target.value })} className="input">
+          <Select value={data.legalStatus} onChange={e => setData({ ...data, legalStatus: e.target.value })} >
             {statuts.map(s => <option key={s}>{s}</option>)}
-          </select>
+          </Select>
         </Field>
       </div>
       <Field label="Adresse">
-        <input value={data.address} onChange={e => setData({ ...data, address: e.target.value })} className="input" placeholder="123 rue de la Paix" />
+        <Input value={data.address} onChange={e => setData({ ...data, address: e.target.value })}  placeholder="123 rue de la Paix" />
       </Field>
       <div className="grid grid-cols-3 gap-4">
         <Field label="Code postal">
-          <input value={data.postalCode} onChange={e => setData({ ...data, postalCode: e.target.value })} className="input" placeholder="75001" />
+          <Input value={data.postalCode} onChange={e => setData({ ...data, postalCode: e.target.value })}  placeholder="75001" />
         </Field>
         <Field label="Ville">
-          <input value={data.city} onChange={e => setData({ ...data, city: e.target.value })} className="input" placeholder="Paris" />
+          <Input value={data.city} onChange={e => setData({ ...data, city: e.target.value })}  placeholder="Paris" />
         </Field>
         <Field label="Pays">
-          <input value={data.country} onChange={e => setData({ ...data, country: e.target.value })} className="input" placeholder="France" />
+          <Input value={data.country} onChange={e => setData({ ...data, country: e.target.value })}  placeholder="France" />
         </Field>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Téléphone">
-          <input value={data.phone} onChange={e => setData({ ...data, phone: e.target.value })} className="input" placeholder="+33 1 23 45 67 89" />
+          <Input value={data.phone} onChange={e => setData({ ...data, phone: e.target.value })}  placeholder="+33 1 23 45 67 89" />
         </Field>
         <Field label="Email de contact *" error={errors.email}>
-          <input type="email" value={data.email} onChange={e => setData({ ...data, email: e.target.value })} className="input" placeholder="contact@org.fr" />
+          <Input type="email" value={data.email} onChange={e => setData({ ...data, email: e.target.value })}  placeholder="contact@org.fr" />
         </Field>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <Field label="Secteur d'activité">
-          <select value={data.sector} onChange={e => setData({ ...data, sector: e.target.value })} className="input">
+          <Select value={data.sector} onChange={e => setData({ ...data, sector: e.target.value })} >
             {sectors.map(s => <option key={s}>{s}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Identifiant fiscal (optionnel)">
-          <input value={data.taxId} onChange={e => setData({ ...data, taxId: e.target.value })} className="input" placeholder="FR12345678901" />
+          <Input value={data.taxId} onChange={e => setData({ ...data, taxId: e.target.value })}  placeholder="FR12345678901" />
         </Field>
       </div>
       <div className="flex justify-end pt-2">
-        <button onClick={() => validate() && onNext()} className="btn-primary flex items-center gap-2">
+        <Button onClick={() => validate() && onNext()} variant="primary" className="flex items-center gap-2">
           Suivant <ChevronRight size={15} />
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -149,34 +152,33 @@ function Step2({ data, setData, onNext, onBack }) {
       </div>
       <Field label="IP publique ou DNS de cette machine *" error={errors.host}>
         <div className="flex gap-2">
-          <input value={data.host} onChange={e => setData({ ...data, host: e.target.value })} className="input font-mono" placeholder="192.168.1.1 ou mon-serveur.fr" />
-          <button onClick={testServer} disabled={testing}
-            className="flex items-center gap-1.5 px-3 py-2 border border-ink-500 text-ink-300 hover:border-ink-400 hover:text-ink-100 bg-ink-600 rounded-lg text-sm whitespace-nowrap transition-colors disabled:opacity-50">
+          <Input value={data.host} onChange={e => setData({ ...data, host: e.target.value })} className="font-mono" placeholder="192.168.1.1 ou mon-serveur.fr" />
+          <Button onClick={testServer} disabled={testing} variant="unstyled" className="flex items-center gap-1.5 px-3 py-2 border border-ink-500 text-ink-300 hover:border-ink-400 hover:text-ink-100 bg-ink-600 rounded-lg text-sm whitespace-nowrap transition-colors disabled:opacity-50">
             {testing ? <Loader2 size={13} className="animate-spin" />
               : testResult === true  ? <><Wifi size={13} className="text-emerald-400" /> OK</>
               : testResult === false ? <><WifiOff size={13} className="text-red-400" /> Échec</>
               : 'Tester'}
-          </button>
+          </Button>
         </div>
       </Field>
       <div className="grid grid-cols-3 gap-4">
         <Field label="Port Orderer (Fabric)">
-          <input type="number" value={data.fabricPort} onChange={e => setData({ ...data, fabricPort: e.target.value })} className="input" />
+          <Input type="number" value={data.fabricPort} onChange={e => setData({ ...data, fabricPort: e.target.value })}  />
         </Field>
         <Field label="Port IPFS API">
-          <input type="number" value={data.ipfsPort} onChange={e => setData({ ...data, ipfsPort: e.target.value })} className="input" />
+          <Input type="number" value={data.ipfsPort} onChange={e => setData({ ...data, ipfsPort: e.target.value })}  />
         </Field>
         <Field label="Port API Backend">
-          <input type="number" value={data.apiPort} onChange={e => setData({ ...data, apiPort: e.target.value })} className="input" />
+          <Input type="number" value={data.apiPort} onChange={e => setData({ ...data, apiPort: e.target.value })}  />
         </Field>
       </div>
       <div className="flex justify-between pt-2">
-        <button onClick={onBack} className="flex items-center gap-1 btn-ghost text-sm">
+        <Button onClick={onBack} variant="ghost" className="flex items-center gap-1 text-sm">
           <ChevronLeft size={15} /> Retour
-        </button>
-        <button onClick={() => validate() && onNext()} className="btn-primary flex items-center gap-2">
+        </Button>
+        <Button onClick={() => validate() && onNext()} variant="primary" className="flex items-center gap-2">
           Suivant <ChevronRight size={15} />
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -202,10 +204,10 @@ function Step3({ data, setData, onNext, onBack }) {
   return (
     <div className="space-y-4">
       <Field label="Email administrateur *" error={errors.email}>
-        <input type="email" value={data.email} onChange={e => setData({ ...data, email: e.target.value })} className="input" placeholder="admin@organisation.fr" />
+        <Input type="email" value={data.email} onChange={e => setData({ ...data, email: e.target.value })}  placeholder="admin@organisation.fr" />
       </Field>
       <Field label="Mot de passe *" error={errors.password}>
-        <input type="password" value={data.password} onChange={e => setData({ ...data, password: e.target.value })} className="input" />
+        <Input type="password" value={data.password} onChange={e => setData({ ...data, password: e.target.value })}  />
         {data.password && (
           <div className="mt-2 grid grid-cols-2 gap-1.5">
             {rules.map(r => (
@@ -218,15 +220,15 @@ function Step3({ data, setData, onNext, onBack }) {
         )}
       </Field>
       <Field label="Confirmer le mot de passe *" error={errors.confirm}>
-        <input type="password" value={data.confirm} onChange={e => setData({ ...data, confirm: e.target.value })} className="input" />
+        <Input type="password" value={data.confirm} onChange={e => setData({ ...data, confirm: e.target.value })}  />
       </Field>
       <div className="flex justify-between pt-2">
-        <button onClick={onBack} className="flex items-center gap-1 btn-ghost text-sm">
+        <Button onClick={onBack} variant="ghost" className="flex items-center gap-1 text-sm">
           <ChevronLeft size={15} /> Retour
-        </button>
-        <button onClick={() => validate() && onNext()} className="btn-primary flex items-center gap-2">
+        </Button>
+        <Button onClick={() => validate() && onNext()} variant="primary" className="flex items-center gap-2">
           Suivant <ChevronRight size={15} />
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -294,14 +296,13 @@ function Step4({ org, server, admin, onBack, onNext }) {
       </div>
       {error && <p className="text-red-400 text-sm">{error}</p>}
       <div className="flex justify-between pt-1">
-        <button onClick={onBack} className="flex items-center gap-1 btn-ghost text-sm">
+        <Button onClick={onBack} variant="ghost" className="flex items-center gap-1 text-sm">
           <ChevronLeft size={15} /> Retour
-        </button>
-        <button onClick={initialize} disabled={loading}
-          className="flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors disabled:opacity-50">
+        </Button>
+        <Button onClick={initialize} disabled={loading} variant="unstyled" className="flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors disabled:opacity-50">
           {loading ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
           {loading ? 'Initialisation…' : 'Initialiser et continuer'}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -420,26 +421,25 @@ function Step5() {
 
       <div className="flex justify-between pt-2">
         {phase === 'idle' && (
-          <button onClick={startNetwork} className="btn-primary flex items-center gap-2 w-full justify-center">
+          <Button onClick={startNetwork} variant="primary" className="btn-primary flex items-center gap-2 w-full justify-center">
             <Play size={14} /> Démarrer le réseau Fabric
-          </button>
+          </Button>
         )}
         {phase === 'running' && (
-          <button disabled className="w-full flex items-center gap-2 px-5 py-2 bg-ink-600 text-ink-400 rounded-lg text-sm font-medium cursor-not-allowed justify-center">
+          <Button disabled variant="unstyled" className="w-full flex items-center gap-2 px-5 py-2 bg-ink-600 text-ink-400 rounded-lg text-sm font-medium cursor-not-allowed justify-center">
             <Loader2 size={14} className="animate-spin" /> Démarrage en cours…
-          </button>
+          </Button>
         )}
         {(phase === 'done' || phase === 'error') && (
           <div className="flex gap-3 w-full">
             {phase === 'error' && (
-              <button onClick={startNetwork} className="btn-outline flex items-center gap-2">
+              <Button onClick={startNetwork} variant="outline" className="btn-outline flex items-center gap-2">
                 <RefreshCw size={13} /> Relancer
-              </button>
+              </Button>
             )}
-            <button onClick={() => navigate('/login', { replace: true })}
-              className="flex-1 flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors justify-center">
+            <Button onClick={() => navigate('/login', { replace: true })} variant="unstyled" className="flex-1 flex items-center gap-2 px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-sm font-semibold transition-colors justify-center">
               <CheckCircle size={14} /> Accéder au dashboard
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -487,14 +487,14 @@ export default function Setup() {
           <p className="text-ink-400 text-sm mt-1">DATABLOCKNET — {STEPS[step].label}</p>
         </div>
 
-        <div className="bg-ink-700 border border-ink-500 rounded-2xl shadow-2xl p-8">
+        <Card className="p-8"><CardBody>
           <StepIndicator current={step} total={STEPS.length} />
           {step === 0 && <Step1 data={org}    setData={setOrg}    onNext={next} />}
           {step === 1 && <Step2 data={server} setData={setServer} onNext={next} onBack={back} />}
           {step === 2 && <Step3 data={admin}  setData={setAdmin}  onNext={next} onBack={back} />}
           {step === 3 && <Step4 org={org} server={server} admin={admin} onBack={back} onNext={next} />}
           {step === 4 && <Step5 serverHost={server.host} />}
-        </div>
+        </CardBody></Card>
 
         <p className="text-center text-ink-ghost text-xs mt-4">
           Étape {step + 1} sur {STEPS.length}

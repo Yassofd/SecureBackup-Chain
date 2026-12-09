@@ -6,9 +6,11 @@ import {
   Server, CloudUpload, CalendarClock, Bell, ClipboardList, Network,
   Boxes, Activity, ChevronLeft, ChevronRight, Search, Settings,
   Users, ShieldCheck, Cpu, RotateCcw, Command, HardDriveDownload,
+  Sparkles, Crown, X,
 } from 'lucide-react';
 import clsx from 'clsx';
 import ThemeToggle from './ThemeToggle';
+import Button from './ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { notificationsApi } from '../services/api';
 
@@ -19,8 +21,7 @@ const NAV_GROUPS = [
     items: [
       { to: '/',              label: 'Dashboard',      icon: LayoutDashboard },
       { to: '/backups',       label: 'Sauvegardes',    icon: HardDrive },
-      { to: '/remote-backup', label: 'Distante SSH',    icon: CloudUpload },
-      { to: '/sftp-backup',   label: 'Distante SFTP',  icon: HardDriveDownload },
+      { to: '/remote-backup', label: 'Distante SSH/SFTP', icon: CloudUpload },
       { to: '/schedules',     label: 'Planifications', icon: CalendarClock },
       { to: '/verify',        label: 'Vérifier',       icon: CheckCircle },
     ],
@@ -31,8 +32,7 @@ const NAV_GROUPS = [
       { to: '/network',    label: 'Réseau',      icon: Network },
       { to: '/deployment', label: 'Déploiement', icon: Boxes },
       { to: '/monitoring', label: 'Monitoring',  icon: Activity },
-      { to: '/ssh-servers',  label: 'Serveurs SSH',  icon: Server },
-      { to: '/sftp-servers', label: 'Serveurs SFTP', icon: HardDriveDownload },
+      { to: '/servers',     label: 'Serveurs SSH/SFTP', icon: Server },
     ],
   },
   {
@@ -61,20 +61,20 @@ function NavItem({ to, label, icon: Icon, collapsed }) {
       end={to === '/'}
       title={collapsed ? label : undefined}
       className={({ isActive }) => clsx(
-        'flex items-center gap-3 py-2.5 text-[13px] font-medium transition-all duration-150 group rounded-lg mx-2',
-        collapsed ? 'justify-center px-2' : 'pl-3 pr-4',
+        'flex items-center gap-3 py-2.5 text-[12px] font-medium transition-all duration-200 group rounded-[var(--ds-radius)] mx-2 mb-1',
+        collapsed ? 'justify-center px-2 mb-0' : 'pl-3 pr-4',
         isActive
-          ? 'text-brand bg-brand/10 border border-brand/20'
-          : 'text-ink-200 hover:text-ink-50 hover:bg-white/[0.04] border border-transparent',
+          ? 'bg-brand/10 border border-brand/20 text-brand shadow-[0_0_8px_rgb(var(--c-brand-500)_/_0.15)]'
+          : 'text-ink-300 hover:text-ink-50 hover:bg-ink-600/40 border border-transparent',
       )}
     >
       {({ isActive }) => (
         <>
           <Icon
-            size={15}
+            size={14}
             className={clsx(
-              'shrink-0 transition-colors duration-150',
-              isActive ? 'text-brand icon-glow' : 'text-ink-400 group-hover:text-ink-200',
+              'shrink-0 transition-colors duration-200',
+              isActive ? 'text-brand icon-glow' : 'text-ink-500 group-hover:text-ink-300',
             )}
           />
           <AnimatePresence>
@@ -129,8 +129,9 @@ function NotificationBell({ collapsed }) {
 
   return (
     <div className="relative" ref={ref}>
-      <button
+      <Button
         onClick={() => { setOpen((o) => !o); if (!open) load(); }}
+        variant="ghost" size="sm"
         className="relative p-2 text-ink-300 hover:text-ink-50 hover:bg-white/[0.06] rounded-lg transition-colors"
         title="Notifications"
       >
@@ -139,7 +140,7 @@ function NotificationBell({ collapsed }) {
           <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full animate-glow-pulse"
             style={{ boxShadow: '0 0 6px rgba(239,68,68,0.8)' }} />
         )}
-      </button>
+      </Button>
 
       <AnimatePresence>
         {open && (
@@ -154,9 +155,9 @@ function NotificationBell({ collapsed }) {
               <span className="text-xs font-semibold text-ink-50 uppercase tracking-wide">Notifications</span>
               <div className="flex items-center gap-3">
                 {unread > 0 && (
-                  <button onClick={markAll} className="text-xs text-brand hover:text-brand-300 transition-colors">
+                  <Button onClick={markAll} variant="unstyled" className="text-xs text-brand hover:text-brand-300 transition-colors">
                     Tout lire
-                  </button>
+                  </Button>
                 )}
                 <Link to="/notifications" onClick={() => setOpen(false)} className="text-xs text-ink-300 hover:text-ink-100 transition-colors">
                   Voir tout →
@@ -188,49 +189,66 @@ function TopBar({ onOpenCommand }) {
   const location = useLocation();
 
   const crumbs = {
-    '/':              'Dashboard',
-    '/backups':       'Sauvegardes',
-    '/remote-backup': 'Sauvegarde distante SSH',
-    '/sftp-backup':   'Sauvegarde distante SFTP',
-    '/schedules':     'Planifications',
-    '/verify':        'Vérification',
-    '/network':       'Réseau',
-    '/deployment':    'Déploiement',
-    '/monitoring':    'Monitoring',
-    '/ssh-servers':   'Serveurs SSH',
-    '/sftp-servers':  'Serveurs SFTP',
-    '/audit':         'Audit',
-    '/users':         'Utilisateurs',
-    '/security':      'Sécurité',
-    '/settings':      'Paramètres',
-    '/notifications': 'Notifications',
+    '/':              [{ label: 'Dashboard', to: '/' }],
+    '/backups':       [{ label: 'Dashboard', to: '/' }, { label: 'Sauvegardes', to: '/backups' }],
+    '/backups/:id':   [{ label: 'Dashboard', to: '/' }, { label: 'Sauvegardes', to: '/backups' }, { label: 'Détail', to: '/backups/:id' }],
+    '/remote-backup': [{ label: 'Dashboard', to: '/' }, { label: 'Distante SSH/SFTP', to: '/remote-backup' }],
+    '/schedules':     [{ label: 'Dashboard', to: '/' }, { label: 'Planifications', to: '/schedules' }],
+    '/verify':        [{ label: 'Dashboard', to: '/' }, { label: 'Vérifier', to: '/verify' }],
+    '/network':       [{ label: 'Dashboard', to: '/' }, { label: 'Réseau', to: '/network' }],
+    '/deployment':    [{ label: 'Dashboard', to: '/' }, { label: 'Déploiement', to: '/deployment' }],
+    '/monitoring':    [{ label: 'Dashboard', to: '/' }, { label: 'Monitoring', to: '/monitoring' }],
+    '/servers':       [{ label: 'Dashboard', to: '/' }, { label: 'Serveurs SSH/SFTP', to: '/servers' }],
+    '/audit':         [{ label: 'Dashboard', to: '/' }, { label: 'Audit', to: '/audit' }],
+    '/users':         [{ label: 'Dashboard', to: '/' }, { label: 'Utilisateurs', to: '/users' }],
+    '/security':      [{ label: 'Dashboard', to: '/' }, { label: 'Sécurité', to: '/security' }],
+    '/settings':      [{ label: 'Dashboard', to: '/' }, { label: 'Paramètres', to: '/settings' }],
+    '/notifications': [{ label: 'Dashboard', to: '/' }, { label: 'Notifications', to: '/notifications' }],
   };
 
-  const pageTitle = crumbs[location.pathname] || 'DATABLOCKNET';
+  // Routes dynamiques (/backups/<id>) : la clé du dictionnaire est '/backups/:id'
+  const routeKey = /^\/backups\/[^/]+$/.test(location.pathname) ? '/backups/:id' : location.pathname;
+  const pageCrumbs = crumbs[routeKey] || [{ label: 'Dashboard', to: '/' }];
+  const pageTitle = pageCrumbs[pageCrumbs.length - 1].label;
 
   return (
     <div
-      className="h-14 shrink-0 flex items-center gap-4 px-6 border-b border-ink-line"
-      style={{ background: 'rgb(var(--c-topbar))', backdropFilter: 'blur(12px)' }}
+      className="h-14 shrink-0 flex items-center justify-between px-6 border-b border-ink-line"
+      style={{ background: 'rgb(var(--c-topbar))', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
     >
-      <div className="flex-1">
-        <h2 className="text-sm font-semibold text-ink-100 tracking-tight">{pageTitle}</h2>
+      <div className="flex items-center gap-4 flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-brand/60 shrink-0" />
+          <h2 className="text-sm font-semibold text-ink-100 tracking-tight leading-none">{pageTitle}</h2>
+        </div>
+        {pageCrumbs.length > 1 && (
+          <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-ink-800/40 border border-ink-600/40">
+            <span className="text-[10px] text-ink-400 font-medium">›</span>
+            {pageCrumbs.map((crumb, i) => i > 0 && (
+              <span key={crumb.to} className="text-xs text-ink-200 font-medium whitespace-nowrap">{crumb.label}</span>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Search / Command palette trigger */}
-      <button
-        onClick={onOpenCommand}
-        className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ink-600/60 border border-ink-600/60 text-ink-400 hover:text-ink-200 hover:border-ink-500 transition-all text-xs"
-      >
-        <Search size={12} />
-        <span className="hidden sm:inline">Rechercher…</span>
-        <kbd className="hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-ink-600 text-[10px] font-mono text-ink-300">
-          <Command size={9} />K
-        </kbd>
-      </button>
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Search / Command palette trigger */}
+        <Button
+          onClick={onOpenCommand}
+          variant="ghost"
+          size="sm"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ink-700/60 border border-ink-600/50 text-ink-400 hover:text-ink-200 hover:border-ink-500 transition-all text-xs"
+        >
+          <Search size={12} />
+          <span className="hidden sm:inline whitespace-nowrap">Rechercher</span>
+          <kbd className="hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-ink-600 text-[10px] font-mono text-ink-300 border border-ink-500/50">
+            <Command size={9} />K
+          </kbd>
+        </Button>
 
-      {/* Bascule thème clair / sombre */}
-      <ThemeToggle />
+        {/* Bascule thème clair / sombre */}
+        <ThemeToggle />
+      </div>
     </div>
   );
 }
@@ -246,8 +264,7 @@ const ALL_PAGES = [
   { label: 'Réseau',          to: '/network',       icon: Network },
   { label: 'Déploiement',     to: '/deployment',    icon: Boxes },
   { label: 'Monitoring',      to: '/monitoring',    icon: Activity },
-  { label: 'Serveurs SSH',    to: '/ssh-servers',   icon: Server },
-  { label: 'Serveurs SFTP',  to: '/sftp-servers',  icon: HardDriveDownload },
+  { label: 'Serveurs SSH/SFTP', to: '/servers', icon: Server },
   { label: 'Audit',           to: '/audit',         icon: ClipboardList },
   { label: 'Utilisateurs',    to: '/users',         icon: Users },
   { label: 'Sécurité',        to: '/security',      icon: ShieldCheck },
@@ -336,18 +353,27 @@ export default function Layout() {
 
       {/* ── Sidebar ───────────────────────────────────────────────────────────── */}
       <motion.aside
-        animate={{ width: collapsed ? 68 : 228 }}
+        animate={{ width: collapsed ? 68 : 240 }}
         transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
         className="h-screen flex flex-col shrink-0 border-r border-ink-line relative z-20"
-        style={{ background: 'linear-gradient(180deg, rgb(var(--c-ink-900)) 0%, rgb(var(--c-ink-950)) 100%)' }}
+        style={{
+          background: 'linear-gradient(180deg, rgb(var(--c-ink-900)) 0%, rgb(var(--c-ink-950)) 100%)',
+        }}
       >
         {/* Logo */}
         <div className="h-14 flex items-center px-4 border-b border-ink-line shrink-0">
           <div className="flex items-center gap-3 overflow-hidden min-w-0">
-            <img
-              src="/logo.png" alt="DATABLOCKNET"
-              className="w-9 h-9 shrink-0 object-contain"
-            />
+            <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg"
+                 style={{
+                   background: 'linear-gradient(135deg, rgb(var(--c-brand-500) / 0.2) 0%, rgb(var(--c-accent-500) / 0.15) 100%)',
+                   border: '1px solid rgb(var(--c-brand-500) / 0.25)',
+                 }}
+            >
+              <img
+                src="/logo.png" alt="DATABLOCKNET"
+                className="w-6 h-6 object-contain"
+              />
+            </div>
             <AnimatePresence>
               {!collapsed && (
                 <motion.div
@@ -357,7 +383,10 @@ export default function Layout() {
                   transition={{ duration: 0.2 }}
                   className="overflow-hidden min-w-0"
                 >
-                  <p className="text-[13px] font-bold text-ink-50 leading-none tracking-tight whitespace-nowrap">DATABLOCKNET</p>
+                  <div className="flex items-center gap-1">
+                    <p className="text-[13px] font-bold text-ink-50 leading-none tracking-tight whitespace-nowrap">DATABLOCKNET</p>
+                    <span className="w-1 h-3 rounded-full bg-brand/60" />
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -365,22 +394,22 @@ export default function Layout() {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 py-3 overflow-y-auto overflow-x-hidden">
+        <nav className="flex-1 py-4 overflow-y-auto overflow-x-hidden">
           {NAV_GROUPS.map((group) => (
-            <div key={group.label} className="mb-4">
+            <div key={group.label} className="mb-5">
               <AnimatePresence>
                 {!collapsed && (
                   <motion.p
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="section-title mt-1 mb-1"
+                    className="section-title mt-2 mb-2 ml-1"
                   >
                     {group.label}
                   </motion.p>
                 )}
               </AnimatePresence>
-              {collapsed && <div className="h-px bg-ink-line mx-3 mb-2 mt-1" />}
+              {collapsed && <div className="h-px bg-ink-line mx-2 mb-3 mt-2" />}
               {group.items.map((item) => (
                 <NavItem key={item.to} {...item} collapsed={collapsed} />
               ))}
@@ -390,57 +419,66 @@ export default function Layout() {
 
         {/* User footer */}
         {user && (
-          <div className={clsx('px-3 py-3 border-t border-ink-line shrink-0', collapsed && 'px-2')}>
+          <div className={clsx('px-3 py-4 border-t border-ink-line shrink-0', collapsed && 'px-2')}>
             {!collapsed ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <div
-                  className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-ink-500/30"
                   style={{
-                    background: 'linear-gradient(135deg, rgb(var(--c-brand-500) / 0.28) 0%, rgb(var(--c-accent-500) / 0.20) 100%)',
-                    border: '1px solid rgb(var(--c-brand-500) / 0.35)',
+                    background: 'linear-gradient(135deg, rgb(var(--c-brand-500) / 0.25) 0%, rgb(var(--c-accent-500) / 0.18) 100%)',
                   }}
                 >
-                  <span className="text-[11px] font-bold text-brand">{user.email?.[0]?.toUpperCase()}</span>
+                  <span className="text-[12px] font-bold text-brand">{user.email?.[0]?.toUpperCase()}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] text-ink-100 truncate font-medium">{user.email}</p>
-                  <span className={clsx('text-[9px] px-1.5 py-px rounded font-semibold uppercase tracking-wide', roleBadge[user.role])}>
+                  <p className="text-[12px] text-ink-100 truncate font-medium leading-none">{user.email}</p>
+                  <span className={clsx('text-[10px] px-2 py-0.5 rounded font-semibold uppercase tracking-tighter', roleBadge[user.role])}>
                     {roleLabel[user.role]}
                   </span>
                 </div>
-                <div className="flex items-center gap-0.5 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
                   <NotificationBell />
-                  <button
+                  <Button
                     onClick={logout}
+                    variant="ghost" size="sm"
                     className="p-2 text-ink-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                     title="Se déconnecter"
                   >
-                    <LogOut size={14} />
-                  </button>
+                    <LogOut size={13} />
+                  </Button>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-1">
+              <div className="flex flex-col items-center gap-1.5">
+                <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-ink-500/30"
+                     style={{
+                       background: 'linear-gradient(135deg, rgb(var(--c-brand-500) / 0.25) 0%, rgb(var(--c-accent-500) / 0.18) 100%)',
+                     }}
+                >
+                  <span className="text-[11px] font-bold text-brand">{user.email?.[0]?.toUpperCase()}</span>
+                </div>
                 <NotificationBell />
-                <button
+                <Button
                   onClick={logout}
+                  variant="ghost" size="sm"
                   className="p-2 text-ink-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
                   title="Se déconnecter"
                 >
-                  <LogOut size={14} />
-                </button>
+                  <LogOut size={13} />
+                </Button>
               </div>
             )}
           </div>
         )}
 
         {/* Collapse toggle */}
-        <button
+        <Button
           onClick={() => setCollapsed((c) => !c)}
-          className="absolute -right-3 top-16 w-6 h-6 bg-ink-700 border border-ink-600 rounded-full flex items-center justify-center text-ink-300 hover:text-ink-50 hover:bg-ink-600 transition-all shadow-md z-30"
+          variant="ghost" size="sm"
+          className="absolute -right-2.5 top-20 w-7 h-7 bg-ink-700/80 border border-ink-600/60 rounded-full flex items-center justify-center text-ink-300 hover:text-ink-50 hover:bg-ink-600 transition-all shadow-md z-30 backdrop-blur-sm"
         >
           {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
-        </button>
+        </Button>
       </motion.aside>
 
       {/* ── Main content ─────────────────────────────────────────────────────── */}

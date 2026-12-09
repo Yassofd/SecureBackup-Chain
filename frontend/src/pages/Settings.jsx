@@ -1,25 +1,31 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Settings as SettingsIcon, Save, Loader2, Download, Upload, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Settings as SettingsIcon, Save, Loader2, Download, Upload, AlertTriangle, CheckCircle, HardDrive, Database, RefreshCw } from 'lucide-react';
 import clsx from 'clsx';
 import api from '../services/api';
+import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] } } };
 
 function SectionCard({ title, children }) {
   return (
-    <div className="panel">
-      <div className="panel-header"><span className="panel-title">{title}</span></div>
-      <div className="panel-body space-y-4">{children}</div>
-    </div>
+    <Card>
+      <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
+      <CardBody className="space-y-4">{children}</CardBody>
+    </Card>
   );
 }
 
-function Row({ label, description, children }) {
+function Row({ label, description, soon = false, children }) {
   return (
     <div className="flex items-start justify-between gap-4 py-3 border-b border-ink-line last:border-0">
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-ink-100">{label}</p>
+        <p className="text-sm font-medium text-ink-100 flex items-center gap-2">
+          {label}
+          {soon && <Badge variant="secondary" size="sm">Bientôt disponible</Badge>}
+        </p>
         {description && <p className="text-xs text-ink-400 mt-0.5">{description}</p>}
       </div>
       <div className="shrink-0">{children}</div>
@@ -27,50 +33,72 @@ function Row({ label, description, children }) {
   );
 }
 
-function Toggle({ value, onChange }) {
+function Toggle({ value, onChange, disabled = false }) {
   return (
-    <button
-      onClick={() => onChange(!value)}
+    <Button
+      onClick={() => !disabled && onChange(!value)}
+      disabled={disabled}
+      aria-disabled={disabled}
+      title={disabled ? 'Bientôt disponible' : undefined}
+      variant="primary"
       className={clsx(
         'relative w-10 h-5 rounded-full transition-colors duration-200',
         value ? 'bg-brand' : 'bg-ink-600',
+        disabled && 'opacity-50 cursor-not-allowed',
       )}
     >
       <span className={clsx(
         'absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200',
         value ? 'translate-x-5' : 'translate-x-0.5',
       )} />
-    </button>
-  );
-}
+      </Button>
+    );
+  }
 
 export default function Settings() {
+  // Réglages pas encore branchés (bientôt disponibles) : les valeurs reflètent le comportement actuel
   const [settings, setSettings] = useState({
-    notifications: true,
-    autoRefresh: true,
+    notifications: true,   // la cloche de notifications est toujours active
+    autoRefresh: true,     // les vues se rafraîchissent toutes les 30 s
     compactMode: false,
-    darkMode: true,
-    auditLog: true,
-    backupCompress: true,
+    auditLog: true,        // l'audit est toujours enregistré sur le ledger
+    backupCompress: false, // zstd arrive en phase 18
   });
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved]   = useState(false);
   const [exporting, setExp] = useState(false);
   const [importing, setImp] = useState(false);
   const [importErr, setImpErr] = useState('');
+  const [snapshotting, setSnap] = useState(false);
+  const [snapshots, setSnaps] = useState([]);
+  const [loadingSnaps, setLoadingSnaps] = useState(false);
+
+  useEffect(() => { loadSnapshots(); }, []);
+
+  async function loadSnapshots() {
+    setLoadingSnaps(true);
+    try {
+      const { data } = await api.get('/admin/snapshots');
+      setSnaps(data || []);
+    } catch (_) { setSnaps([]); }
+    finally { setLoadingSnaps(false); }
+  }
+
+  async function triggerSnapshot() {
+    setSnap(true);
+    try {
+      const { data } = await api.post('/admin/snapshot');
+      alert('Snapshot créé avec succès');
+      await loadSnapshots();
+    } catch (err) { alert(err.response?.data?.error || err.message); }
+    finally { setSnap(false); }
+  }
 
   const set = (key) => (val) => { setSettings((s) => ({ ...s, [key]: val })); setSaved(false); };
 
-  async function save() {
-    setSaving(true); setSaved(false);
-    await new Promise((r) => setTimeout(r, 600)); // UI feedback only — real save via API if endpoint exists
-    setSaving(false); setSaved(true);
-  }
 
   async function exportConfig() {
     setExp(true);
     try {
-      const { data } = await api.get('/admin/export-config', { responseType: 'blob' });
+      const { data } = await api.post('/admin/export-config', null, { responseType: 'blob' });
       const url = URL.createObjectURL(data);
       const a = document.createElement('a'); a.href = url; a.download = 'datablocknet-config.tar.gz.enc'; a.click();
       URL.revokeObjectURL(url);
@@ -82,8 +110,8 @@ export default function Settings() {
     const file = e.target.files?.[0]; if (!file) return;
     setImp(true); setImpErr('');
     try {
-      const fd = new FormData(); fd.append('file', file);
-      await api.post('/admin/import-config', fd);
+      // Le backend lit l'archive chiffrée brute (pas de multipart)
+      await api.post('/admin/import-config', file, { headers: { 'Content-Type': 'application/octet-stream' } });
       alert('Configuration importée avec succès. Redémarrez le serveur pour appliquer.');
     } catch (err) { setImpErr(err.response?.data?.error || err.message); }
     finally { setImp(false); e.target.value = ''; }
@@ -91,32 +119,34 @@ export default function Settings() {
 
   return (
     <div className="p-6 space-y-5 max-w-3xl">
-      <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <h1 className="page-title">Paramètres</h1>
-        <p className="page-sub">Configuration de l'interface et du système</p>
+      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section">
+        <div>
+          <h2 className="ds-section-title">Paramètres</h2>
+          <p className="ds-section-sub">Configuration de l'interface et du système</p>
+        </div>
       </motion.div>
 
       <motion.div initial="hidden" animate="visible" variants={fadeUp}>
         <SectionCard title="Interface">
-          <Row label="Notifications" description="Afficher les notifications push dans l'interface">
-            <Toggle value={settings.notifications} onChange={set('notifications')} />
+          <Row soon label="Notifications" description="Afficher les notifications push dans l'interface">
+            <Toggle value={settings.notifications} onChange={set('notifications')} disabled />
           </Row>
-          <Row label="Actualisation automatique" description="Recharger les données toutes les 30 secondes">
-            <Toggle value={settings.autoRefresh} onChange={set('autoRefresh')} />
+          <Row soon label="Actualisation automatique" description="Recharger les données toutes les 30 secondes">
+            <Toggle value={settings.autoRefresh} onChange={set('autoRefresh')} disabled />
           </Row>
-          <Row label="Mode compact" description="Réduire les espacements dans les tableaux">
-            <Toggle value={settings.compactMode} onChange={set('compactMode')} />
+          <Row soon label="Mode compact" description="Réduire les espacements dans les tableaux">
+            <Toggle value={settings.compactMode} onChange={set('compactMode')} disabled />
           </Row>
         </SectionCard>
       </motion.div>
 
       <motion.div initial="hidden" animate="visible" variants={fadeUp}>
         <SectionCard title="Sauvegarde">
-          <Row label="Compression zstd" description="Compresser les données avant chiffrement (niveau 3)">
-            <Toggle value={settings.backupCompress} onChange={set('backupCompress')} />
+          <Row soon label="Compression zstd" description="Compresser les données avant chiffrement (niveau 3)">
+            <Toggle value={settings.backupCompress} onChange={set('backupCompress')} disabled />
           </Row>
-          <Row label="Audit log" description="Enregistrer toutes les opérations dans le journal d'audit">
-            <Toggle value={settings.auditLog} onChange={set('auditLog')} />
+          <Row soon label="Audit log" description="Enregistrer toutes les opérations dans le journal d'audit">
+            <Toggle value={settings.auditLog} onChange={set('auditLog')} disabled />
           </Row>
         </SectionCard>
       </motion.div>
@@ -124,10 +154,10 @@ export default function Settings() {
       <motion.div initial="hidden" animate="visible" variants={fadeUp}>
         <SectionCard title="Sauvegarde de la configuration">
           <div className="flex flex-wrap gap-3">
-            <button onClick={exportConfig} disabled={exporting} className="btn-outline flex items-center gap-2">
+            <Button onClick={exportConfig} disabled={exporting} variant="outline" className="flex items-center gap-2">
               {exporting ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
               Exporter la configuration
-            </button>
+            </Button>
             <label className={clsx('btn-ghost flex items-center gap-2 cursor-pointer', importing && 'opacity-50 cursor-not-allowed')}>
               {importing ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
               Importer une configuration
@@ -139,17 +169,46 @@ export default function Settings() {
         </SectionCard>
       </motion.div>
 
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex items-center gap-3">
-        <button onClick={save} disabled={saving} className="btn-primary">
-          {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-          {saving ? 'Enregistrement…' : 'Enregistrer les paramètres'}
-        </button>
-        {saved && (
-          <span className="flex items-center gap-1.5 text-emerald-400 text-sm">
-            <CheckCircle size={14} /> Paramètres enregistrés
-          </span>
-        )}
+      <motion.div initial="hidden" animate="visible" variants={fadeUp}>
+        <SectionCard title="Snapshots de configuration" icon={Database} iconColor="text-cyan-400">
+          <div className="flex flex-wrap gap-3">
+            <Button
+              onClick={triggerSnapshot}
+              disabled={snapshotting}
+              variant="outline"
+              className="flex items-center gap-2"
+            >
+              {snapshotting ? <Loader2 size={13} className="animate-spin" /> : <HardDrive size={13} />}
+              Nouveau snapshot
+            </Button>
+            {loadingSnaps && <Loader2 size={14} className="animate-spin" />}
+          </div>
+          {snapshots.length === 0 && !loadingSnaps ? (
+            <p className="text-xs text-ink-400 mt-3">Aucun snapshot disponible.</p>
+          ) : (
+            <div className="mt-3 space-y-1">
+              {snapshots.map((s) => (
+                <div key={s.name} className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-ink/20 border border-ink/20">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-ink-100 font-mono truncate">{s.name}</p>
+                    <p className="text-[10px] text-ink-400 mt-0.5">
+                      {(s.size / 1024 / 1024).toFixed(2)} Mo · {new Date(s.createdAt).toLocaleString('fr-FR')}
+                    </p>
+                  </div>
+                  <span className="text-[10px] text-ink-300 font-mono">{Math.round(s.size / 1024)} Ko</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </SectionCard>
       </motion.div>
+
+      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section-actions flex items-start gap-4">
+    <Button disabled variant="primary" className="opacity-50 cursor-not-allowed" title="Bientôt disponible">
+      <Save size={14} /> Enregistrer les paramètres
+    </Button>
+    <Badge variant="secondary" size="sm" className="self-center">Bientôt disponible</Badge>
+  </motion.div>
     </div>
   );
 }
