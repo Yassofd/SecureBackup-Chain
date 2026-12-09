@@ -1,10 +1,9 @@
 'use strict';
 const Docker = require('dockerode');
-const { PrismaClient } = require('@prisma/client');
+const prisma = require('./db');
 const { notifyAdmins } = require('./notifications');
 
 const docker = new Docker({ socketPath: '/var/run/docker.sock' });
-const prisma = new PrismaClient();
 
 // Conteneurs Fabric/IPFS à surveiller avec leur type et organisation
 const WATCHED_CONTAINERS = [
@@ -79,31 +78,44 @@ async function getContainerMetrics(containerName) {
   }
 }
 
+const lastLeader = {}; // nom d'orderer → dernier état leader connu
+
+// Leader Raft : chaque orderer journalise "Raft leader changed: X -> Y channel=… node=N".
+// Cet orderer est leader si la dernière transition observée désigne son propre id (Y === N).
+// Si ses logs récents n'en contiennent aucune, on conserve le dernier état connu.
 async function detectLeader(nodes) {
-  // Interroge les logs de chaque orderer pour identifier le leader Raft actuel
-  nodes.forEach((n) => { n.isLeader = false; });
-  const orderers = nodes.filter((n) => n.type === 'orderer' && n.status === 'online');
-  for (const ord of orderers) {
+  for (const ord of nodes.filter((n) => n.type === 'orderer')) {
+    ord.isLeader = false;
+    if (ord.status !== 'online') { lastLeader[ord.name] = false; continue; }
     try {
-      const container = docker.getContainer(ord.name);
-      const logs = await container.logs({ stdout: true, stderr: true, tail: 50 });
-      const text = logs.toString('utf8');
-      if (text.includes('became leader') || text.includes('Raft leader changed: 0 ->')) {
-        ord.isLeader = true;
-        break;
-      }
-    } catch (_) {}
+      const logs = await docker.getContainer(ord.name).logs({ stdout: true, stderr: true, tail: 5000 });
+      const re = /Raft leader changed: \d+ -> (\d+) channel=\S+ node=(\d+)/g;
+      let m; let last = null;
+      while ((m = re.exec(logs.toString('utf8'))) !== null) last = m;
+      if (last) lastLeader[ord.name] = last[1] === last[2];
+    } catch (_) { /* garde l'état précédent */ }
+    ord.isLeader = !!lastLeader[ord.name];
   }
-  // Fallback : si aucun leader détecté, marquer le premier orderer en ligne
-  if (!orderers.some((n) => n.isLeader) && orderers.length > 0) {
-    orderers[0].isLeader = true;
-  }
+}
+
+// Org1 (nœud local) + organisations enregistrées via le déploiement
+async function deployedOrgs() {
+  const rows = await prisma.fabricNode.findMany({ select: { orgNum: true } });
+  return new Set(['Org1', ...rows.map((r) => `Org${r.orgNum}`)]);
 }
 
 async function collect() {
   try {
+    const orgs = await deployedOrgs();
+    const watched = WATCHED_CONTAINERS.filter((d) => !d.org || orgs.has(d.org));
+    const notDeployed = WATCHED_CONTAINERS.filter((d) => d.org && !orgs.has(d.org)).map((d) => d.name);
+    if (notDeployed.length) {
+      await prisma.networkNode.deleteMany({ where: { name: { in: notDeployed } } });
+      notDeployed.forEach((n) => { delete prevStatus[n]; delete lastLeader[n]; });
+    }
+
     const snapshots = await Promise.all(
-      WATCHED_CONTAINERS.map(async (def) => {
+      watched.map(async (def) => {
         const { status, metrics } = await getContainerMetrics(def.name);
         return { ...def, status, metrics };
       }),

@@ -1,14 +1,18 @@
 'use strict';
 const { Router } = require('express');
-const { PrismaClient } = require('@prisma/client');
 const Docker = require('dockerode');
 const authMiddleware = require('../middleware/auth');
 
 const router = Router();
-const prisma = new PrismaClient();
+const prisma = require('../services/db');
 const docker = new Docker({ socketPath: '/var/run/docker.sock' });
 
 router.use(authMiddleware);
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+async function findNode(id) {
+  return UUID_RE.test(id) ? prisma.networkNode.findUnique({ where: { id } }) : null;
+}
 
 // GET /api/network/topology
 router.get('/topology', async (req, res, next) => {
@@ -45,7 +49,7 @@ router.get('/health', async (req, res, next) => {
 // GET /api/network/nodes/:id
 router.get('/nodes/:id', async (req, res, next) => {
   try {
-    const node = await prisma.networkNode.findUnique({ where: { id: req.params.id } });
+    const node = await findNode(req.params.id);
     if (!node) return res.status(404).json({ error: 'Nœud introuvable' });
     res.json({ node });
   } catch (err) {
@@ -56,10 +60,10 @@ router.get('/nodes/:id', async (req, res, next) => {
 // GET /api/network/nodes/:id/logs
 router.get('/nodes/:id/logs', async (req, res, next) => {
   try {
-    const node = await prisma.networkNode.findUnique({ where: { id: req.params.id } });
+    const node = await findNode(req.params.id);
     if (!node) return res.status(404).json({ error: 'Nœud introuvable' });
 
-    const lines = parseInt(req.query.lines) || 50;
+    const lines = Math.min(1000, Math.max(1, parseInt(req.query.lines, 10) || 50));
     let logs = '';
     try {
       const container = docker.getContainer(node.name);
