@@ -45,6 +45,7 @@ const globalLimiter = rateLimit({
   message: { error: 'Trop de requêtes, réessayez dans 15 minutes.' },
 });
 app.use(globalLimiter);
+app.use('/api', require('./services/host-metrics').countRequests);
 
 // Strict rate limit sur auth (20 req/15min par IP)
 const authLimiter = rateLimit({

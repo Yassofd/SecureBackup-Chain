@@ -26,6 +26,7 @@ const server = app.listen(PORT, async () => {
   await scheduler.loadAll();
   const monitoring = require('./services/monitoring');
   monitoring.start();
+  require('./services/host-metrics').start();
   const snapshot = require('./services/snapshot');
   snapshot.start();
 });
@@ -40,6 +41,7 @@ process.on('SIGTERM', () => {
   fabric.disconnect();
   const monitoring = require('./services/monitoring');
   monitoring.stop();
+  require('./services/host-metrics').stop();
   const snapshot = require('./services/snapshot');
   snapshot.stop();
   server.close(() => process.exit(0));

@@ -26,6 +26,11 @@ router.get('/topology', async (req, res, next) => {
   }
 });
 
+// GET /api/network/metrics — métriques réelles hôte + services (historique 30 min)
+router.get('/metrics', (req, res) => {
+  res.json(require('../services/host-metrics').getMetrics());
+});
+
 // GET /api/network/health
 router.get('/health', async (req, res, next) => {
   try {
