@@ -11,6 +11,12 @@ Système de sauvegarde décentralisée combinant **Hyperledger Fabric** (blockch
 > ⚠️ **À mettre à jour à chaque fin de phase.**
 
 - **Phase en cours** : Phase 18 — Compression zstd (niveau bancaire)
+- **Campagne de stabilisation** (branche `feature/stabilisation`, déc. 2026) : test et correction de toutes les fonctionnalités existantes avant la phase 18
+  - Chiffrement SBC2 (AES-256-GCM segmenté, en flux) ; sauvegardes planifiées > 1 To en flux continu
+  - Audit (utilisateur applicatif, filtres, CSV/PDF), isolation des notifications, métriques réelles (`/api/network/metrics`)
+  - Snapshots du ledger réels + export/import de configuration restaurable
+  - Multi-org mono-hôte vérifié (3 orgs, bascule Raft) ; réplication IPFS corrigée (`network/ipfs-init`, `ipfs-peering.js`)
+  - Le schéma est appliqué par `prisma db push` au démarrage (pas de migrations Prisma)
 - **Dernière phase complétée** : Résilience Raft multi-org (hors roadmap numérotée)
   - Cluster Raft 3 orderers (org1 + org2 + org3), voters=(1 2 3) confirmés
   - `extra_hosts: []` dans docker-compose.yml — suppression du bug DNS qui bloquait Raft en mono-hôte
@@ -32,7 +38,7 @@ Système de sauvegarde décentralisée combinant **Hyperledger Fabric** (blockch
   - Conformité : DORA/rétention/legal hold (25), monitoring SLA Prometheus+Grafana (26)
 - **Prochaine action** : Démarrer Phase 18 — compression zstd dans le pipeline AES+IPFS
 
-Voir la liste complète des phases dans [docs/roadmap.md](docs/roadmap.md).
+Voir la liste complète des phases dans [docs/Roadmap.md](docs/Roadmap.md).
 
 ## Commandes courantes
 
@@ -141,7 +147,7 @@ SMTP_HOST=...
 
 | Fichier | Contenu |
 |---------|---------|
-| [docs/roadmap.md](docs/roadmap.md) | Liste des 17 phases avec leur état |
+| [docs/Roadmap.md](docs/Roadmap.md) | Liste des phases (0 à 26) avec leur état |
 | [docs/phases/](docs/phases/) | Détails complets de chaque phase |
 | [docs/architecture.md](docs/architecture.md) | Vision technique d'ensemble |
 | [docs/troubleshooting.md](docs/troubleshooting.md) | Solutions aux erreurs courantes |

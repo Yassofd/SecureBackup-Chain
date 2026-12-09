@@ -23,7 +23,7 @@ setInterval(() => {
   for (const [id, job] of jobs) {
     if (job.status !== 'running' && job.createdAt < limit) jobs.delete(id);
   }
-}, 5 * 60 * 1000);
+}, 5 * 60 * 1000).unref(); // ne bloque pas l'arrêt du processus (tests, SIGTERM)
 
 // ── GET /api/deployment/nodes ─────────────────────────────────────────────────
 // Retourne toujours org1 en tête avec son vrai statut Docker, puis les autres nœuds DB.

@@ -73,6 +73,7 @@ router.get('/nodes/:id/logs', async (req, res, next) => {
     try {
       const container = docker.getContainer(node.name);
       const stream = await container.logs({ stdout: true, stderr: true, tail: lines });
+      // eslint-disable-next-line no-control-regex -- retire volontairement les caractères de contrôle des logs Docker
       logs = stream.toString('utf8').replace(/[\x00-\x08\x0e-\x1f]/g, '');
     } catch (err) {
       logs = `[Impossible de récupérer les logs : ${err.message}]`;
