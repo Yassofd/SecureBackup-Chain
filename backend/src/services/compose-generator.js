@@ -148,6 +148,7 @@ services:
       - IPFS_PROFILE=server
     volumes:
       - ${ipfsVol}:/data/ipfs
+      - ${hostNet}/ipfs-init:/container-init.d:ro
     ports:
       - "${p.swarm}:4001"
       - "${p.ipfs}:5001"

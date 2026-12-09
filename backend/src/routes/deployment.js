@@ -102,6 +102,7 @@ router.post('/nodes', requireRole('admin'), async (req, res, next) => {
       if (result.success) {
         // Recharger le connection profile avec le nouveau nœud
         reconnect().catch((e) => logger.warn(`[deployment] reconnect fabric: ${e.message}`));
+        require('../services/ipfs-peering').ensurePeering().catch((e) => logger.warn(`[deployment] ipfs peering: ${e.message}`));
       }
     }).catch(async (err) => {
       job.events.push({ step: 'error', label: 'Erreur inattendue', error: err.message, ts: new Date().toISOString() });

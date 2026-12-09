@@ -27,6 +27,7 @@ const server = app.listen(PORT, async () => {
   const monitoring = require('./services/monitoring');
   monitoring.start();
   require('./services/host-metrics').start();
+  require('./services/ipfs-peering').start();
   const snapshot = require('./services/snapshot');
   snapshot.start();
 });
@@ -42,6 +43,7 @@ process.on('SIGTERM', () => {
   const monitoring = require('./services/monitoring');
   monitoring.stop();
   require('./services/host-metrics').stop();
+  require('./services/ipfs-peering').stop();
   const snapshot = require('./services/snapshot');
   snapshot.stop();
   server.close(() => process.exit(0));

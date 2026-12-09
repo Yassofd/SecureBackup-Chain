@@ -55,6 +55,7 @@ services:
       - IPFS_PROFILE=server
     volumes:
       - ipfs0-data:/data/ipfs
+      - ./network/ipfs-init:/container-init.d:ro
     ports:
       - "4001:4001"
       - "5001:5001"
