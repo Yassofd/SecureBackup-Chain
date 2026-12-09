@@ -311,6 +311,26 @@ function ActionButton({ status, onAction, loading }) {
   return null;
 }
 
+// En-tête commun aux trois états de la page (chargement, vide, liste)
+function SchedulesHeader({ action, onCreate }) {
+  return (
+    <div className="ds-section">
+      <div>
+        <p className="text-[10px] font-semibold text-ink-400 uppercase tracking-widest">Automatisation</p>
+        <h1 className="ds-section-title">Planifications</h1>
+        <p className="ds-section-sub">Sauvegardes récurrentes automatisées via SSH ou SFTP</p>
+      </div>
+      <div className="ds-section-actions">
+        {action && (
+          <Button variant="primary" size="sm" onPress={onCreate} className="flex items-center gap-1.5">
+            <Plus size={14} /> Nouvelle planification
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function Schedules() {
   const { user } = useAuth();
   const [schedules, setSchedules] = useState([]);
@@ -440,18 +460,7 @@ export default function Schedules() {
   if (loading) {
     return (
       <div className="p-6 space-y-6">
-        <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <p className="text-xs uppercase tracking-[0.18em] text-ink-300">AUTOMATISATION</p>
-            <h1 className="text-2xl font-semibold text-ink-50 flex items-center gap-2">Planifications</h1>
-            <p className="text-sm text-ink-300">Sauvegardes récurrentes automatisées via SSH ou SFTP</p>
-          </div>
-          {canEdit && !showForm && editingId === null && (
-            <Button variant="primary" size="sm" onPress={() => setShowForm(true)} className="flex items-center gap-1.5">
-              <Plus size={14} /> Nouvelle planification
-            </Button>
-          )}
-        </div>
+        <SchedulesHeader action={canEdit && !showForm && editingId === null} onCreate={() => setShowForm(true)} />
         <Card className="text-center py-12 text-ink-300">Chargement…</Card>
       </div>
     );
@@ -460,18 +469,7 @@ export default function Schedules() {
   if (!useMock && schedules.length === 0 && !showForm) {
     return (
       <div className="p-6 space-y-6">
-        <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <p className="text-xs uppercase tracking-[0.18em] text-ink-300">AUTOMATISATION</p>
-            <h1 className="text-2xl font-semibold text-ink-50 flex items-center gap-2">Planifications</h1>
-            <p className="text-sm text-ink-300">Sauvegardes récurrentes automatisées via SSH ou SFTP</p>
-          </div>
-          {canEdit && (
-            <Button variant="primary" size="sm" onPress={() => setShowForm(true)} className="flex items-center gap-1.5">
-              <Plus size={14} /> Nouvelle planification
-            </Button>
-          )}
-        </div>
+        <SchedulesHeader action={canEdit} onCreate={() => setShowForm(true)} />
 
         {loadError && (
           <Card className="p-4 text-sm text-red-400 border border-red-500/25">{loadError}</Card>
@@ -535,20 +533,7 @@ export default function Schedules() {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="ds-section">
-        <div>
-          <p className="text-[10px] font-semibold text-ink-400 uppercase tracking-widest">Automatisation</p>
-          <h1 className="ds-section-title">Planifications</h1>
-          <p className="ds-section-sub">Sauvegardes récurrentes automatisées via SSH ou SFTP</p>
-        </div>
-        <div className="ds-section-actions">
-          {canEdit && !showForm && editingId === null && (
-            <Button variant="primary" size="sm" onPress={() => setShowForm(true)} className="flex items-center gap-1.5">
-              <Plus size={14} /> Nouvelle planification
-            </Button>
-          )}
-        </div>
-      </div>
+      <SchedulesHeader action={canEdit && !showForm && editingId === null} onCreate={() => setShowForm(true)} />
 
       {showForm && editingId === null && (
         <ScheduleForm sshServers={sshServers} sftpServers={sftpServers} onSave={handleCreate} onCancel={() => setShowForm(false)} mode="create" />

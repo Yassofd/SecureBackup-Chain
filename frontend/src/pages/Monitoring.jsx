@@ -263,8 +263,8 @@ export default function Monitoring() {
       {/* Live charts grid */}
       <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         {[
-          { title: 'CPU Usage', data: cpuData, color: metric.cpu, unit: '%', warn: 75, crit: 90, gradId: 'grad-cpu' },
-          { title: 'Memory Usage', data: ramData, color: metric.ram, unit: '%', warn: 80, crit: 95, gradId: 'grad-ram' },
+          { title: 'Utilisation CPU', data: cpuData, color: metric.cpu, unit: '%', warn: 75, crit: 90, gradId: 'grad-cpu' },
+          { title: 'Utilisation mémoire', data: ramData, color: metric.ram, unit: '%', warn: 80, crit: 95, gradId: 'grad-ram' },
         ].map(({ title, data, color, unit, warn, crit, gradId }) => (
           <Card key={title} className="flex flex-col" style={{ minHeight: 220 }}>
             <CardHeader>
@@ -302,7 +302,7 @@ export default function Monitoring() {
       {/* Disk I/O + Latency */}
       <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         {[
-          { title: 'Disk I/O', data: diskData, color: metric.disk, unit: ' MB/s', warn: 400, crit: 480, gradId: 'grad-disk' },
+          { title: 'I/O disque', data: diskData, color: metric.disk, unit: ' MB/s', warn: 400, crit: 480, gradId: 'grad-disk' },
           { title: 'Latence Fabric (requête peer)', data: latData, color: metric.lat, unit: ' ms', warn: 1000, crit: 3000, gradId: 'grad-lat' },
         ].map(({ title, data, color, unit, warn, crit, gradId }) => (
           <Card key={title} className="flex flex-col" style={{ minHeight: 220 }}>

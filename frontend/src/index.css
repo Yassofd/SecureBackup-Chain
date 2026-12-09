@@ -386,7 +386,7 @@
   }
   .ds-table th {
     @apply text-[10px] font-semibold text-ink-300 uppercase tracking-widest
-           pb-3 px-4 bg-ink-800/40 border-b border-ink-500/50;
+           pt-3 pb-3 px-4 bg-ink-800/40 border-b border-ink-500/50;
   }
   .ds-table td {
     @apply py-3.5 px-4 text-sm border-b border-ink-500/40;

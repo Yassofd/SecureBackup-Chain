@@ -10,7 +10,6 @@ import MetricCard from '../components/dashboard/MetricCard';
 import ClusterOverview from '../components/dashboard/ClusterOverview';
 import BackupSizesChart from '../components/dashboard/BackupSizesChart';
 import ThroughputChart from '../components/dashboard/ThroughputChart';
-import OngoingJobs from '../components/dashboard/OngoingJobs';
 import SystemHealth from '../components/dashboard/SystemHealth';
 import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
 import { formatSize } from '../lib/format';
@@ -106,10 +105,66 @@ export default function Dashboard() {
         </motion.div>
       </motion.div>
 
-      {/* Jobs + health */}
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid grid-cols-1 xl:grid-cols-3 gap-5" style={{ minHeight: 280 }}>
-        <div className="xl:col-span-2"><OngoingJobs key={chartKey} /></div>
-        <SystemHealth />
+      {/* Sauvegardes récentes + santé et dépôt */}
+      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid grid-cols-1 xl:grid-cols-3 gap-5 items-stretch">
+        <div className="xl:col-span-2">
+          <Card className="h-full">
+            <CardHeader>
+              <CardTitle>Sauvegardes récentes</CardTitle>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-ink-300 font-mono">{backups.length} total</span>
+                <Button onClick={load} disabled={loading} variant="ghost" size="sm" className="p-1.5 text-ink-400 hover:text-brand hover:bg-brand/10 rounded-lg transition-colors">
+                  <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
+                </Button>
+              </div>
+            </CardHeader>
+              {loading ? (
+                <div className="p-8 text-center">
+                  <div className="ds-skeleton w-10 h-10 rounded-full mx-auto mb-3" />
+                  <p className="text-ink-300 text-xs mt-3">Chargement…</p>
+                </div>
+              ) : backups.length === 0 ? (
+                <div className="ds-empty">
+                  <HardDrive size={24} className="ds-empty-icon" />
+                  <p className="ds-empty-title">Aucune sauvegarde</p>
+                  <p className="ds-empty-desc">Déposez un fichier pour créer votre première sauvegarde chiffrée AES-256.</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="ds-table">
+                    <thead>
+                      <tr>
+                        <th>Fichier</th>
+                        <th>Statut</th>
+                        <th className="text-right">Taille</th>
+                        <th className="text-right">Date</th>
+                        <th className="w-12"><span className="sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...backups].reverse().slice(0, 8).map((b) => (
+                        <BackupRow key={b.backupId} backup={b} />
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+          </Card>
+        </div>
+        <div className="space-y-5">
+          <SystemHealth />
+          <Card>
+            <CardHeader>
+              <div>
+                <CardTitle>Nouvelle sauvegarde</CardTitle>
+                <p className="text-[11px] text-ink-400 mt-0.5 font-mono">AES-256 + IPFS Cluster</p>
+              </div>
+            </CardHeader>
+            <CardBody>
+              <UploadZone onSuccess={load} />
+            </CardBody>
+          </Card>
+        </div>
       </motion.div>
 
       {/* Charts */}
@@ -118,64 +173,6 @@ export default function Dashboard() {
         <ThroughputChart history={hostHistory} />
       </motion.div>
 
-      {/* Recent backups table + Upload */}
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Sauvegardes récentes</CardTitle>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-ink-300 font-mono">{backups.length} total</span>
-              <Button onClick={load} disabled={loading} variant="ghost" size="sm" className="p-1.5 text-ink-400 hover:text-brand hover:bg-brand/10 rounded-lg transition-colors">
-                <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
-              </Button>
-            </div>
-          </CardHeader>
-            {loading ? (
-              <div className="p-8 text-center">
-                <div className="ds-skeleton w-10 h-10 rounded-full mx-auto mb-3" />
-                <p className="text-ink-300 text-xs mt-3">Chargement…</p>
-              </div>
-            ) : backups.length === 0 ? (
-              <div className="ds-empty">
-                <HardDrive size={24} className="ds-empty-icon" />
-                <p className="ds-empty-title">Aucune sauvegarde</p>
-                <p className="ds-empty-desc">Déposez un fichier pour créer votre première sauvegarde chiffrée AES-256.</p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="ds-table">
-                  <thead>
-                    <tr>
-                      <th>Fichier</th>
-                      <th className="text-right">Taille</th>
-                      <th className="text-right">Date</th>
-                      <th>Statut</th>
-                      <th className="text-right w-12" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[...backups].reverse().slice(0, 6).map((b) => (
-                      <BackupRow key={b.backupId} backup={b} />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Nouvelle sauvegarde</CardTitle>
-              <p className="text-[11px] text-ink-400 mt-0.5 font-mono">AES-256 + IPFS Cluster</p>
-            </div>
-          </CardHeader>
-          <CardBody>
-            <UploadZone onSuccess={load} />
-          </CardBody>
-        </Card>
-      </motion.div>
     </div>
   );
 }

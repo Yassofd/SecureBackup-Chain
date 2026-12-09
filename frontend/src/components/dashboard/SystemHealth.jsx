@@ -47,7 +47,7 @@ export default function SystemHealth() {
   }, []);
 
   return (
-    <Card className="h-full flex flex-col">
+    <Card className="flex flex-col">
       <CardHeader>
         <CardTitle>Santé du système</CardTitle>
         {loading && <Loader2 size={12} className="animate-spin text-ink-400" />}
