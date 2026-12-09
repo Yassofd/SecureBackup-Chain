@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAutoRefresh } from '../lib/auto-refresh';
 import { motion } from 'framer-motion';
 import {
   AreaChart, Area, BarChart, Bar,
@@ -204,9 +205,8 @@ export default function Monitoring() {
 
   useEffect(() => {
     loadHealth(); loadAlerts();
-    const iv = setInterval(() => { loadHealth(); loadAlerts(); }, 30_000);
-    return () => clearInterval(iv);
   }, []);
+  useAutoRefresh(() => { loadHealth(); loadAlerts(); });
 
   return (
     <div className="p-6 space-y-5">

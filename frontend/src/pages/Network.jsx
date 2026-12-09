@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useAutoRefresh } from '../lib/auto-refresh';
 import { AnimatePresence } from 'framer-motion';
 import { Radio, RefreshCw, Loader2 } from 'lucide-react';
 import { NetworkCanvas } from '../components/network/NetworkCanvas';
@@ -57,9 +58,8 @@ export default function Network() {
 
   useEffect(() => {
     loadTopology();
-    const iv = setInterval(loadTopology, 30_000);
-    return () => clearInterval(iv);
   }, [loadTopology]);
+  useAutoRefresh(loadTopology);
 
   const gs = health?.status ?? 'unknown';
   const onlineCount = canvasNodes.filter((n) => n.status === 'online').length;

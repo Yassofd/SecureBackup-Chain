@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAutoRefresh } from '../lib/auto-refresh';
 import { Search, Upload, HardDrive, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BackupRow from '../components/BackupRow';
@@ -12,8 +13,8 @@ export default function Backups() {
   const [search,  setSearch]  = useState('');
   const [loading, setLoading] = useState(true);
 
-  const reload = async () => {
-    setLoading(true);
+  const reload = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const { data } = await backupsApi.list();
       setBackups(data);
@@ -24,6 +25,7 @@ export default function Backups() {
   useEffect(() => {
     reload();
   }, []);
+  useAutoRefresh(() => reload(true));
 
   const filtered = [...backups]
     .reverse()
@@ -54,7 +56,7 @@ export default function Backups() {
               <Upload size={13} /> Uploader
             </Link>
           </div>
-          <Button onClick={reload} disabled={loading} variant="ghost" size="sm" className="flex items-center gap-1.5">
+          <Button onClick={() => reload()} disabled={loading} variant="ghost" size="sm" className="flex items-center gap-1.5">
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
             {loading ? 'Mise à jour…' : 'Actualiser'}
           </Button>

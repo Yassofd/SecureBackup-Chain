@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAutoRefresh } from '../lib/auto-refresh';
 import api from '../services/api';
 import {
   CalendarClock,
@@ -346,9 +347,8 @@ export default function Schedules() {
 
   const canEdit = user?.role === 'admin' || user?.role === 'responsable';
 
-  async function load() {
-    setLoading(true);
-    setLoadError('');
+  async function load(silent = false) {
+    if (!silent) { setLoading(true); setLoadError(''); }
     try {
       const [{ data: sch }, { data: ssh }, { data: sftp }, { data: activeRuns }] = await Promise.all([
         api.get('/schedules'),
@@ -402,6 +402,7 @@ export default function Schedules() {
       // Plus de données fictives : sans planification réelle, on affiche l'état vide.
       setUseMock(false);
     } catch (e) {
+      if (silent) return; // échec ponctuel d'un rafraîchissement automatique : on garde l'affichage
       setUseMock(false);
       setLoadError(e.response?.data?.error || 'Impossible de charger les planifications');
     } finally {
@@ -410,6 +411,7 @@ export default function Schedules() {
   }
 
   useEffect(() => { load(); }, []);
+  useAutoRefresh(() => load(true));
 
   async function handleCreate(payload) {
     await api.post('/schedules', payload);

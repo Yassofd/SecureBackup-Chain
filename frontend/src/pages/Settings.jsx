@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAutoRefreshSetting } from '../lib/auto-refresh';
 import { motion } from 'framer-motion';
 import { Settings as SettingsIcon, Save, Loader2, Download, Upload, AlertTriangle, CheckCircle, HardDrive, Database, RefreshCw } from 'lucide-react';
 import clsx from 'clsx';
@@ -61,11 +62,11 @@ export default function Settings() {
   // Réglages pas encore branchés (bientôt disponibles) : les valeurs reflètent le comportement actuel
   const [settings, setSettings] = useState({
     notifications: true,   // la cloche de notifications est toujours active
-    autoRefresh: true,     // les vues se rafraîchissent toutes les 30 s
     compactMode: false,
     auditLog: true,        // l'audit est toujours enregistré sur le ledger
     backupCompress: false, // zstd arrive en phase 18
   });
+  const [autoRefresh, setAutoRefreshPref] = useAutoRefreshSetting();
   const [exporting, setExp] = useState(false);
   const [importing, setImp] = useState(false);
   const [importErr, setImpErr] = useState('');
@@ -133,8 +134,8 @@ export default function Settings() {
           <Row soon label="Notifications" description="Afficher les notifications push dans l'interface">
             <Toggle value={settings.notifications} onChange={set('notifications')} disabled />
           </Row>
-          <Row soon label="Actualisation automatique" description="Recharger les données toutes les 30 secondes">
-            <Toggle value={settings.autoRefresh} onChange={set('autoRefresh')} disabled />
+          <Row label="Actualisation automatique" description="Recharger les données toutes les 30 secondes (tableau de bord, sauvegardes, planifications, réseau, monitoring)">
+            <Toggle value={autoRefresh} onChange={setAutoRefreshPref} />
           </Row>
           <Row soon label="Mode compact" description="Réduire les espacements dans les tableaux">
             <Toggle value={settings.compactMode} onChange={set('compactMode')} disabled />

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useAutoRefresh } from '../lib/auto-refresh';
 import { motion } from 'framer-motion';
 import { HardDrive, Shield, Activity, Wifi, RefreshCw } from 'lucide-react';
 import { useHostMetrics } from '../hooks/useHostMetrics';
@@ -44,16 +45,17 @@ export default function Dashboard() {
 
   const { current: hostNow, history: hostHistory } = useHostMetrics();
 
-  const load = async () => {
-    setLoading(true);
+  const load = async (silent = false) => {
+    if (!silent) setLoading(true);
     try {
       const [bRes, hRes] = await Promise.allSettled([backupsApi.list(), backupsApi.health()]);
       if (bRes.status === 'fulfilled') setBackups(bRes.value.data);
       if (hRes.status === 'fulfilled') setHealth(hRes.value.data);
-    } finally { setLoading(false); setChartKey((k) => k + 1); }
+    } finally { setLoading(false); if (!silent) setChartKey((k) => k + 1); }
   };
 
   useEffect(() => { load(); }, []);
+  useAutoRefresh(() => load(true));
 
   const totalSize = backups.reduce((s, b) => s + (b.fileSize || 0), 0);
   const fabricOk  = health?.fabric === 'ok';
@@ -77,7 +79,7 @@ export default function Dashboard() {
           <p className="ds-section-sub">État de votre infrastructure de sauvegarde et activité récente</p>
         </div>
         <div className="ds-section-actions">
-          <Button onClick={load} disabled={loading} variant="primary" size="sm" className="flex items-center gap-1.5">
+          <Button onClick={() => load()} disabled={loading} variant="primary" size="sm" className="flex items-center gap-1.5">
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
             {loading ? 'Mise à jour…' : 'Actualiser'}
           </Button>
@@ -113,7 +115,7 @@ export default function Dashboard() {
               <CardTitle>Sauvegardes récentes</CardTitle>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-ink-300 font-mono">{backups.length} total</span>
-                <Button onClick={load} disabled={loading} variant="ghost" size="sm" className="p-1.5 text-ink-400 hover:text-brand hover:bg-brand/10 rounded-lg transition-colors">
+                <Button onClick={() => load()} disabled={loading} variant="ghost" size="sm" className="p-1.5 text-ink-400 hover:text-brand hover:bg-brand/10 rounded-lg transition-colors">
                   <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
                 </Button>
               </div>
@@ -161,7 +163,7 @@ export default function Dashboard() {
               </div>
             </CardHeader>
             <CardBody>
-              <UploadZone onSuccess={load} />
+              <UploadZone onSuccess={() => load()} />
             </CardBody>
           </Card>
         </div>
