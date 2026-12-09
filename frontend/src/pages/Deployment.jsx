@@ -272,21 +272,21 @@ function NodeCard({ node, accent, onDelete, onStatusChange }) {
           {canStart && (
             <Button onClick={handleStart} disabled={starting}
               className="p-1.5 text-ink-400 hover:text-emerald-400 hover:bg-emerald-500/10 rounded-lg transition-colors disabled:opacity-40"
-              title="Démarrer ce nœud" variant="ghost" size="sm">
+              title="Démarrer ce nœud" aria-label={`Démarrer le nœud ${node.orgNum}`} variant="ghost" size="sm">
               {starting ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}
             </Button>
           )}
           {canStop && (
             <Button onClick={handleStop} disabled={stopping}
               className="p-1.5 text-ink-400 hover:text-amber-400 hover:bg-amber-500/10 rounded-lg transition-colors disabled:opacity-40"
-              title="Arrêter ce nœud (conteneurs, données conservées)" variant="ghost" size="sm">
+              title="Arrêter ce nœud (conteneurs, données conservées)" aria-label={`Arrêter le nœud ${node.orgNum}`} variant="ghost" size="sm">
               {stopping ? <Loader2 size={13} className="animate-spin" /> : <Square size={13} />}
             </Button>
           )}
           {!isLocal && (
             <Button onClick={handleDelete} disabled={deleting}
               className="p-1.5 text-ink-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors disabled:opacity-40"
-              title="Supprimer ce nœud (arrêt + données effacées)" variant="ghost" size="sm">
+              title="Supprimer ce nœud (arrêt + données effacées)" aria-label={`Supprimer le nœud ${node.orgNum}`} variant="ghost" size="sm">
               {deleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
             </Button>
           )}
@@ -319,7 +319,7 @@ export default function Deployment() {
   }, []);
 
   return (
-    <div className="p-7 max-w-6xl space-y-6">
+    <div className="p-6 space-y-6">
       <div className="ds-section">
         <div>
           <h2 className="ds-section-title">Nœuds du réseau</h2>
@@ -340,7 +340,7 @@ export default function Deployment() {
           <p className="text-ink-400">Chargement des nœuds...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {nodes.map((node, i) => (
             <NodeCard
               key={node.id || node.orgNum}

@@ -115,14 +115,14 @@ export default function Network() {
           </div>
         </div>
 
-        {/* Legend */}
-        <div className="absolute bottom-4 left-4 z-10">
-          <NetworkLegend />
-        </div>
-
-        {/* Zoom hint */}
-        <div className="absolute bottom-4 right-4 z-10 glass-surface shadow-glass rounded-lg px-3 py-2 text-[11px] text-ink-400 select-none">
-          Molette pour zoomer · Glisser pour déplacer · Clic sur un nœud
+        {/* Bas de carte : légende + astuce (passent à la ligne quand le panneau de détail réduit la place) */}
+        <div className="absolute bottom-4 left-4 right-4 z-10 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
+          <div className="pointer-events-auto">
+            <NetworkLegend />
+          </div>
+          <div className="glass-surface shadow-glass rounded-lg px-3 py-2 text-[11px] text-ink-400 select-none">
+            Molette pour zoomer · Glisser pour déplacer · Clic sur un nœud
+          </div>
         </div>
 
         {/* Canvas / empty states */}
