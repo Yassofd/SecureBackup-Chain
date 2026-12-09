@@ -14,6 +14,7 @@ model User {
   role          Role
   mfaSecret     String?   @map("mfa_secret") @db.VarChar(64)
   mfaEnabled    Boolean   @default(false) @map("mfa_enabled")
+  disabled      Boolean   @default(false) @map("disabled")
   createdAt     DateTime  @default(now()) @map("created_at")
   lastLogin     DateTime? @map("last_login")
 
@@ -119,6 +120,10 @@ model ScheduledBackupRun {
   completedAt  DateTime? @map("completed_at")
   status       String?   @db.VarChar(20)
   backupId     String?   @map("backup_id") @db.VarChar(100)
+  progress     Int       @default(0)
+  totalBytes   BigInt?   @map("total_bytes")
+  copiedBytes  BigInt?   @map("copied_bytes")
+  etaSeconds   Int?      @map("eta_seconds")
   errorMessage String?   @map("error_message")
 
   @@index([scheduleId, status])

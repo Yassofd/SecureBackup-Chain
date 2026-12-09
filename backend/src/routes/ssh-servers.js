@@ -25,13 +25,17 @@ router.get('/', async (req, res, next) => {
 
 // POST /api/ssh-servers — admin et responsable
 router.post('/', requireRole('admin', 'responsable'), async (req, res, next) => {
+  const { name, host, port = 22, username, auth_type, credentials, description } = req.body;
+  console.log('[ssh-servers POST]', { name, host, port, username, auth_type, hasCredentials: !!credentials, user: req.user?.sub, role: req.user?.role });
   try {
-    const { name, host, port = 22, username, auth_type, credentials, description } = req.body;
     if (!name || !host || !username || !auth_type || !credentials) {
       return res.status(400).json({ error: 'Champs obligatoires manquants' });
     }
     if (!['password', 'key'].includes(auth_type)) {
       return res.status(400).json({ error: 'auth_type invalide' });
+    }
+    if (auth_type === 'password' && (!credentials || !credentials.password)) {
+      return res.status(400).json({ error: 'Le mot de passe est requis' });
     }
 
     const encryptedCredentials = encrypt(JSON.stringify(credentials));
@@ -48,7 +52,10 @@ router.post('/', requireRole('admin', 'responsable'), async (req, res, next) => 
       },
     });
     res.status(201).json(sanitizeServer(server));
-  } catch (err) { next(err); }
+  } catch (err) {
+    if (err.code === 'P2002') return res.status(409).json({ error: 'Un serveur avec ce nom existe déjà' });
+    next(err);
+  }
 });
 
 // PUT /api/ssh-servers/:id
@@ -66,8 +73,15 @@ router.put('/:id', requireRole('admin', 'responsable'), async (req, res, next) =
     if (host !== undefined) data.host = host;
     if (port !== undefined) data.port = Number(port);
     if (username !== undefined) data.username = username;
-    if (auth_type !== undefined) data.authType = auth_type;
-    if (credentials !== undefined) data.encryptedCredentials = encrypt(JSON.stringify(credentials));
+    if (auth_type !== undefined) {
+      if (!['password', 'key'].includes(auth_type)) return res.status(400).json({ error: 'auth_type invalide' });
+      data.authType = auth_type;
+    }
+    // Le formulaire d'édition envoie credentials: {} quand on ne retape pas le secret :
+    // ne remplacer les identifiants que si un mot de passe ou une clé est fourni.
+    if (credentials && (credentials.password || credentials.privateKey)) {
+      data.encryptedCredentials = encrypt(JSON.stringify(credentials));
+    }
     if (description !== undefined) data.description = description;
 
     const updated = await db.sshServer.update({ where: { id: req.params.id }, data });
@@ -82,6 +96,14 @@ router.delete('/:id', requireRole('admin', 'responsable'), async (req, res, next
     if (!existing) return res.status(404).json({ error: 'Serveur non trouvé' });
     if (req.user.role !== 'admin' && existing.ownerId !== req.user.sub) {
       return res.status(403).json({ error: 'Accès refusé' });
+    }
+    // Ne pas laisser de planification sans serveur (sauvegardes silencieusement interrompues)
+    const linked = await db.scheduledBackup.findMany({ where: { sshServerId: req.params.id }, select: { name: true } });
+    if (linked.length > 0) {
+      return res.status(409).json({
+        error: `Serveur utilisé par ${linked.length} planification(s) : ${linked.map((l) => l.name).join(', ')}. Supprimez-les ou changez leur serveur d'abord.`,
+        schedules: linked.map((l) => l.name),
+      });
     }
     await db.sshServer.delete({ where: { id: req.params.id } });
     res.status(204).end();

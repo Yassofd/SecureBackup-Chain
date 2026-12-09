@@ -15,6 +15,7 @@ const sshService = require('../services/ssh');
 const sftpService = require('../services/sftp');
 const db = require('../services/db');
 const { notify } = require('../services/notifications');
+const logger = require('../utils/logger');
 const authMiddleware = require('../middleware/auth');
 const requireRole = require('../middleware/role');
 const env = require('../../config/env');
@@ -31,7 +32,7 @@ setInterval(() => {
   for (const [id, s] of chunkSessions) {
     if (s.createdAt < cutoff) { s.passthrough.destroy(); chunkSessions.delete(id); }
   }
-}, 10 * 60 * 1000);
+}, 10 * 60 * 1000).unref(); // ne bloque pas l'arrêt du processus (tests, SIGTERM)
 
 // multer diskStorage conservé uniquement pour la route /verify (fichiers modérés)
 const upload = multer({
@@ -67,7 +68,7 @@ router.post('/', requireRole('admin', 'responsable'), async (req, res, next) => 
         const mimeType = info.mimeType || 'application/octet-stream';
 
         try {
-          // Single pass : hash SHA-256 du clair + chiffrement AES-256-CBC simultanés
+          // Single pass : hash SHA-256 du clair + chiffrement SBC2 (AES-256-GCM segmenté) simultanés
           const { stream: encStream, getHash, getSize } = createEncryptStream(fileStream, env.MASTER_KEY);
 
           // Envoi streamé vers IPFS — le chiffré n'est jamais écrit sur disque
@@ -131,14 +132,22 @@ router.post(
       let session = chunkSessions.get(uploadId);
 
       if (chunkIndex === 0) {
+        if (session) return res.status(409).json({ error: 'Session d\'upload déjà existante' });
         const passthrough = new PassThrough();
         const { stream: encStream, getHash, getSize } = createEncryptStream(passthrough, env.MASTER_KEY);
         const ipfsPromise = ipfs.addFromAsyncIterable(encStream, filename);
-        session = { passthrough, ipfsPromise, getHash, getSize, filename, mimeType, createdAt: Date.now(), userId: req.user.sub };
+        session = { passthrough, ipfsPromise, getHash, getSize, filename, mimeType, createdAt: Date.now(), userId: req.user.sub, nextIndex: 0 };
         chunkSessions.set(uploadId, session);
       }
 
-      if (!session) return res.status(400).json({ error: 'Session introuvable — relancer depuis le chunk 0' });
+      // Une session n'appartient qu'à son créateur (uploadId choisi par le client)
+      if (!session || session.userId !== req.user.sub) {
+        return res.status(400).json({ error: 'Session introuvable — relancer depuis le chunk 0' });
+      }
+      if (chunkIndex !== session.nextIndex) {
+        return res.status(409).json({ error: `Chunk ${session.nextIndex} attendu, ${chunkIndex} reçu` });
+      }
+      session.nextIndex += 1;
 
       // Écriture du chunk dans le stream avec gestion de la backpressure
       await new Promise((resolve, reject) => {
@@ -191,6 +200,8 @@ router.get('/', async (req, res, next) => {
       backups = backups.filter((b) => ownedSet.has(b.backupId));
     }
 
+    // Le ledger renvoie l'ordre des clés (UUID aléatoires) : ordre chronologique croissant
+    backups.sort((a, b) => String(a.timestamp).localeCompare(String(b.timestamp)));
     res.json(backups);
   } catch (err) { next(err); }
 });
@@ -224,6 +235,8 @@ router.post('/:id/verify', upload.single('file'), async (req, res, next) => {
       notify(req.user.sub, 'integrity_failure', 'Intégrité compromise',
         `La vérification de la sauvegarde ${req.params.id} a échoué — le fichier semble altéré.`);
     }
+    // verifyIntegrity écrit déjà l'entrée INTEGRITY_VERIFIED sur le ledger
+    logger.info('[audit] Vérification d\'intégrité', { backupId: req.params.id, valid: result.valid, user: req.user.email });
     res.json(result);
   } catch (err) {
     if (err.message?.includes('introuvable')) return res.status(404).json({ error: err.message });
@@ -244,6 +257,9 @@ router.get('/:id/download', requireRole('admin', 'responsable'), async (req, res
     }
 
     const entry = await fabric.evaluateTransaction('getBackup', req.params.id);
+    await fabric.submitTransaction('recordAuditEntry', 'BACKUP_READ', req.params.id, JSON.stringify({
+      fileName: entry.fileName, userId: req.user.sub, userEmail: req.user.email,
+    })).catch(() => {});
     const encrypted = await ipfs.cat(entry.cid);
     const decrypted = decryptAES(encrypted, env.MASTER_KEY);
 
@@ -469,7 +485,7 @@ router.post('/:id/restore-sftp', requireRole('admin', 'responsable'), async (req
       'recordAuditEntry',
       'restore_sftp',
       req.params.id,
-      JSON.stringify({ destination: `${server.username}@${server.host}:${destFilePath}`, userId: req.user.sub }),
+      JSON.stringify({ destination: `${server.username}@${server.host}:${destFilePath}`, userId: req.user.sub, userEmail: req.user.email }),
     );
 
     notify(req.user.sub, 'restore_success', 'Restauration SFTP terminée',
@@ -569,7 +585,8 @@ router.post('/:id/restore-remote', requireRole('admin', 'responsable'), async (r
     const isTar = entry.fileName.endsWith('.tar.gz') || entry.mimeType === 'application/gzip';
     if (isTar) {
       const tarFlags = preserve_permissions ? '-xzpf' : '-xzf';
-      await sshService.executeCommand(ssh, `tar ${tarFlags} "${destFilePath}" -C "${destDir}" && rm -f "${destFilePath}"`);
+      const q = sshService.shellQuote;
+      await sshService.executeCommand(ssh, `tar ${tarFlags} ${q(destFilePath)} -C ${q(destDir)} && rm -f ${q(destFilePath)}`);
     }
 
     await sshService.closeConnection(ssh);
@@ -580,7 +597,7 @@ router.post('/:id/restore-remote', requireRole('admin', 'responsable'), async (r
       'recordAuditEntry',
       'restore_remote',
       req.params.id,
-      JSON.stringify({ destination: `${server.username}@${server.host}:${destFilePath}`, userId: req.user.sub }),
+      JSON.stringify({ destination: `${server.username}@${server.host}:${destFilePath}`, userId: req.user.sub, userEmail: req.user.email }),
     );
 
     // 14. Notification

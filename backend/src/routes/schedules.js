@@ -34,6 +34,22 @@ function sanitize(s) {
   };
 }
 
+// Vérifie que le serveur existe et que l'utilisateur a le droit de l'utiliser
+// (même règle que POST /api/backups/remote : admin ou propriétaire).
+async function checkServerAccess(req, sshServerId, sftpServerId) {
+  if (sshServerId) {
+    const server = await db.sshServer.findUnique({ where: { id: sshServerId } });
+    if (!server) return { status: 404, error: 'Serveur SSH non trouvé' };
+    if (req.user.role !== 'admin' && server.ownerId !== req.user.sub) return { status: 403, error: 'Accès refusé au serveur SSH' };
+  }
+  if (sftpServerId) {
+    const server = await db.sftpServer.findUnique({ where: { id: sftpServerId } });
+    if (!server) return { status: 404, error: 'Serveur SFTP non trouvé' };
+    if (req.user.role !== 'admin' && server.ownerId !== req.user.sub) return { status: 403, error: 'Accès refusé au serveur SFTP' };
+  }
+  return null;
+}
+
 // GET /api/schedules
 router.get('/', async (req, res, next) => {
   try {
@@ -60,14 +76,8 @@ router.post('/', requireRole('admin', 'responsable'), async (req, res, next) => 
     if (!cron.validate(cronExpression)) {
       return res.status(400).json({ error: 'Expression cron invalide' });
     }
-    if (sshServerId) {
-      const server = await db.sshServer.findUnique({ where: { id: sshServerId } });
-      if (!server) return res.status(404).json({ error: 'Serveur SSH non trouvé' });
-    }
-    if (sftpServerId) {
-      const server = await db.sftpServer.findUnique({ where: { id: sftpServerId } });
-      if (!server) return res.status(404).json({ error: 'Serveur SFTP non trouvé' });
-    }
+    const denied = await checkServerAccess(req, sshServerId, sftpServerId);
+    if (denied) return res.status(denied.status).json({ error: denied.error });
 
     const schedule = await db.scheduledBackup.create({
       data: {
@@ -84,6 +94,7 @@ router.post('/', requireRole('admin', 'responsable'), async (req, res, next) => 
       include: { sshServer: true, sftpServer: true },
     });
     registerTask(schedule);
+    executeSchedule(schedule.id).catch((e) => console.error("[create]", e.message));
     res.status(201).json(sanitize(schedule));
   } catch (err) { next(err); }
 });
@@ -100,6 +111,8 @@ router.put('/:id', requireRole('admin', 'responsable'), async (req, res, next) =
     if (cronExpression && !cron.validate(cronExpression)) {
       return res.status(400).json({ error: 'Expression cron invalide' });
     }
+    const denied = await checkServerAccess(req, sshServerId, sftpServerId);
+    if (denied) return res.status(denied.status).json({ error: denied.error });
     const updated = await db.scheduledBackup.update({
       where: { id: req.params.id },
       data: {
@@ -141,6 +154,8 @@ router.post('/:id/pause', requireRole('admin', 'responsable'), async (req, res, 
       return res.status(403).json({ error: 'Accès refusé' });
     }
     unregisterTask(req.params.id);
+    // Suspend aussi l'exécution en cours (le scheduler stoppe la lecture tant que le run est en pause)
+    await db.scheduledBackupRun.updateMany({ where: { scheduleId: req.params.id, status: 'running' }, data: { status: 'paused' } });
     const updated = await db.scheduledBackup.update({
       where: { id: req.params.id },
       data: { status: 'paused' },
@@ -161,6 +176,7 @@ router.post('/:id/resume', requireRole('admin', 'responsable'), async (req, res,
     if (!cron.validate(existing.cronExpression)) {
       return res.status(400).json({ error: 'Expression cron invalide' });
     }
+    await db.scheduledBackupRun.updateMany({ where: { scheduleId: req.params.id, status: 'paused' }, data: { status: 'running' } });
     const updated = await db.scheduledBackup.update({
       where: { id: req.params.id },
       data: { status: 'active' },
@@ -204,4 +220,60 @@ router.get('/:id/history', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+
+// POST /api/schedules/runs/:runId/pause
+router.post('/runs/:runId/pause', requireRole('admin', 'responsable'), async (req, res, next) => {
+  try {
+    const run = await db.scheduledBackupRun.findUnique({ where: { id: req.params.runId }, include: { schedule: true } });
+    if (!run) return res.status(404).json({ error: 'Exécution introuvable' });
+    if (req.user.role === 'responsable' && run.schedule?.ownerId !== req.user.sub) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+    if (run.status !== 'running') return res.status(400).json({ error: 'Seule une exécution en cours peut être mise en pause' });
+    const updated = await db.scheduledBackupRun.update({ where: { id: req.params.runId }, data: { status: 'paused' } });
+    res.json(updated);
+  } catch (err) { next(err); }
+});
+
+// POST /api/schedules/runs/:runId/resume
+router.post('/runs/:runId/resume', requireRole('admin', 'responsable'), async (req, res, next) => {
+  try {
+    const run = await db.scheduledBackupRun.findUnique({ where: { id: req.params.runId }, include: { schedule: true } });
+    if (!run) return res.status(404).json({ error: 'Exécution introuvable' });
+    if (req.user.role === 'responsable' && run.schedule?.ownerId !== req.user.sub) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+    if (run.status !== 'paused') return res.status(400).json({ error: 'Seule une exécution en pause peut être reprise' });
+    const updated = await db.scheduledBackupRun.update({ where: { id: req.params.runId }, data: { status: 'running' } });
+    res.json(updated);
+  } catch (err) { next(err); }
+});
+
+// DELETE /api/schedules/runs/:runId
+router.delete('/runs/:runId', requireRole('admin', 'responsable'), async (req, res, next) => {
+  try {
+    const run = await db.scheduledBackupRun.findUnique({ where: { id: req.params.runId }, include: { schedule: true } });
+    if (!run) return res.status(404).json({ error: 'Exécution introuvable' });
+    if (req.user.role === 'responsable' && run.schedule?.ownerId !== req.user.sub) {
+      return res.status(403).json({ error: 'Accès refusé' });
+    }
+    await db.scheduledBackupRun.delete({ where: { id: req.params.runId } });
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+
+// GET /api/schedules/active-runs — runs en cours
+router.get('/active-runs', async (req, res, next) => {
+  try {
+    const where = req.user.role === 'responsable' ? { schedule: { ownerId: req.user.sub } } : {};
+    const runs = await db.scheduledBackupRun.findMany({
+      where: { ...where, status: { in: ['running', 'paused', 'success'] } },
+      include: { schedule: { include: { sshServer: true, sftpServer: true } } },
+      orderBy: { startedAt: 'desc' },
+    });
+    // Ne jamais renvoyer les serveurs bruts (encryptedCredentials)
+    res.json(runs.map((r) => ({ ...r, schedule: r.schedule ? sanitize(r.schedule) : null })));
+  } catch (err) { next(err); }
+});
 module.exports = router;

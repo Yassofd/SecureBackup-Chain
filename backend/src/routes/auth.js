@@ -53,6 +53,7 @@ router.post('/login', async (req, res, next) => {
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       return res.status(401).json({ error: 'Identifiants incorrects' });
     }
+    if (user.disabled) return res.status(403).json({ error: 'Compte suspendu' });
 
     if (user.mfaEnabled) {
       if (!mfaToken) return res.status(200).json({ mfaRequired: true });
@@ -85,6 +86,10 @@ router.post('/refresh', async (req, res, next) => {
     if (!stored || stored.expiresAt < new Date()) {
       return res.status(401).json({ error: 'Refresh token invalide ou expiré' });
     }
+    if (stored.user.disabled) {
+      await db.refreshToken.deleteMany({ where: { userId: stored.user.id } });
+      return res.status(403).json({ error: 'Compte suspendu' });
+    }
 
     await db.refreshToken.delete({ where: { id: stored.id } });
     const accessToken = signAccess(stored.user);
@@ -114,9 +119,36 @@ router.get('/me', authMiddleware, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// PATCH /api/auth/change-password
+router.patch('/change-password', authMiddleware, async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'currentPassword et newPassword requis' });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'Le nouveau mot de passe doit contenir au moins 8 caractères' });
+    }
+
+    const user = await db.user.findUnique({ where: { id: req.user.sub } });
+    if (!user) return res.status(404).json({ error: 'Utilisateur introuvable' });
+
+    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!valid) return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
+
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    await db.user.update({ where: { id: req.user.sub }, data: { passwordHash } });
+    await db.refreshToken.deleteMany({ where: { userId: req.user.sub } });
+
+    res.json({ message: 'Mot de passe modifié avec succès' });
+  } catch (err) { next(err); }
+});
+
 // POST /api/auth/mfa/enable — génère le secret et le QR code
 router.post('/mfa/enable', authMiddleware, async (req, res, next) => {
   try {
+    const current = await db.user.findUnique({ where: { id: req.user.sub }, select: { mfaEnabled: true } });
+    if (current?.mfaEnabled) return res.status(409).json({ error: 'MFA déjà activé — désactivez-le d\'abord' });
     const secret = speakeasy.generateSecret({ name: `SecureBackup (${req.user.email})`, length: 20 });
     await db.user.update({ where: { id: req.user.sub }, data: { mfaSecret: secret.base32 } });
     const qrDataUrl = await QRCode.toDataURL(secret.otpauth_url);
@@ -144,12 +176,65 @@ router.post('/mfa/confirm', authMiddleware, async (req, res, next) => {
 // POST /api/auth/mfa/disable
 router.post('/mfa/disable', authMiddleware, async (req, res, next) => {
   try {
+    const user = await db.user.findUnique({ where: { id: req.user.sub } });
+    if (user?.mfaEnabled) {
+      const { token } = req.body || {};
+      const valid = token && speakeasy.totp.verify({
+        secret: user.mfaSecret, encoding: 'base32', token: String(token), window: 1,
+      });
+      if (!valid) return res.status(400).json({ error: 'Code MFA invalide' });
+    }
     await db.user.update({
       where: { id: req.user.sub },
       data: { mfaEnabled: false, mfaSecret: null },
     });
     res.json({ message: 'MFA désactivé' });
   } catch (err) { next(err); }
+});
+
+
+// GET /api/auth/users — admin only
+router.get('/users', authMiddleware, requireRole('admin'), async (req, res, next) => {
+  try {
+    const users = await db.user.findMany({
+      select: { id: true, email: true, role: true, mfaEnabled: true, createdAt: true, lastLogin: true, disabled: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(users);
+  } catch (err) { next(err); }
+});
+
+// PATCH /api/auth/users/:id — suspend/activate (admin only)
+router.patch('/users/:id', authMiddleware, requireRole('admin'), async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { disabled, role } = req.body || {};
+    const data = {};
+    if (typeof disabled === 'boolean') data.disabled = disabled;
+    if (role && ['admin', 'responsable', 'auditeur'].includes(role)) data.role = role;
+    if (Object.keys(data).length === 0) return res.status(400).json({ error: 'Aucune modification' });
+    if (id === req.user.sub && data.disabled) return res.status(400).json({ error: 'Impossible de suspendre votre propre compte' });
+    const user = await db.user.update({ where: { id }, data, select: { id: true, email: true, role: true, mfaEnabled: true, createdAt: true, lastLogin: true, disabled: true } });
+    if (data.disabled) await db.refreshToken.deleteMany({ where: { userId: id } });
+    res.json(user);
+  } catch (err) {
+    if (err.code === 'P2025') return res.status(404).json({ error: 'Utilisateur introuvable' });
+    next(err);
+  }
+});
+
+// DELETE /api/auth/users/:id — admin only
+router.delete('/users/:id', authMiddleware, requireRole('admin'), async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (id === req.user.sub) return res.status(400).json({ error: 'Impossible de supprimer votre propre compte' });
+    await db.refreshToken.deleteMany({ where: { userId: id } });
+    await db.user.delete({ where: { id } });
+    res.json({ message: 'Utilisateur supprimé' });
+  } catch (err) {
+    if (err.code === 'P2025') return res.status(404).json({ error: 'Utilisateur introuvable' });
+    next(err);
+  }
 });
 
 module.exports = router;

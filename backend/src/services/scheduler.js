@@ -1,14 +1,13 @@
 'use strict';
 const cron = require('node-cron');
 const { randomUUID } = require('crypto');
-const fs = require('fs');
 const path = require('path');
 const db = require('./db');
 const fabric = require('./fabric');
 const ipfs = require('./ipfs');
 const sshService  = require('./ssh');
 const sftpService = require('./sftp');
-const { sha256, encryptAES } = require('./crypto');
+const { createEncryptStream } = require('./crypto');
 const { decrypt: decryptCred } = require('./credentials');
 const env = require('../../config/env');
 const { notify, notifyAdmins } = require('./notifications');
@@ -28,12 +27,76 @@ function computeNextRun(cronExpression) {
   }
 }
 
+const CONTROL_INTERVAL_MS = 2000; // fréquence de mise à jour progression / lecture pause-annulation
+const PAUSE_POLL_MS = 2000;
+
+class RunCancelledError extends Error {
+  constructor() { super('Exécution annulée par l\'utilisateur'); this.cancelled = true; }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Enveloppe le flux source : compte les octets, met à jour la progression en base,
+// suspend la lecture tant que le run est en pause (le flux distant est alors
+// stoppé par contre-pression) et interrompt tout si le run a été supprimé.
+function controlledSource(runId, iterable, totalBytes) {
+  let copied = 0;
+  let pausedMs = 0;
+  let lastCheck = 0;
+  const startedAt = Date.now();
+
+  async function checkpoint(force = false) {
+    if (!force && Date.now() - lastCheck < CONTROL_INTERVAL_MS) return;
+    lastCheck = Date.now();
+    let run = await db.scheduledBackupRun.findUnique({ where: { id: runId }, select: { status: true } });
+    if (!run) throw new RunCancelledError();
+    if (run.status === 'paused') {
+      const pausedAt = Date.now();
+      while (run && run.status === 'paused') {
+        await sleep(PAUSE_POLL_MS);
+        run = await db.scheduledBackupRun.findUnique({ where: { id: runId }, select: { status: true } });
+      }
+      pausedMs += Date.now() - pausedAt;
+      if (!run) throw new RunCancelledError();
+    }
+    const activeSec = Math.max(0.001, (Date.now() - startedAt - pausedMs) / 1000);
+    const ratio = totalBytes > 0 ? Math.min(1, copied / totalBytes) : 0;
+    const etaSeconds = copied > 0 && totalBytes > copied
+      ? Math.round(activeSec * (totalBytes - copied) / copied)
+      : null;
+    await db.scheduledBackupRun.update({
+      where: { id: runId },
+      data: { progress: Math.min(95, Math.floor(ratio * 95)), copiedBytes: BigInt(copied), etaSeconds },
+    }).catch((err) => { if (err.code === 'P2025') throw new RunCancelledError(); throw err; });
+  }
+
+  async function* gen() {
+    for await (const chunk of iterable) {
+      await checkpoint();
+      copied += chunk.length;
+      yield chunk;
+    }
+    await checkpoint(true);
+  }
+  return { iterable: gen(), getCopied: () => copied };
+}
+
+// fetch() remplace l'erreur levée dans le flux par « fetch failed » / « aborted » :
+// on remonte la chaîne .cause jusqu'au message d'origine (ex. tar distant en échec).
+function rootMessage(err) {
+  let e = err;
+  while (e?.cause && e.cause !== e) e = e.cause;
+  return e?.message || err?.message || String(err);
+}
+
 async function executeSchedule(scheduleId) {
   const schedule = await db.scheduledBackup.findUnique({
     where: { id: scheduleId },
     include: { sshServer: true, sftpServer: true },
   });
-  if (!schedule || schedule.status !== 'active') return;
+  if (!schedule) return;
+  // Exécution manuelle autorisée même en pause : le cron d'une planification
+  // en pause est désenregistré (registerTask/unregisterTask).
 
   const run = await db.scheduledBackupRun.create({
     data: {
@@ -43,12 +106,23 @@ async function executeSchedule(scheduleId) {
     },
   });
 
-  let tmpPath = null;
   let conn = null;
+  let source = null;
   const useSftp = !!schedule.sftpServerId;
+  const closeConn = async () => {
+    if (!conn) return;
+    const c = conn; conn = null;
+    try { useSftp ? await sftpService.closeConnection(c) : await sshService.closeConnection(c); } catch (_) {}
+  };
+
   try {
     const server = useSftp ? schedule.sftpServer : schedule.sshServer;
-    if (!server) throw new Error(useSftp ? 'Serveur SFTP introuvable' : 'Serveur SSH introuvable');
+    if (!server) {
+      // Serveur supprimé : on met la planification en pause plutôt que d'échouer à chaque déclenchement
+      unregisterTask(scheduleId);
+      await db.scheduledBackup.update({ where: { id: scheduleId }, data: { status: 'paused' } });
+      throw new Error(`${useSftp ? 'Serveur SFTP' : 'Serveur SSH'} introuvable — planification mise en pause`);
+    }
 
     const credentials = JSON.parse(decryptCred(server.encryptedCredentials));
     const connParams = {
@@ -59,28 +133,35 @@ async function executeSchedule(scheduleId) {
       credentials,
     };
 
-    let localPath, isDirectory;
+    // Lecture distante en flux continu : ni fichier temporaire ni chargement en mémoire,
+    // ce qui permet des sauvegardes planifiées de plusieurs To.
     if (useSftp) {
       conn = await sftpService.connect(connParams);
-      ({ localPath, isDirectory } = await sftpService.fetchRemotePath(conn, schedule.remotePath));
-      await sftpService.closeConnection(conn);
+      source = await sftpService.openRemoteReadStream(conn, schedule.remotePath);
     } else {
       conn = await sshService.connect(connParams);
-      ({ localPath, isDirectory } = await sshService.fetchRemotePath(conn, schedule.remotePath));
-      await sshService.closeConnection(conn);
+      source = await sshService.openRemoteReadStream(conn, schedule.remotePath);
     }
-    conn = null;
-    tmpPath = localPath;
+    const { isDirectory, size: totalBytes } = source;
 
-    const buffer = fs.readFileSync(tmpPath);
-    const localHash = sha256(buffer);
-    const size = buffer.length;
-    const baseName = path.posix.basename(schedule.remotePath);
+    await db.scheduledBackupRun.update({
+      where: { id: run.id },
+      data: { progress: 0, totalBytes: BigInt(totalBytes), copiedBytes: 0n, etaSeconds: null },
+    });
+
+    const baseName = path.posix.basename(schedule.remotePath.replace(/\/+$/, ''));
     const fileName = isDirectory ? `${baseName}.tar.gz` : baseName;
     const mimeType = isDirectory ? 'application/gzip' : 'application/octet-stream';
 
-    const encrypted = encryptAES(buffer, env.MASTER_KEY);
-    const cid = await ipfs.add(encrypted, fileName);
+    // distant → (contrôle pause/annulation + progression) → SHA-256 + SBC2 → IPFS
+    const controlled = controlledSource(run.id, source.iterable, totalBytes);
+    const { stream: encStream, getHash, getSize } = createEncryptStream(controlled.iterable, env.MASTER_KEY);
+    const cid = await ipfs.addFromAsyncIterable(encStream, fileName);
+    await closeConn();
+    const localHash = getHash();
+    const size = getSize();
+
+    await db.scheduledBackupRun.update({ where: { id: run.id }, data: { progress: 97, totalBytes: BigInt(size), copiedBytes: BigInt(size), etaSeconds: 0 } });
 
     const backupId = randomUUID();
     const entry = await fabric.submitTransaction(
@@ -94,8 +175,8 @@ async function executeSchedule(scheduleId) {
 
     await db.scheduledBackupRun.update({
       where: { id: run.id },
-      data: { completedAt: new Date(), status: 'success', backupId: entry.backupId },
-    });
+      data: { completedAt: new Date(), status: 'success', backupId: entry.backupId, progress: 100, copiedBytes: BigInt(size), etaSeconds: 0 },
+    }).catch((err) => { if (err.code !== 'P2025') throw err; });
     await db.scheduledBackup.update({
       where: { id: scheduleId },
       data: { lastRun: new Date(), lastStatus: 'success' },
@@ -120,25 +201,34 @@ async function executeSchedule(scheduleId) {
       }
     }
   } catch (err) {
+    // fetch() enveloppe l'erreur levée dans le flux : on se fie à l'existence du run
+    const cancelled = !!(err.cancelled || err.cause?.cancelled)
+      || !(await db.scheduledBackupRun.findUnique({ where: { id: run.id }, select: { id: true } }).catch(() => null));
+    // Le run peut avoir été supprimé (annulation) : ne pas échouer sur sa mise à jour
     await db.scheduledBackupRun.update({
       where: { id: run.id },
-      data: { completedAt: new Date(), status: 'error', errorMessage: err.message },
-    });
+      data: { completedAt: new Date(), status: cancelled ? 'cancelled' : 'error', errorMessage: rootMessage(err) },
+    }).catch(() => {});
     await db.scheduledBackup.update({
       where: { id: scheduleId },
-      data: { lastRun: new Date(), lastStatus: 'error' },
-    });
-    if (schedule.ownerId) {
-      notify(schedule.ownerId, 'schedule_error', 'Planification échouée',
-        `La planification "${schedule.name}" a échoué : ${err.message}`);
+      data: { lastRun: new Date(), lastStatus: cancelled ? 'cancelled' : 'error' },
+    }).catch(() => {});
+    if (cancelled) {
+      if (schedule.ownerId) {
+        notify(schedule.ownerId, 'schedule_cancelled', 'Exécution annulée',
+          `L'exécution de la planification "${schedule.name}" a été annulée.`);
+      }
+    } else {
+      if (schedule.ownerId) {
+        notify(schedule.ownerId, 'schedule_error', 'Planification échouée',
+          `La planification "${schedule.name}" a échoué : ${rootMessage(err)}`);
+      }
+      notifyAdmins('schedule_error', 'Planification échouée',
+        `La planification "${schedule.name}" a échoué : ${rootMessage(err)}`, schedule.ownerId);
     }
-    notifyAdmins('schedule_error', 'Planification échouée',
-      `La planification "${schedule.name}" a échoué : ${err.message}`);
   } finally {
-    if (conn) {
-      try { useSftp ? await sftpService.closeConnection(conn) : await sshService.closeConnection(conn); } catch (_) {}
-    }
-    if (tmpPath) { try { fs.unlinkSync(tmpPath); } catch (_) {} }
+    if (source?.iterable?.destroy) { try { source.iterable.destroy(); } catch (_) {} }
+    await closeConn();
   }
 }
 
@@ -166,6 +256,12 @@ function unregisterTask(scheduleId) {
 
 async function loadAll() {
   try {
+    // Runs restés « en cours » lors d'un arrêt du backend : ils ne reprendront pas
+    const stale = await db.scheduledBackupRun.updateMany({
+      where: { status: { in: ['running', 'paused'] } },
+      data: { status: 'error', completedAt: new Date(), errorMessage: 'Exécution interrompue par un redémarrage du serveur' },
+    });
+    if (stale.count) console.log(`[scheduler] ${stale.count} exécution(s) interrompue(s) marquée(s) en erreur`);
     const schedules = await db.scheduledBackup.findMany({ where: { status: 'active' } });
     for (const s of schedules) {
       if (cron.validate(s.cronExpression)) {
