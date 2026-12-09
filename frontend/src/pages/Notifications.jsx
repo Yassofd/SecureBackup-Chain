@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Bell, CheckCheck, Trash2, CheckCircle, XCircle, CalendarClock } from 'lucide-react';
+import { Bell, CheckCheck, Trash2, CheckCircle, XCircle, CalendarClock, AlertTriangle, RotateCcw, Ban } from 'lucide-react';
 import clsx from 'clsx';
 import { notificationsApi } from '../services/api';
 import Button from '../components/ui/Button';
@@ -11,6 +11,9 @@ const TYPE_CONFIG = {
   schedule_success: { icon: CalendarClock, cls: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20' },
   integrity_failure:{ icon: XCircle,      cls: 'text-red-400',     bg: 'bg-red-500/10 border-red-500/20' },
   schedule_error:   { icon: XCircle,      cls: 'text-red-400',     bg: 'bg-red-500/10 border-red-500/20' },
+  restore_success:  { icon: RotateCcw,    cls: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/20' },
+  schedule_cancelled:{ icon: Ban,         cls: 'text-amber-400',   bg: 'bg-amber-500/10 border-amber-500/20' },
+  node_alert:       { icon: AlertTriangle, cls: 'text-amber-400',  bg: 'bg-amber-500/10 border-amber-500/20' },
   default:          { icon: Bell,         cls: 'text-ink-300',     bg: 'bg-ink-600 border-ink-500' },
 };
 
@@ -47,7 +50,7 @@ export default function Notifications() {
   }
 
   return (
-    <div className="p-7 max-w-2xl mx-auto">
+    <div className="p-6 max-w-3xl">
       <div className="ds-section">
         <div>
           <h1 className="ds-section-title">Notifications</h1>

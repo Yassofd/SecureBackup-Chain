@@ -92,7 +92,7 @@ export default function Audit() {
       {/* Page header */}
       <div className="ds-section">
         <div>
-          <h2 className="ds-section-title">Audit Trail</h2>
+          <h2 className="ds-section-title">Journal d'audit</h2>
           <p className="ds-section-sub">Opérations enregistrées sur le ledger Hyperledger Fabric</p>
         </div>
         <div className="ds-section-actions">
@@ -165,9 +165,9 @@ export default function Audit() {
               <thead>
                 <tr>
                   <th>Horodatage</th>
-                  <th className="text-right">Action</th>
-                  <th className="text-right">Cible</th>
-                  <th className="text-right">Acteur</th>
+                  <th>Action</th>
+                  <th>Cible</th>
+                  <th>Acteur</th>
                   <th className="text-right">TxID</th>
                 </tr>
               </thead>
@@ -177,15 +177,15 @@ export default function Audit() {
                     <td className="text-ink-200 whitespace-nowrap font-mono text-xs">
                       {e.timestamp ? new Date(e.timestamp).toLocaleString('fr-FR') : '—'}
                     </td>
-                    <td className="text-right">
+                    <td>
                       <Badge variant={ACTION_VARIANT[e.action] || 'info'} size="sm">
                         {ACTION_LABELS[e.action] || e.action}
                       </Badge>
                     </td>
-                    <td className="text-right font-mono text-xs text-ink-200 max-w-[160px] truncate" title={e.target}>
+                    <td className="font-mono text-xs text-ink-200 max-w-[160px] truncate" title={e.target}>
                       {e.target}
                     </td>
-                    <td className="text-right text-xs text-ink-300 max-w-[180px] truncate" title={e.actor}>
+                    <td className="text-xs text-ink-300 max-w-[180px] truncate" title={e.actor}>
                       {e.user || e.fabricIdentity || '—'}
                     </td>
                     <td className="text-right font-mono text-xs text-ink-400" title={e.txId}>

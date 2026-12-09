@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldCheck, Lock, Key, Eye, EyeOff, CheckCircle, XCircle, Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
 import clsx from 'clsx';
 import { authApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
 import { Input, Textarea, Select } from '../components/ui/Input';
 import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
 
@@ -31,6 +32,12 @@ function MfaSection() {
   const [token, setToken]   = useState('');
   const [error, setError]   = useState('');
   const [loading, setLoading] = useState(false);
+  const [enabled, setEnabled] = useState(null); // null = état inconnu (chargement ou erreur)
+
+  const refresh = useCallback(() => {
+    authApi.me().then(({ data }) => setEnabled(!!data.mfaEnabled)).catch(() => setEnabled(null));
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
 
   async function enable() {
     setLoading(true); setError('');
@@ -47,6 +54,7 @@ function MfaSection() {
       await authApi.mfaConfirm(token);
       setStep('idle'); setQr(''); setToken('');
       alert('MFA activé avec succès !');
+      refresh();
     } catch (err) { setError(err.response?.data?.error || err.message); }
     finally { setLoading(false); }
   }
@@ -56,7 +64,7 @@ function MfaSection() {
     const code = window.prompt('Code MFA actuel (application d\'authentification) :');
     if (!code) return;
     setLoading(true); setError('');
-    try { await authApi.mfaDisable(code.trim()); setStep('idle'); alert('MFA désactivé.'); }
+    try { await authApi.mfaDisable(code.trim()); setStep('idle'); alert('MFA désactivé.'); refresh(); }
     catch (err) { setError(err.response?.data?.error || err.message); }
     finally { setLoading(false); }
   }
@@ -68,12 +76,22 @@ function MfaSection() {
       </p>
       {step === 'idle' && (
         <div className="flex items-center gap-3">
-          <Button onClick={enable} disabled={loading} variant="primary">
-            {loading ? <Loader2 size={14} className="animate-spin" /> : <Key size={14} />} Activer le MFA
-          </Button>
-          <Button onClick={disable} disabled={loading} variant="danger">
-            Désactiver
-          </Button>
+          {enabled !== null && (
+            <Badge variant={enabled ? 'success' : 'secondary'} size="md">
+              {enabled ? 'MFA activé' : 'MFA désactivé'}
+            </Badge>
+          )}
+          {/* état inconnu (échec de /auth/me) : on garde les deux actions */}
+          {enabled !== true && (
+            <Button onClick={enable} disabled={loading} variant="primary">
+              {loading ? <Loader2 size={14} className="animate-spin" /> : <Key size={14} />} Activer le MFA
+            </Button>
+          )}
+          {enabled !== false && (
+            <Button onClick={disable} disabled={loading} variant="danger">
+              Désactiver
+            </Button>
+          )}
         </div>
       )}
       {step === 'confirming' && (
@@ -168,6 +186,10 @@ function SecurityChecks() {
     { label: 'Rate limiting activé',      ok: true,  detail: '500 req/15min global, 20 auth' },
     { label: 'Headers de sécurité (Helmet)', ok: true, detail: 'CSP, HSTS, XFO, etc.' },
     { label: 'Audit log complet',         ok: true,  detail: 'Toutes les opérations tracées' },
+    { label: 'Signatures post-quantiques', ok: true, detail: 'ML-DSA-87 (FIPS 204) sur chaque sauvegarde' },
+    window.location.protocol === 'https:'
+      ? { label: 'Échange de clés post-quantique', ok: true,  detail: 'TLS 1.3 hybride X25519 + ML-KEM-768 (si le navigateur le gère)' }
+      : { label: 'Échange de clés post-quantique', ok: false, detail: 'Nécessite HTTPS' },
     { label: 'Hyperledger Fabric',        ok: true,  detail: 'Blockchain immutable — preuve d\'intégrité' },
     { label: 'IPFS Cluster',              ok: true,  detail: 'Stockage distribué redondant' },
   ];

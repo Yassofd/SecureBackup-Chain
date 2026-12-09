@@ -40,15 +40,17 @@ function Toggle({ value, onChange, disabled = false }) {
       disabled={disabled}
       aria-disabled={disabled}
       title={disabled ? 'Bientôt disponible' : undefined}
-      variant="primary"
+      role="switch"
+      aria-checked={value}
+      variant="unstyled"
       className={clsx(
-        'relative w-10 h-5 rounded-full transition-colors duration-200',
-        value ? 'bg-brand' : 'bg-ink-600',
-        disabled && 'opacity-50 cursor-not-allowed',
+        'relative w-10 h-5 shrink-0 rounded-full border transition-colors duration-200',
+        value ? 'bg-brand border-brand' : 'bg-ink-550 border-ink-450',
+        disabled && 'opacity-60 cursor-not-allowed',
       )}
     >
       <span className={clsx(
-        'absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200',
+        'absolute top-0.5 left-0 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200',
         value ? 'translate-x-5' : 'translate-x-0.5',
       )} />
       </Button>

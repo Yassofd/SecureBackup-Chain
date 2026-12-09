@@ -127,9 +127,10 @@ export default function Users() {
       )}
 
         {/* Roles legend */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex flex-wrap gap-2">
+        <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] text-ink-400 mr-1">Rôles disponibles</span>
           {Object.entries(ROLE_CFG).map(([role, { label, variant, icon: Icon }]) => (
-            <Badge key={role} variant={variant} size="sm">
+            <Badge key={role} variant={variant} size="sm" className="inline-flex items-center gap-1">
               <Icon size={11} /> {label}
             </Badge>
           ))}
@@ -174,13 +175,13 @@ export default function Users() {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {u.mfaEnabled && (
-                        <Badge variant="success" size="sm"><ShieldCheck size={9} /> MFA</Badge>
+                        <Badge variant="success" size="sm" className="inline-flex items-center gap-1"><ShieldCheck size={9} /> MFA</Badge>
                       )}
-                      <Badge variant={cfg.variant} size="sm">
+                      <Badge variant={cfg.variant} size="sm" className="inline-flex items-center gap-1">
                         <RIcon size={10} /> {cfg.label}
                       </Badge>
                       {u.disabled && (
-                        <Badge variant="danger" size="sm"><Ban size={9} /> Suspendu</Badge>
+                        <Badge variant="danger" size="sm" className="inline-flex items-center gap-1"><Ban size={9} /> Suspendu</Badge>
                       )}
                       {isAdmin && !isMe && (
                         <>

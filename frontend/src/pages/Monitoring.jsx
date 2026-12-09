@@ -54,7 +54,7 @@ function MetricGauge({ label, value, unit, warn, crit, color, icon: Icon }) {
         <div className="h-1.5 bg-ink-700 rounded-full overflow-hidden">
           <div
             className="h-full rounded-full transition-all duration-500"
-            style={{ width: `${pct}%`, background: barColor, boxShadow: `0 0 8px ${barColor}60` }}
+            style={{ width: `${pct}%`, minWidth: pct > 0 ? 6 : 0, background: barColor, boxShadow: `0 0 8px ${barColor}60` }}
           />
         </div>
         <div className="flex justify-between mt-1 text-[10px] text-ink-400 font-mono">

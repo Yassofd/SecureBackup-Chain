@@ -17,6 +17,11 @@ Système de sauvegarde décentralisée combinant **Hyperledger Fabric** (blockch
   - Snapshots du ledger réels + export/import de configuration restaurable
   - Multi-org mono-hôte vérifié (3 orgs, bascule Raft) ; réplication IPFS corrigée (`network/ipfs-init`, `ipfs-peering.js`)
   - Le schéma est appliqué par `prisma db push` au démarrage (pas de migrations Prisma)
+- **Passe design frontend complétée** (déc. 2026, branche `feature/stabilisation`, lots 1 à 5) : polissage sans changer l'identité visuelle ni les fonctionnalités
+  - `frontend/src/lib/format.js` : formateur unique des tailles (o, Ko, Mo, Go, To) et des dates
+  - Thème sombre : texte secondaire (`ink-200/300/400`) relevé au contraste WCAG AA
+  - Dashboard sans doublon, tableaux alignés, en-têtes de page unifiés, marges `p-6`
+  - Sécurité : état MFA réel (`/auth/me`) et posture post-quantique ; graphique des tailles en échelle log
 - **Étape 17b complétée** : Cryptographie post-quantique ([docs/phases/phase-17b.md](docs/phases/phase-17b.md))
   - Signature ML-DSA-87 (FIPS 204) de chaque sauvegarde — `services/pq-signature.js`, tables `pq_signing_keys` / `backup_pq_signatures`
   - Vérification au téléchargement et à la restauration (`422` si métadonnées du ledger ≠ signées) ; rattrapage des anciennes sauvegardes au démarrage
