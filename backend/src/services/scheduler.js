@@ -89,7 +89,29 @@ function rootMessage(err) {
   return e?.message || err?.message || String(err);
 }
 
+// Planifications en cours d'exécution dans ce processus : empêche deux transferts
+// simultanés de la même planification (cron + run-now, ou cron plus long que sa période).
+// Les runs « running/paused » orphelins d'un redémarrage sont nettoyés par loadAll().
+const runningSchedules = new Set();
+
+function isScheduleRunning(scheduleId) {
+  return runningSchedules.has(scheduleId);
+}
+
 async function executeSchedule(scheduleId) {
+  if (runningSchedules.has(scheduleId)) {
+    console.warn(`[scheduler] ${scheduleId} déjà en cours d'exécution — déclenchement ignoré`);
+    return;
+  }
+  runningSchedules.add(scheduleId);
+  try {
+    await runSchedule(scheduleId);
+  } finally {
+    runningSchedules.delete(scheduleId);
+  }
+}
+
+async function runSchedule(scheduleId) {
   const schedule = await db.scheduledBackup.findUnique({
     where: { id: scheduleId },
     include: { sshServer: true, sftpServer: true },
@@ -274,4 +296,4 @@ async function loadAll() {
   }
 }
 
-module.exports = { loadAll, registerTask, unregisterTask, executeSchedule };
+module.exports = { loadAll, registerTask, unregisterTask, executeSchedule, isScheduleRunning };

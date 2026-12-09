@@ -4,7 +4,7 @@ const cron = require('node-cron');
 const db = require('../services/db');
 const authMiddleware = require('../middleware/auth');
 const requireRole = require('../middleware/role');
-const { registerTask, unregisterTask, executeSchedule } = require('../services/scheduler');
+const { registerTask, unregisterTask, executeSchedule, isScheduleRunning } = require('../services/scheduler');
 
 const router = Router();
 router.use(authMiddleware);
@@ -94,7 +94,7 @@ router.post('/', requireRole('admin', 'responsable'), async (req, res, next) => 
       include: { sshServer: true, sftpServer: true },
     });
     registerTask(schedule);
-    executeSchedule(schedule.id).catch((e) => console.error("[create]", e.message));
+    // La première exécution suit l'expression cron (exécution immédiate : POST /:id/run-now)
     res.status(201).json(sanitize(schedule));
   } catch (err) { next(err); }
 });
@@ -108,6 +108,9 @@ router.put('/:id', requireRole('admin', 'responsable'), async (req, res, next) =
       return res.status(403).json({ error: 'Accès refusé' });
     }
     const { name, sshServerId, sftpServerId, remotePath, cronExpression, retentionDays, retentionCount } = req.body;
+    if (sshServerId && sftpServerId) {
+      return res.status(400).json({ error: 'Choisir soit sshServerId soit sftpServerId, pas les deux' });
+    }
     if (cronExpression && !cron.validate(cronExpression)) {
       return res.status(400).json({ error: 'Expression cron invalide' });
     }
@@ -117,8 +120,10 @@ router.put('/:id', requireRole('admin', 'responsable'), async (req, res, next) =
       where: { id: req.params.id },
       data: {
         ...(name && { name }),
-        ...(sshServerId  !== undefined && { sshServerId,  sftpServerId: null }),
-        ...(sftpServerId !== undefined && { sftpServerId, sshServerId:  null }),
+        // Le formulaire envoie { sshServerId: <id>, sftpServerId: null } : seul l'id
+        // non nul compte (sinon le second spread effaçait le serveur choisi).
+        ...(sshServerId ? { sshServerId, sftpServerId: null }
+          : sftpServerId ? { sftpServerId, sshServerId: null } : {}),
         ...(remotePath && { remotePath }),
         ...(cronExpression && { cronExpression }),
         ...(retentionDays !== undefined && { retentionDays }),
@@ -195,6 +200,9 @@ router.post('/:id/run-now', requireRole('admin', 'responsable'), async (req, res
     if (req.user.role !== 'admin' && existing.ownerId !== req.user.sub) {
       return res.status(403).json({ error: 'Accès refusé' });
     }
+    if (isScheduleRunning(req.params.id)) {
+      return res.status(409).json({ error: 'Une exécution de cette planification est déjà en cours' });
+    }
     // Lance en arrière-plan, répond immédiatement
     executeSchedule(req.params.id).catch((err) => {
       console.error(`[run-now] ${req.params.id}:`, err.message);
@@ -267,13 +275,23 @@ router.delete('/runs/:runId', requireRole('admin', 'responsable'), async (req, r
 router.get('/active-runs', async (req, res, next) => {
   try {
     const where = req.user.role === 'responsable' ? { schedule: { ownerId: req.user.sub } } : {};
-    const runs = await db.scheduledBackupRun.findMany({
-      where: { ...where, status: { in: ['running', 'paused', 'success'] } },
-      include: { schedule: { include: { sshServer: true, sftpServer: true } } },
-      orderBy: { startedAt: 'desc' },
-    });
+    const include = { schedule: { include: { sshServer: true, sftpServer: true } } };
+    const [active, recent] = await Promise.all([
+      db.scheduledBackupRun.findMany({
+        where: { ...where, status: { in: ['running', 'paused'] } },
+        include, orderBy: { startedAt: 'desc' },
+      }),
+      // Succès des 2 dernières minutes seulement (affichage « terminé » côté UI)
+      db.scheduledBackupRun.findMany({
+        where: { ...where, status: 'success', completedAt: { gte: new Date(Date.now() - 2 * 60 * 1000) } },
+        include, orderBy: { completedAt: 'desc' },
+      }),
+    ]);
+    // Un seul run par planification : l'exécution en cours prime sur un succès récent
+    const bySchedule = new Map();
+    for (const r of [...active, ...recent]) if (!bySchedule.has(r.scheduleId)) bySchedule.set(r.scheduleId, r);
     // Ne jamais renvoyer les serveurs bruts (encryptedCredentials)
-    res.json(runs.map((r) => ({ ...r, schedule: r.schedule ? sanitize(r.schedule) : null })));
+    res.json([...bySchedule.values()].map((r) => ({ ...r, schedule: r.schedule ? sanitize(r.schedule) : null })));
   } catch (err) { next(err); }
 });
 module.exports = router;

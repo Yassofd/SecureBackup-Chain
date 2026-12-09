@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { NodeSSH } = require('node-ssh');
+const { pipeline: pipelineAsync } = require('stream/promises');
 const logger = require('../utils/logger');
 
 const FORBIDDEN_PATHS = ['/etc', '/root', '/var/log/auth.log', '/proc', '/sys', '/dev'];
@@ -24,7 +25,9 @@ function assertSafePath(remotePath) {
 }
 
 async function buildConnectConfig({ host, port = 22, username, auth_type, credentials }) {
-  const base = { host, port: Number(port), username, readyTimeout: 20000 };
+  // keepalive : la connexion reste ouverte sans trafic pendant la pause d'un run
+  // planifié ; sans paquets de maintien, pare-feu et serveurs la coupent.
+  const base = { host, port: Number(port), username, readyTimeout: 20000, keepaliveInterval: 15000, keepaliveCountMax: 8 };
   if (auth_type === 'password') {
     return { ...base, password: credentials.password };
   }
@@ -63,6 +66,25 @@ async function fetchDirectory(ssh, remotePath, localPath) {
 
 async function pushFile(ssh, localPath, remotePath) {
   await ssh.putFile(localPath, remotePath);
+}
+
+// Écrit un flux (async iterable / Readable) dans un fichier distant via SFTP,
+// sans fichier temporaire local ni chargement en mémoire.
+async function pushStream(ssh, readable, remotePath) {
+  const sftp = await ssh.requestSFTP();
+  try {
+    await pipelineAsync(readable, sftp.createWriteStream(remotePath));
+  } finally {
+    try { sftp.end(); } catch (_) {}
+  }
+}
+
+async function moveRemote(ssh, fromPath, toPath) {
+  await executeCommand(ssh, `mv -f ${shellQuote(fromPath)} ${shellQuote(toPath)}`);
+}
+
+async function removeRemote(ssh, remotePath) {
+  await executeCommand(ssh, `rm -f ${shellQuote(remotePath)}`).catch(() => {});
 }
 
 async function connect(params) {
@@ -208,6 +230,9 @@ module.exports = {
   fetchFile,
   fetchDirectory,
   pushFile,
+  pushStream,
+  moveRemote,
+  removeRemote,
   checkDiskSpace,
   remoteFileExists,
   mkdirRemote,

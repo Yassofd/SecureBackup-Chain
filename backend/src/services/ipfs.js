@@ -5,6 +5,12 @@ const { Readable } = require('stream');
 const env = require('../../config/env');
 
 const { getPorts } = require('./port-allocator');
+const { Agent, fetch: streamFetch } = require('undici');
+
+// Transferts longs (upload/lecture de plusieurs To, run planifié mis en pause) :
+// le fetch par défaut abandonne après 300 s sans octet (headersTimeout/bodyTimeout).
+// Cet agent n'impose aucun délai ; l'arrêt est piloté par l'appelant.
+const STREAM_AGENT = new Agent({ headersTimeout: 0, bodyTimeout: 0, keepAliveTimeout: 10_000 });
 
 const API         = env.IPFS.API_URL;
 const CLUSTER_URL = env.IPFS.CLUSTER_URL;
@@ -70,11 +76,12 @@ async function _fetchMultipart(asyncIterable, filename) {
   const activeIpfs    = activeCluster ? null : await getWorkingIpfsUrl();
   const uploadUrl     = activeCluster ? `${activeCluster}/add` : `${activeIpfs}/api/v0/add`;
 
-  const res = await fetch(uploadUrl, {
+  const res = await streamFetch(uploadUrl, {
     method: 'POST',
     headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` },
     body: webStream,
     duplex: 'half', // requis pour les corps streaming (Node.js 18+)
+    dispatcher: STREAM_AGENT,
   });
 
   if (!res.ok) {
@@ -110,6 +117,21 @@ async function cat(cid) {
   return Buffer.from(await res.arrayBuffer());
 }
 
+// Lecture en flux (chiffré) : renvoie un Readable Node (async iterable),
+// sans jamais charger le fichier en mémoire. À détruire si on abandonne la lecture.
+async function catStream(cid) {
+  const url = await getWorkingIpfsUrl();
+  const res = await streamFetch(`${url}/api/v0/cat?arg=${encodeURIComponent(cid)}`, {
+    method: 'POST',
+    dispatcher: STREAM_AGENT,
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '');
+    throw new Error(`IPFS cat failed: ${res.status} ${txt.slice(0, 120)}`);
+  }
+  return Readable.fromWeb(res.body);
+}
+
 async function pin(cid) {
   const url = await getWorkingClusterUrl().catch(() => null);
   if (!url) return;
@@ -125,4 +147,4 @@ async function clusterPeers() {
   return res.json();
 }
 
-module.exports = { version, add, addFromFile, addFromAsyncIterable, cat, pin, clusterPeers };
+module.exports = { version, add, addFromFile, addFromAsyncIterable, cat, catStream, pin, clusterPeers };

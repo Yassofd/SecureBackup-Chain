@@ -5,6 +5,7 @@ process.env.JWT_SECRET = 'test-jwt-secret';
 
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
+const { Readable } = require('stream');
 
 jest.mock('../src/services/fabric', () => ({
   submitTransaction: jest.fn(),
@@ -22,10 +23,17 @@ jest.mock('../src/services/ipfs', () => ({
     return 'QmTestCid123';
   }),
   cat: jest.fn(),
+  catStream: jest.fn(),
 }));
 
 jest.mock('../src/services/db', () => ({
   $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]),
+  // authMiddleware relit l'utilisateur : le rôle se déduit de l'id de test (user-<rôle>)
+  user: {
+    findUnique: jest.fn(async ({ where }) => (where.id.startsWith('user-')
+      ? { id: where.id, role: where.id.slice(5), disabled: where.id.endsWith('-off') }
+      : null)),
+  },
   backupOwnership: {
     create: jest.fn().mockResolvedValue({}),
     findFirst: jest.fn(),
@@ -83,6 +91,25 @@ describe('Authentification et rôles', () => {
   it('rejects an invalid token (401)', async () => {
     const res = await request(app).get('/api/backups').set('Authorization', 'Bearer pas-un-jwt');
     expect(res.status).toBe(401);
+  });
+
+  it('rejects a suspended account even with a valid token (401)', async () => {
+    db.user.findUnique.mockResolvedValueOnce({ id: 'user-admin-off', role: 'admin', disabled: true });
+    const res = await request(app).get('/api/backups').set('Authorization', token('admin', 'user-admin-off'));
+    expect(res.status).toBe(401);
+    expect(res.body.error).toMatch(/suspendu/);
+  });
+
+  it('rejects a deleted account even with a valid token (401)', async () => {
+    const res = await request(app).get('/api/backups').set('Authorization', token('admin', 'ghost-id'));
+    expect(res.status).toBe(401);
+  });
+
+  it('applies the role stored in database, not the one in the token', async () => {
+    // jeton « admin » mais compte rétrogradé auditeur en base
+    db.user.findUnique.mockResolvedValueOnce({ id: 'user-demoted', role: 'auditeur', disabled: false });
+    const res = await request(app).get('/api/backups/b001/download').set('Authorization', token('admin', 'user-demoted'));
+    expect(res.status).toBe(403);
   });
 
   it('forbids upload for auditeur (403)', async () => {
@@ -180,13 +207,25 @@ describe('GET /api/backups/:id/download', () => {
       mimeType: 'text/plain',
     });
     fabric.submitTransaction.mockResolvedValueOnce({}); // audit BACKUP_READ
-    ipfs.cat.mockResolvedValueOnce(encrypted);
+    ipfs.catStream.mockResolvedValueOnce(Readable.from([encrypted.subarray(0, 30), encrypted.subarray(30)]));
 
     const res = await request(app).get('/api/backups/b001/download').set('Authorization', ADMIN);
     expect(res.status).toBe(200);
     expect(res.headers['content-disposition']).toContain('secret.txt');
     expect(res.text).toBe(original.toString());
     expect(fabric.submitTransaction).toHaveBeenCalledWith('recordAuditEntry', 'BACKUP_READ', 'b001', expect.any(String));
+  });
+
+  it('returns 422 (and no data) for a tampered backup', async () => {
+    const encrypted = encryptAES(Buffer.from('secret content'), process.env.MASTER_KEY);
+    encrypted[encrypted.length - 3] ^= 0xff;
+    fabric.evaluateTransaction.mockResolvedValueOnce({ backupId: 'b001', cid: 'Qm', fileName: 'secret.txt' });
+    fabric.submitTransaction.mockResolvedValueOnce({});
+    ipfs.catStream.mockResolvedValueOnce(Readable.from([encrypted]));
+
+    const res = await request(app).get('/api/backups/b001/download').set('Authorization', ADMIN);
+    expect(res.status).toBe(422);
+    expect(res.text).not.toContain('secret content');
   });
 });
 

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import Button from '../components/ui/Button';
+import { toast } from '../components/ui/toaster';
 import { Input, Textarea, Select } from '../components/ui/Input';
 import { Badge } from '../components/ui/Badge';
 import { useAuth } from '../context/AuthContext';
@@ -338,7 +339,8 @@ export default function Schedules() {
       // Merge active runs into schedules
       const runsBySchedule = {};
       (activeRuns || []).forEach((run) => {
-        if (run.scheduleId) {
+        // Le backend renvoie l'exécution en cours avant un succès récent : garder la première
+        if (run.scheduleId && !runsBySchedule[run.scheduleId]) {
           runsBySchedule[run.scheduleId] = run;
         }
       });
@@ -417,7 +419,8 @@ export default function Schedules() {
       }
       await load();
     } catch (err) {
-      console.error(err);
+      // ex. 409 : une exécution est déjà en cours
+      toast.error(err.response?.data?.error || 'Action impossible');
       await load();
     } finally {
       setActing((a) => ({ ...a, [id]: null }));

@@ -9,7 +9,9 @@ const os = require('os');
 const fabric = require('../services/fabric');
 const ipfs = require('../services/ipfs');
 const busboy = require('busboy');
-const { sha256, sha256File, encryptAES, encryptFileToFile, createEncryptStream, decryptAES } = require('../services/crypto');
+const { sha256File, createEncryptStream, createDecryptStream } = require('../services/crypto');
+const { pipeline: pipelineAsync } = require('stream/promises');
+const { Readable } = require('stream');
 const { encrypt: encryptCred, decrypt: decryptCred } = require('../services/credentials');
 const sshService = require('../services/ssh');
 const sftpService = require('../services/sftp');
@@ -186,6 +188,37 @@ router.post(
   },
 );
 
+// Erreur de déchiffrement / authentification (données altérées, tronquées ou mauvaise clé)
+function isIntegrityError(err) {
+  return /authenticate|tronqu|SBC2|bad decrypt|wrong final block/i.test(err?.message || '');
+}
+
+// Restaure une sauvegarde en flux vers un serveur distant : IPFS → déchiffrement
+// SBC2 authentifié → fichier temporaire distant → vérification du SHA-256 →
+// renommage. Jamais de fichier complet en mémoire ni sur le disque local.
+// remote = { pushStream(stream, path), moveRemote(from, to), removeRemote(path) }
+async function restoreStreamTo(entry, remote, destFilePath) {
+  const partPath = `${destFilePath}.sbc-part`;
+  const source = await ipfs.catStream(entry.cid);
+  const dec = createDecryptStream(source, env.MASTER_KEY);
+  try {
+    await remote.pushStream(dec.stream, partPath);
+  } catch (err) {
+    source.destroy();
+    await remote.removeRemote(partPath);
+    if (isIntegrityError(err)) {
+      const e = new Error('Intégrité compromise : le déchiffrement authentifié a échoué'); e.status = 422; throw e;
+    }
+    throw err;
+  }
+  if (dec.getHash() !== entry.fileHash) {
+    await remote.removeRemote(partPath);
+    const e = new Error('Intégrité compromise : le hash ne correspond pas'); e.status = 422; throw e;
+  }
+  await remote.moveRemote(partPath, destFilePath);
+  return dec.getSize();
+}
+
 // GET /api/backups — tous les rôles (responsable : filtré sur ses fichiers)
 router.get('/', async (req, res, next) => {
   try {
@@ -260,12 +293,39 @@ router.get('/:id/download', requireRole('admin', 'responsable'), async (req, res
     await fabric.submitTransaction('recordAuditEntry', 'BACKUP_READ', req.params.id, JSON.stringify({
       fileName: entry.fileName, userId: req.user.sub, userEmail: req.user.email,
     })).catch(() => {});
-    const encrypted = await ipfs.cat(entry.cid);
-    const decrypted = decryptAES(encrypted, env.MASTER_KEY);
+    // Lecture et déchiffrement en flux : taille illimitée, mémoire bornée.
+    const source = await ipfs.catStream(entry.cid);
+    const dec = createDecryptStream(source, env.MASTER_KEY);
+    const it = dec.stream[Symbol.asyncIterator]();
+    let first;
+    try {
+      // Premier segment lu AVANT les en-têtes : mauvaise clé / en-tête altéré → erreur HTTP propre
+      first = await it.next();
+    } catch (err) {
+      source.destroy();
+      if (isIntegrityError(err)) return res.status(422).json({ error: 'Intégrité compromise : déchiffrement authentifié impossible' });
+      throw err;
+    }
+    async function* plain() {
+      if (!first.done) yield first.value;
+      for (;;) { const n = await it.next(); if (n.done) return; yield n.value; }
+    }
 
     res.setHeader('Content-Type', entry.mimeType || 'application/octet-stream');
     res.setHeader('Content-Disposition', `attachment; filename="${entry.fileName}"`);
-    res.send(decrypted);
+    if (/^\d+$/.test(String(entry.fileSize ?? ''))) res.setHeader('Content-Length', String(entry.fileSize));
+    try {
+      await pipelineAsync(Readable.from(plain()), res);
+    } catch (err) {
+      // En-têtes déjà envoyés : on coupe la connexion pour que le client voie un transfert incomplet
+      source.destroy();
+      logger.error(`[download] ${req.params.id} interrompu : ${err.message}`);
+      res.destroy(err);
+      return;
+    }
+    if (dec.getHash() !== entry.fileHash) {
+      logger.error(`[download] ${req.params.id} : hash du clair différent du ledger`);
+    }
   } catch (err) {
     if (err.message?.includes('introuvable')) return res.status(404).json({ error: err.message });
     next(err);
@@ -424,7 +484,6 @@ router.post('/sftp-remote', requireRole('admin', 'responsable'), async (req, res
 
 // POST /api/backups/:id/restore-sftp — restaure vers un serveur SFTP
 router.post('/:id/restore-sftp', requireRole('admin', 'responsable'), async (req, res, next) => {
-  let tmpPath = null;
   let sftp = null;
   try {
     const { sftp_server_id, destination_path, overwrite = false } = req.body;
@@ -448,14 +507,6 @@ router.post('/:id/restore-sftp', requireRole('admin', 'responsable'), async (req
     }
     const credentials = JSON.parse(decryptCred(server.encryptedCredentials));
 
-    const encrypted = await ipfs.cat(entry.cid);
-    const decrypted = decryptAES(encrypted, env.MASTER_KEY);
-
-    const computedHash = sha256(decrypted);
-    if (computedHash !== entry.fileHash) {
-      return res.status(422).json({ error: 'Intégrité compromise : le hash ne correspond pas' });
-    }
-
     sftp = await sftpService.connect({
       host: server.host,
       port: server.port,
@@ -474,9 +525,12 @@ router.post('/:id/restore-sftp', requireRole('admin', 'responsable'), async (req
 
     await sftpService.mkdirRemote(sftp, destDir);
 
-    tmpPath = path.join(os.tmpdir(), `restore_sftp_${Date.now()}_${entry.fileName}`);
-    fs.writeFileSync(tmpPath, decrypted);
-    await sftpService.pushFile(sftp, tmpPath, destFilePath);
+    const client = sftp;
+    const restoredSize = await restoreStreamTo(entry, {
+      pushStream:   (stream, p) => sftpService.pushStream(client, stream, p),
+      moveRemote:   (a, b) => sftpService.moveRemote(client, a, b),
+      removeRemote: (p) => sftpService.removeRemote(client, p),
+    }, destFilePath);
 
     await sftpService.closeConnection(sftp);
     sftp = null;
@@ -495,7 +549,7 @@ router.post('/:id/restore-sftp', requireRole('admin', 'responsable'), async (req
       ok: true,
       destination: `${server.username}@${server.host}:${destFilePath}`,
       fileName: entry.fileName,
-      size: decrypted.length,
+      size: restoredSize,
     });
   } catch (err) {
     if (err.message?.includes('introuvable')) return res.status(404).json({ error: err.message });
@@ -503,13 +557,11 @@ router.post('/:id/restore-sftp', requireRole('admin', 'responsable'), async (req
     next(err);
   } finally {
     if (sftp) { try { await sftpService.closeConnection(sftp); } catch (_) {} }
-    if (tmpPath) { try { fs.unlinkSync(tmpPath); } catch (_) {} }
   }
 });
 
 // POST /api/backups/:id/restore-remote — restaure vers un serveur SSH
 router.post('/:id/restore-remote', requireRole('admin', 'responsable'), async (req, res, next) => {
-  let tmpPath = null;
   let ssh = null;
   try {
     const { ssh_server_id, destination_path, preserve_permissions = false, overwrite = false } = req.body;
@@ -536,17 +588,7 @@ router.post('/:id/restore-remote', requireRole('admin', 'responsable'), async (r
     }
     const credentials = JSON.parse(decryptCred(server.encryptedCredentials));
 
-    // 4. Téléchargement IPFS + déchiffrement
-    const encrypted = await ipfs.cat(entry.cid);
-    const decrypted = decryptAES(encrypted, env.MASTER_KEY);
-
-    // 5. Vérification intégrité
-    const computedHash = sha256(decrypted);
-    if (computedHash !== entry.fileHash) {
-      return res.status(422).json({ error: 'Intégrité compromise : le hash ne correspond pas' });
-    }
-
-    // 6. Connexion SSH
+    // 4. Connexion SSH (le contenu est lu, déchiffré et vérifié en flux à l'étape 11)
     ssh = await sshService.connect({
       host: server.host,
       port: server.port,
@@ -556,10 +598,11 @@ router.post('/:id/restore-remote', requireRole('admin', 'responsable'), async (r
     });
 
     // 7. Espace disque
+    const expectedSize = Number(entry.fileSize) || 0;
     const availableBytes = await sshService.checkDiskSpace(ssh, '/');
-    if (availableBytes < decrypted.length * 1.2) {
+    if (availableBytes < expectedSize * 1.2) {
       return res.status(507).json({
-        error: `Espace insuffisant : ${(availableBytes / 1024 / 1024).toFixed(1)} Mo disponibles, ${(decrypted.length / 1024 / 1024).toFixed(1)} Mo requis`,
+        error: `Espace insuffisant : ${(availableBytes / 1024 / 1024).toFixed(1)} Mo disponibles, ${(expectedSize / 1024 / 1024).toFixed(1)} Mo requis`,
       });
     }
 
@@ -576,10 +619,13 @@ router.post('/:id/restore-remote', requireRole('admin', 'responsable'), async (r
     // 10. Création du répertoire destination
     await sshService.mkdirRemote(ssh, destDir);
 
-    // 11. Écriture locale temporaire + transfert SFTP
-    tmpPath = path.join(os.tmpdir(), `restore_${Date.now()}_${entry.fileName}`);
-    fs.writeFileSync(tmpPath, decrypted);
-    await sshService.pushFile(ssh, tmpPath, destFilePath);
+    // 11. IPFS → déchiffrement → fichier distant temporaire → hash vérifié → renommage
+    const client = ssh;
+    const restoredSize = await restoreStreamTo(entry, {
+      pushStream:   (stream, p) => sshService.pushStream(client, stream, p),
+      moveRemote:   (a, b) => sshService.moveRemote(client, a, b),
+      removeRemote: (p) => sshService.removeRemote(client, p),
+    }, destFilePath);
 
     // 12. Si tar.gz : décompression distante
     const isTar = entry.fileName.endsWith('.tar.gz') || entry.mimeType === 'application/gzip';
@@ -608,7 +654,7 @@ router.post('/:id/restore-remote', requireRole('admin', 'responsable'), async (r
       ok: true,
       destination: `${server.username}@${server.host}:${destFilePath}`,
       fileName: entry.fileName,
-      size: decrypted.length,
+      size: restoredSize,
       decompressed: isTar,
     });
   } catch (err) {
@@ -617,7 +663,6 @@ router.post('/:id/restore-remote', requireRole('admin', 'responsable'), async (r
     next(err);
   } finally {
     if (ssh) { try { await sshService.closeConnection(ssh); } catch (_) {} }
-    if (tmpPath) { try { fs.unlinkSync(tmpPath); } catch (_) {} }
   }
 });
 

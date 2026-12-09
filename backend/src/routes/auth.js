@@ -216,6 +216,7 @@ router.patch('/users/:id', authMiddleware, requireRole('admin'), async (req, res
     if (id === req.user.sub && data.disabled) return res.status(400).json({ error: 'Impossible de suspendre votre propre compte' });
     const user = await db.user.update({ where: { id }, data, select: { id: true, email: true, role: true, mfaEnabled: true, createdAt: true, lastLogin: true, disabled: true } });
     if (data.disabled) await db.refreshToken.deleteMany({ where: { userId: id } });
+    authMiddleware.invalidateUser(id); // suspension / changement de rôle effectifs immédiatement
     res.json(user);
   } catch (err) {
     if (err.code === 'P2025') return res.status(404).json({ error: 'Utilisateur introuvable' });
@@ -230,6 +231,7 @@ router.delete('/users/:id', authMiddleware, requireRole('admin'), async (req, re
     if (id === req.user.sub) return res.status(400).json({ error: 'Impossible de supprimer votre propre compte' });
     await db.refreshToken.deleteMany({ where: { userId: id } });
     await db.user.delete({ where: { id } });
+    authMiddleware.invalidateUser(id);
     res.json({ message: 'Utilisateur supprimé' });
   } catch (err) {
     if (err.code === 'P2025') return res.status(404).json({ error: 'Utilisateur introuvable' });

@@ -199,17 +199,116 @@ function decryptLegacyCbc(buffer, hexKey) {
 // Lève une erreur si les données ont été altérées ou si la clé est mauvaise.
 function decryptAES(buffer, hexKey) {
   if (isSbc2(buffer)) {
-    let result;
-    try {
-      result = decryptSbc2(buffer, hexKey);
-    } catch (err) {
-      // Cas ~2^-40 : un IV CBC historique commençant par "SBC2\x01"
-      try { return decryptLegacyCbc(buffer, hexKey); } catch (_) { throw err; }
-    }
+    // Pas de repli sur CBC : un échec d'authentification GCM signifie une
+    // altération ou une mauvaise clé, et le CBC « réussirait » 1 fois sur 256
+    // (padding valide par hasard) en renvoyant des données corrompues.
+    const result = decryptSbc2(buffer, hexKey);
     if (result.flags & FLAG_ZSTD) throw new Error('Sauvegarde compressée zstd : décompression non disponible dans cette version');
     return result.plain;
   }
   return decryptLegacyCbc(buffer, hexKey);
+}
+
+// Déchiffre en flux une sauvegarde (SBC2 ou CBC historique) depuis un async
+// iterable de chiffré. Mémoire bornée à ~2 segments quelle que soit la taille.
+// Chaque segment SBC2 est authentifié avant d'être rendu : une altération ou une
+// troncature lève une erreur au segment concerné (le flux s'interrompt).
+// getHash() / getSize() (SHA-256 et taille du clair) sont disponibles une fois
+// le flux entièrement consommé.
+function createDecryptStream(inputAsyncIterable, hexKey) {
+  const hasher = crypto.createHash('sha256');
+  let size = 0;
+  const emit = (plain) => { hasher.update(plain); size += plain.length; return plain; };
+
+  async function* gen() {
+    const iterator = inputAsyncIterable[Symbol.asyncIterator]();
+    // Morceaux reçus non encore assemblés : on ne recolle qu'une fois par segment
+    // (pas à chaque morceau), sinon le coût de copie croît avec la taille du segment.
+    let parts = [];
+    let pendingLen = 0;
+    let done = false;
+    const pull = async () => {
+      const { value, done: d } = await iterator.next();
+      if (d) { done = true; return; }
+      const chunk = Buffer.isBuffer(value) ? value : Buffer.from(value);
+      parts.push(chunk);
+      pendingLen += chunk.length;
+    };
+    const flatten = () => {
+      const all = parts.length === 1 ? parts[0] : Buffer.concat(parts, pendingLen);
+      parts = [all];
+      return all;
+    };
+    const consume = (n) => {
+      const all = flatten();
+      const rest = all.subarray(n);
+      parts = rest.length ? [rest] : [];
+      pendingLen = rest.length;
+    };
+
+    // Assez d'octets pour reconnaître le format
+    while (!done && pendingLen < HEADER_LEN + TAG_LEN) await pull();
+    let buf = flatten();
+
+    if (!isSbc2(buf)) {
+      // Format historique IV(16) || AES-256-CBC
+      if (buf.length < 16) throw new Error('Données chiffrées tronquées');
+      const decipher = crypto.createDecipheriv('aes-256-cbc', masterKeyBuffer(hexKey), buf.subarray(0, 16));
+      let rest = buf.subarray(16);
+      for (;;) {
+        if (rest.length) { const out = decipher.update(rest); if (out.length) yield emit(out); }
+        if (done) break;
+        parts = []; pendingLen = 0;
+        await pull();
+        rest = parts.length ? parts[0] : Buffer.alloc(0);
+      }
+      const tail = decipher.final();
+      if (tail.length) yield emit(tail);
+      return;
+    }
+
+    const header = Buffer.from(buf.subarray(0, HEADER_LEN));
+    const segLog2 = header[MAGIC.length + 2];
+    if (segLog2 < 12 || segLog2 > 26) throw new Error('En-tête SBC2 invalide');
+    if (header[MAGIC.length + 1] & FLAG_ZSTD) throw new Error('Sauvegarde compressée zstd : décompression non disponible dans cette version');
+    const segLen = (1 << segLog2) + TAG_LEN;
+    const salt = header.subarray(MAGIC.length + 4, MAGIC.length + 4 + SALT_LEN);
+    const prefix = header.subarray(MAGIC.length + 4 + SALT_LEN);
+    const fileKey = deriveFileKey(masterKeyBuffer(hexKey), salt);
+    consume(HEADER_LEN);
+    let index = 0;
+
+    const open = (segment, last) => {
+      if (segment.length < TAG_LEN) throw new Error('Données chiffrées tronquées');
+      const decipher = crypto.createDecipheriv('aes-256-gcm', fileKey, segmentNonce(prefix, index, last));
+      decipher.setAAD(header);
+      decipher.setAuthTag(segment.subarray(segment.length - TAG_LEN));
+      const plain = Buffer.concat([decipher.update(segment.subarray(0, segment.length - TAG_LEN)), decipher.final()]);
+      index += 1;
+      return plain;
+    };
+
+    for (;;) {
+      // Un segment n'est « non dernier » que si des octets le suivent
+      while (!done && pendingLen <= segLen) await pull();
+      if (pendingLen > segLen) {
+        const all = flatten();
+        const plain = open(all.subarray(0, segLen), false);
+        consume(segLen);
+        yield emit(plain);
+        continue;
+      }
+      // Fin du flux : le reste est le dernier segment
+      yield emit(open(flatten(), true));
+      return;
+    }
+  }
+
+  return {
+    stream:  gen(),
+    getHash: () => hasher.digest('hex'),
+    getSize: () => size,
+  };
 }
 
 // Indique le format d'une sauvegarde chiffrée (pour l'UI / l'audit).
@@ -218,5 +317,5 @@ function detectFormat(buffer) {
 }
 
 module.exports = {
-  sha256, sha256File, encryptAES, encryptFileToFile, decryptAES, createEncryptStream, detectFormat,
+  sha256, sha256File, encryptAES, encryptFileToFile, decryptAES, createEncryptStream, createDecryptStream, detectFormat,
 };

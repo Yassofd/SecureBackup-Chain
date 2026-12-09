@@ -23,7 +23,9 @@ function assertSafePath(remotePath) {
 }
 
 function buildConnectConfig({ host, port = 22, username, auth_type, credentials }) {
-  const base = { host, port: Number(port), username, readyTimeout: 20000 };
+  // keepalive : la connexion reste ouverte sans trafic pendant la pause d'un run
+  // planifié ; sans paquets de maintien, pare-feu et serveurs la coupent.
+  const base = { host, port: Number(port), username, readyTimeout: 20000, keepaliveInterval: 15000, keepaliveCountMax: 8 };
   if (auth_type === 'password') return { ...base, password: credentials.password };
   return { ...base, privateKey: credentials.privateKey };
 }
@@ -95,6 +97,20 @@ async function fetchRemotePath(sftp, remotePath) {
 
 async function pushFile(sftp, localPath, remotePath) {
   await sftp.put(localPath, remotePath);
+}
+
+// Écrit un flux dans un fichier distant, sans fichier temporaire local.
+async function pushStream(sftp, readable, remotePath) {
+  await sftp.put(Readable.from(readable), remotePath);
+}
+
+async function moveRemote(sftp, fromPath, toPath) {
+  if (await sftp.exists(toPath)) await sftp.delete(toPath);
+  await sftp.rename(fromPath, toPath);
+}
+
+async function removeRemote(sftp, remotePath) {
+  try { await sftp.delete(remotePath); } catch (_) {}
 }
 
 // Lecture parallèle d'un fichier distant : READ_DEPTH requêtes SFTP en vol,
@@ -224,6 +240,9 @@ module.exports = {
   fetchRemotePath,
   openRemoteReadStream,
   pushFile,
+  pushStream,
+  moveRemote,
+  removeRemote,
   mkdirRemote,
   remoteFileExists,
 };

@@ -1,6 +1,6 @@
 'use strict';
 const nodeCrypto = require('crypto');
-const { encryptAES, decryptAES, createEncryptStream, sha256, detectFormat } = require('../src/services/crypto');
+const { encryptAES, decryptAES, createEncryptStream, createDecryptStream, sha256, detectFormat } = require('../src/services/crypto');
 
 const KEY = nodeCrypto.randomBytes(32).toString('hex');
 const OTHER_KEY = nodeCrypto.randomBytes(32).toString('hex');
@@ -81,5 +81,60 @@ describe('crypto SBC2 (AES-256-GCM segmenté + HKDF)', () => {
     const old = legacyCbc(plain, KEY);
     expect(detectFormat(old)).toMatch(/legacy/);
     expect(decryptAES(old, KEY).equals(plain)).toBe(true);
+  });
+});
+
+describe('createDecryptStream (déchiffrement en flux)', () => {
+  const decryptAll = async (cipher, key = KEY, chunk = 65536) => {
+    const d = createDecryptStream(chunked(cipher, chunk), key);
+    const plain = await collect(d.stream);
+    return { plain, hash: d.getHash(), size: d.getSize() };
+  };
+
+  it.each([0, 1, MIB - 1, MIB, MIB + 1, 3 * MIB + 12345])('aller-retour SBC2 pour %i octets', async (n) => {
+    const plain = nodeCrypto.randomBytes(n);
+    const enc = await collect(createEncryptStream(chunked(plain, 70000), KEY).stream);
+    for (const chunk of [1000, 65536, MIB + 7]) {
+      const out = await decryptAll(enc, KEY, chunk);
+      expect(out.plain.equals(plain)).toBe(true);
+      expect(out.hash).toBe(sha256(plain));
+      expect(out.size).toBe(n);
+    }
+  });
+
+  it('détecte un octet altéré', async () => {
+    const enc = encryptAES(nodeCrypto.randomBytes(2 * MIB), KEY);
+    enc[enc.length - 100] ^= 0x01;
+    await expect(decryptAll(enc)).rejects.toThrow();
+  });
+
+  it('détecte une troncature à une frontière de segment', async () => {
+    const enc = encryptAES(nodeCrypto.randomBytes(2 * MIB + 10), KEY);
+    const truncated = enc.subarray(0, 47 + 2 * (MIB + 16)); // dernier segment supprimé
+    await expect(decryptAll(truncated)).rejects.toThrow();
+  });
+
+  it('refuse une mauvaise clé', async () => {
+    const enc = encryptAES(Buffer.from('secret'), KEY);
+    await expect(decryptAll(enc, OTHER_KEY)).rejects.toThrow();
+  });
+
+  it('déchiffre le format historique CBC en flux', async () => {
+    const plain = nodeCrypto.randomBytes(MIB + 333);
+    const out = await decryptAll(legacyCbc(plain, KEY), KEY, 4096);
+    expect(out.plain.equals(plain)).toBe(true);
+    expect(out.hash).toBe(sha256(plain));
+  });
+});
+
+describe('decryptAES sans repli CBC', () => {
+  it('lève une erreur pour un SBC2 altéré (jamais de données renvoyées)', () => {
+    // Avec l'ancien repli CBC, ~1 essai sur 256 « réussissait » : on en teste 600.
+    const plain = nodeCrypto.randomBytes(4096);
+    for (let i = 0; i < 600; i++) {
+      const enc = encryptAES(plain, KEY);
+      enc[47 + (i % 4000)] ^= 0x01 + (i % 255);
+      expect(() => decryptAES(enc, KEY)).toThrow();
+    }
   });
 });

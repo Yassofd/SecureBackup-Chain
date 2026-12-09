@@ -150,9 +150,25 @@ router.post('/import-config', async (req, res, next) => {
     // Restore PostgreSQL
     const pgSql = path.join(tmp, 'postgres.sql');
     if (fs.existsSync(pgSql)) {
+      // pg_dump 17 émet « SET transaction_timeout », inconnu de PostgreSQL 16
+      const sql = fs.readFileSync(pgSql, 'utf8').replace(/^SET transaction_timeout = .*$/gm, '');
+      fs.writeFileSync(pgSql, sql);
+
+      // Archives < 1.1 : dump sans --clean (CREATE TABLE sur des tables existantes).
+      // On vide d'abord le schéma public, dans la MÊME transaction que la restauration.
+      const legacy = !meta.version || Number.parseFloat(meta.version) < 1.1;
+      const files = [];
+      if (legacy) {
+        const resetSql = path.join(tmp, 'reset-schema.sql');
+        fs.writeFileSync(resetSql, 'DROP SCHEMA public CASCADE;\nCREATE SCHEMA public;\nGRANT ALL ON SCHEMA public TO public;\n');
+        files.push(resetSql);
+      }
+      files.push(pgSql);
+
       // Tout ou rien : arrêt à la première erreur, dans une seule transaction
       try {
-        execSync(`psql -v ON_ERROR_STOP=1 --single-transaction -q "${env.DATABASE_URL}" -f "${pgSql}"`, { stdio: 'pipe' });
+        const fileArgs = files.map((f) => `-f "${f}"`).join(' ');
+        execSync(`psql -v ON_ERROR_STOP=1 --single-transaction -q "${env.DATABASE_URL}" ${fileArgs}`, { stdio: 'pipe' });
       } catch (err) {
         const detail = (err.stderr || '').toString().trim().split('\n').filter(Boolean).pop() || err.message;
         throw new Error(`Restauration PostgreSQL annulée (aucune modification) : ${detail}`);
