@@ -17,6 +17,7 @@ import Notifications from './pages/Notifications';
 import Audit from './pages/Audit';
 import Network from './pages/Network';
 import Deployment from './pages/Deployment';
+import { DeployJobProvider } from './context/DeployJobContext';
 import Monitoring from './pages/Monitoring';
 import Security from './pages/Security';
 import Settings from './pages/Settings';
@@ -54,7 +55,9 @@ function AppRoutes() {
         path="/"
         element={
           <PrivateRoute>
-            <Layout />
+            <DeployJobProvider>
+              <Layout />
+            </DeployJobProvider>
           </PrivateRoute>
         }
       >

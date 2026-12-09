@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import ThemeToggle from './ThemeToggle';
+import DeployProgressWidget from './DeployProgressWidget';
 import Button from './ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { notificationsApi } from '../services/api';
@@ -488,6 +489,8 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
+
+      <DeployProgressWidget />
 
       {/* Command palette */}
       <AnimatePresence>

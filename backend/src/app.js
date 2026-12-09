@@ -30,8 +30,14 @@ app.use(helmet({
   contentSecurityPolicy: false,  // handled by frontend
 }));
 
-// Gzip compression
-app.use(compression());
+// Gzip compression — hors flux SSE : le tampon de compression retiendrait
+// les événements (progression de déploiement) jusqu'à la fin de la réponse.
+app.use(compression({
+  filter: (req, res) => {
+    if ((res.getHeader('Content-Type') || '').toString().includes('text/event-stream')) return false;
+    return compression.filter(req, res);
+  },
+}));
 
 // CORS
 app.use(cors({ origin: process.env.FRONTEND_URL || true, credentials: true }));
