@@ -1,6 +1,8 @@
 FROM node:18-alpine
 
-RUN apk add --no-cache postgresql-client openssl bash docker-cli docker-cli-compose
+# Client PostgreSQL de la même version majeure que le serveur (postgres:16-alpine) :
+# un pg_dump plus récent produit des dumps que le serveur refuse à la restauration.
+RUN apk add --no-cache postgresql16-client openssl bash docker-cli docker-cli-compose
 
 WORKDIR /securebackup/backend
 

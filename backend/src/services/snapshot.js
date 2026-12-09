@@ -7,17 +7,11 @@ const logger        = require('../utils/logger');
 const env           = require('../../config/env');
 
 const SNAPSHOT_DIR  = path.resolve(__dirname, '../../../snapshots');
-const NETWORK_BASE  = path.resolve(__dirname, '../../../network');
-const FABRIC_BIN    = path.resolve(__dirname, '../../../network/fabric-samples/bin');
-const FABRIC_CFG    = path.resolve(__dirname, '../../../network/fabric-samples/config');
-const CRYPTO_BASE   = path.resolve(__dirname, '../../../network/crypto-config');
-
-const PEER_TLS_CERT = path.join(CRYPTO_BASE,
-  'peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt');
-const ADMIN_MSP     = path.join(CRYPTO_BASE,
-  'peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp');
-const ORDERER_CA    = path.join(CRYPTO_BASE,
-  'ordererOrganizations/org1.example.com/orderers/orderer.org1.example.com/tls/ca.crt');
+const DOCKER_NETWORK   = process.env.DOCKER_NETWORK || 'securebackup-net';
+const HOST_PROJECT_DIR = process.env.HOST_PROJECT_DIR || path.resolve(__dirname, '../../..');
+const HOST_CRYPTO      = path.join(HOST_PROJECT_DIR, 'network', 'crypto-config');
+const PEER_CONTAINER   = 'peer0.org1.example.com';
+const PEER_SNAP_DIR    = '/var/hyperledger/production/snapshots/completed';
 
 function ensureDir() {
   fs.mkdirSync(SNAPSHOT_DIR, { recursive: true });
@@ -58,34 +52,73 @@ async function snapshotPostgres() {
   }
 }
 
+// Commande peer exécutée en Admin@org1 dans un conteneur fabric-tools (le binaire peer
+// de l'hôte est lié à glibc et ne tourne pas dans l'image Alpine du backend).
+function peerAdmin(cmd) {
+  const d = 'org1.example.com';
+  return execSync([
+    'docker run --rm',
+    `--network ${DOCKER_NETWORK}`,
+    `-v "${HOST_CRYPTO}:/etc/hyperledger/crypto-config:ro"`,
+    '-e CORE_PEER_TLS_ENABLED=true',
+    '-e CORE_PEER_LOCALMSPID=Org1MSP',
+    `-e CORE_PEER_ADDRESS=peer0.${d}:7051`,
+    `-e CORE_PEER_MSPCONFIGPATH=/etc/hyperledger/crypto-config/peerOrganizations/${d}/users/Admin@${d}/msp`,
+    `-e CORE_PEER_TLS_ROOTCERT_FILE=/etc/hyperledger/crypto-config/peerOrganizations/${d}/peers/peer0.${d}/tls/ca.crt`,
+    'hyperledger/fabric-tools:2.5.4',
+    `sh -c '${cmd} --peerAddress peer0.${d}:7051 --tlsRootCertFile $CORE_PEER_TLS_ROOTCERT_FILE'`,
+  ].join(' '), { stdio: 'pipe' }).toString();
+}
+
+function completedHeights() {
+  try {
+    return execSync(`docker exec ${PEER_CONTAINER} ls ${PEER_SNAP_DIR}/${env.FABRIC.CHANNEL}`, { stdio: 'pipe' })
+      .toString().split(/\s+/).filter(Boolean).map(Number).filter(Number.isFinite);
+  } catch (_) { return []; }
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Snapshot natif Fabric (peer snapshot) : état complet du canal + txids, utilisable pour
+// reconstruire un peer avec `peer channel joinbysnapshot`.
 async function snapshotLedger() {
   ensureDir();
-  const file = path.join(SNAPSHOT_DIR, `ledger-${datestamp()}.block`);
+  const channel = env.FABRIC.CHANNEL;
+  let file = null;
   try {
-    const peerEnv = {
-      ...process.env,
-      PATH: `${FABRIC_BIN}:${process.env.PATH}`,
-      FABRIC_CFG_PATH: FABRIC_CFG,
-      CORE_PEER_TLS_ENABLED: 'true',
-      CORE_PEER_LOCALMSPID: 'Org1MSP',
-      CORE_PEER_TLS_ROOTCERT_FILE: PEER_TLS_CERT,
-      CORE_PEER_MSPCONFIGPATH: ADMIN_MSP,
-      CORE_PEER_ADDRESS: 'localhost:7051',
-    };
-    execSync(
-      `peer channel fetch newest "${file}" -c ${env.FABRIC.CHANNEL} ` +
-      `-o localhost:7050 --ordererTLSHostnameOverride orderer.org1.example.com ` +
-      `--tls --cafile "${ORDERER_CA}"`,
-      { env: peerEnv, stdio: 'pipe' },
-    );
+    const before = new Set(completedHeights());
+    let height = null;
+    try {
+      peerAdmin(`peer snapshot submitrequest -c ${channel} -b 0`);
+    } catch (err) {
+      // Aucun bloc depuis le dernier snapshot encore présent sur le peer : on le réutilise
+      const m = String(err.stderr || err.message).match(/already generated for block number (\d+)/);
+      if (!m || !before.has(Number(m[1]))) throw err;
+      height = Number(m[1]);
+    }
+
+    for (let i = 0; i < 120 && height === null; i += 1) {
+      await sleep(1000);
+      const fresh = completedHeights().filter((h) => !before.has(h));
+      if (fresh.length) height = Math.max(...fresh);
+    }
+    if (height === null) throw new Error('snapshot Fabric non terminé après 120 s');
+
+    file = path.join(SNAPSHOT_DIR, `ledger-${datestamp()}-h${height}.tar.gz`);
+    execSync(`docker cp ${PEER_CONTAINER}:${PEER_SNAP_DIR}/${channel}/${height} - | gzip > "${file}"`,
+      { stdio: 'pipe', shell: '/bin/sh' });
+    // Fabric ne supprime jamais les snapshots terminés : nettoyage par l'administrateur
+    execSync(`docker exec ${PEER_CONTAINER} rm -rf ${PEER_SNAP_DIR}/${channel}/${height}`, { stdio: 'pipe' });
+
     const size = fs.statSync(file).size;
-    logger.info('Snapshot ledger créé', { file: path.basename(file), size });
+    logger.info('Snapshot ledger créé', { file: path.basename(file), size, height });
     cleanOld('ledger-');
     return file;
   } catch (err) {
-    if (fs.existsSync(file)) fs.unlinkSync(file);
-    logger.error('Snapshot ledger échoué', { error: err.message });
-    throw err;
+    if (file && fs.existsSync(file)) fs.unlinkSync(file);
+    const detail = err.stderr ? err.stderr.toString().trim().split('\n').pop() : err.message;
+    logger.error('Snapshot ledger échoué', { error: detail });
+    throw new Error(detail);
   }
 }
 

@@ -17,7 +17,10 @@ router.use(requireRole('admin'));
 
 const CRYPTO_BASE  = path.resolve(__dirname, '../../../network/crypto-config');
 const NETWORK_BASE = path.resolve(__dirname, '../../../network');
-const WALLET_PATH  = path.resolve(env.FABRIC.WALLET_PATH || path.join(__dirname, '../../../backend/wallet'));
+// Même résolution que services/fabric.js
+const WALLET_PATH  = process.env.FABRIC_WALLET_ABS_PATH || path.resolve(env.FABRIC.WALLET_PATH);
+const SNAPSHOT_DIR = path.resolve(__dirname, '../../../snapshots');
+const MAX_IMPORT_BYTES = 512 * 1024 * 1024;
 
 // AES-256-GCM encrypt/decrypt using MASTER_KEY
 function aesEncrypt(buf, key32hex) {
@@ -64,7 +67,8 @@ router.post('/export-config', async (req, res, next) => {
     // 4. PostgreSQL dump
     const pgDump = path.join(tmp, 'postgres.sql');
     const dbUrl  = env.DATABASE_URL;
-    execSync(`pg_dump "${dbUrl}" -f "${pgDump}"`, { stdio: 'pipe' });
+    // --clean --if-exists : la restauration remplace les objets existants au lieu d'échouer dessus
+    execSync(`pg_dump --clean --if-exists "${dbUrl}" -f "${pgDump}"`, { stdio: 'pipe' });
 
     // 5. Channel artifacts (genesis + channel tx)
     const artifacts = path.join(NETWORK_BASE, 'channel-artifacts');
@@ -72,11 +76,22 @@ router.post('/export-config', async (req, res, next) => {
       fs.cpSync(artifacts, path.join(tmp, 'channel-artifacts'), { recursive: true });
     }
 
+    // 5b. État du ledger : dernier snapshot Fabric disponible (voir services/snapshot.js)
+    let ledgerSnapshot = null;
+    if (fs.existsSync(SNAPSHOT_DIR)) {
+      ledgerSnapshot = fs.readdirSync(SNAPSHOT_DIR).filter((f) => f.startsWith('ledger-') && f.endsWith('.tar.gz')).sort().pop() || null;
+      if (ledgerSnapshot) {
+        fs.mkdirSync(path.join(tmp, 'ledger'), { recursive: true });
+        fs.copyFileSync(path.join(SNAPSHOT_DIR, ledgerSnapshot), path.join(tmp, 'ledger', ledgerSnapshot));
+      }
+    }
+
     // 6. Metadata
     fs.writeFileSync(path.join(tmp, 'export-meta.json'), JSON.stringify({
       exportedAt: new Date().toISOString(),
       exportedBy: req.user.email || req.user.sub,
-      version: '1.0',
+      version: '1.1',
+      ledgerSnapshot,
     }, null, 2));
 
     // 7. Create tar.gz
@@ -107,11 +122,20 @@ router.post('/import-config', async (req, res, next) => {
   const tarPath = path.join(os.tmpdir(), `config-import-${Date.now()}.tar.gz`);
   try {
     const chunks = [];
-    for await (const chunk of req) chunks.push(chunk);
+    let total = 0;
+    for await (const chunk of req) {
+      total += chunk.length;
+      if (total > MAX_IMPORT_BYTES) return res.status(413).json({ error: 'Archive trop volumineuse' });
+      chunks.push(chunk);
+    }
     const encBuf = Buffer.concat(chunks);
+    if (encBuf.length < 29) return res.status(400).json({ error: 'Archive vide ou invalide' });
 
-    // Decrypt
-    const plain = aesDecrypt(encBuf, env.MASTER_KEY);
+    // Decrypt (échec = mauvaise clé, fichier altéré ou non chiffré)
+    let plain;
+    try { plain = aesDecrypt(encBuf, env.MASTER_KEY); } catch (_) {
+      return res.status(400).json({ error: 'Archive illisible — fichier altéré ou MASTER_KEY différente' });
+    }
     fs.writeFileSync(tarPath, plain);
 
     // Extract
@@ -126,17 +150,22 @@ router.post('/import-config', async (req, res, next) => {
     // Restore PostgreSQL
     const pgSql = path.join(tmp, 'postgres.sql');
     if (fs.existsSync(pgSql)) {
-      execSync(`psql "${env.DATABASE_URL}" -f "${pgSql}"`, { stdio: 'pipe' });
+      // Tout ou rien : arrêt à la première erreur, dans une seule transaction
+      try {
+        execSync(`psql -v ON_ERROR_STOP=1 --single-transaction -q "${env.DATABASE_URL}" -f "${pgSql}"`, { stdio: 'pipe' });
+      } catch (err) {
+        const detail = (err.stderr || '').toString().trim().split('\n').filter(Boolean).pop() || err.message;
+        throw new Error(`Restauration PostgreSQL annulée (aucune modification) : ${detail}`);
+      }
     }
-
-    fs.rmSync(tmp, { recursive: true, force: true });
 
     logger.info('Config import completed', { by: req.user.sub, exportedAt: meta.exportedAt });
     res.json({ ok: true, exportedAt: meta.exportedAt, exportedBy: meta.exportedBy });
   } catch (err) {
-    fs.rmSync(tmp,     { recursive: true, force: true });
-    if (fs.existsSync(tarPath)) fs.unlinkSync(tarPath);
     next(err);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    if (fs.existsSync(tarPath)) fs.unlinkSync(tarPath);
   }
 });
 
