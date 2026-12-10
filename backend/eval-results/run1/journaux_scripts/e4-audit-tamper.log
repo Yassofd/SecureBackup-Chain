@@ -1,0 +1,337 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+16:53:47 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:53:47 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:53:48 [[32minfo[39m] Fabric gateway connected
+Pairs interrogeables : peer0.org1.example.com, peer0.org2.example.com, peer0.org3.example.com
+16:53:52 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"a2c01f8f-af4c-4177-8fc5-4377445529f3","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:53:53.103Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde a2c01f8f-af4c-4177-8fc5-4377445529f3 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde a2c01f8f-af4c-4177-8fc5-4377445529f3 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde a2c01f8f-af4c-4177-8fc5-4377445529f3 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:53:53 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:53:53 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:53:53 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:53:53 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:53:53.624Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde a2c01f8f-af4c-4177-8fc5-4377445529f3 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde a2c01f8f-af4c-4177-8fc5-4377445529f3 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde a2c01f8f-af4c-4177-8fc5-4377445529f3 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:54:13 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:54:13 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:54:15 [[32minfo[39m] Fabric gateway connected
+16:54:21 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:54:21 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:54:22 [[32minfo[39m] Fabric gateway connected
+.16:54:25 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"fdb396a5-abbf-4749-ab29-ac58d275270b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:54:26.005Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde fdb396a5-abbf-4749-ab29-ac58d275270b existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde fdb396a5-abbf-4749-ab29-ac58d275270b existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde fdb396a5-abbf-4749-ab29-ac58d275270b existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:54:26 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:54:26 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:54:26 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:54:26 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:54:26.769Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde fdb396a5-abbf-4749-ab29-ac58d275270b existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde fdb396a5-abbf-4749-ab29-ac58d275270b existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde fdb396a5-abbf-4749-ab29-ac58d275270b existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:54:39 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:54:39 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:54:40 [[32minfo[39m] Fabric gateway connected
+16:54:45 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:54:45 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:54:46 [[32minfo[39m] Fabric gateway connected
+.16:54:49 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d6ec51b2-59d1-4811-8969-9cb67a71a23e","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:54:49.901Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde d6ec51b2-59d1-4811-8969-9cb67a71a23e existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde d6ec51b2-59d1-4811-8969-9cb67a71a23e existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde d6ec51b2-59d1-4811-8969-9cb67a71a23e existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:54:49 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:54:49 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:54:49 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:54:50 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:54:50.324Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde d6ec51b2-59d1-4811-8969-9cb67a71a23e existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde d6ec51b2-59d1-4811-8969-9cb67a71a23e existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde d6ec51b2-59d1-4811-8969-9cb67a71a23e existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:55:03 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:55:03 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:55:05 [[32minfo[39m] Fabric gateway connected
+16:55:12 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:55:12 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:55:13 [[32minfo[39m] Fabric gateway connected
+.16:55:17 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"c7f9f3a8-46cf-401e-a475-59961774635d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:55:19.485Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde c7f9f3a8-46cf-401e-a475-59961774635d existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde c7f9f3a8-46cf-401e-a475-59961774635d existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde c7f9f3a8-46cf-401e-a475-59961774635d existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:55:19 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:55:19 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:55:19 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:55:20 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:55:20.143Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde c7f9f3a8-46cf-401e-a475-59961774635d existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde c7f9f3a8-46cf-401e-a475-59961774635d existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde c7f9f3a8-46cf-401e-a475-59961774635d existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:55:31 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:55:31 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:55:31 [[32minfo[39m] Fabric gateway connected
+16:55:36 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:55:36 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:55:36 [[32minfo[39m] Fabric gateway connected
+.16:55:39 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"10a635eb-6ed0-4dff-95de-76093996aced","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:55:40.841Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 10a635eb-6ed0-4dff-95de-76093996aced existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 10a635eb-6ed0-4dff-95de-76093996aced existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 10a635eb-6ed0-4dff-95de-76093996aced existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:55:40 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:55:40 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:55:40 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:55:41 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:55:41.650Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 10a635eb-6ed0-4dff-95de-76093996aced existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 10a635eb-6ed0-4dff-95de-76093996aced existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 10a635eb-6ed0-4dff-95de-76093996aced existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:55:52 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:55:52 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:55:53 [[32minfo[39m] Fabric gateway connected
+16:55:58 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:55:58 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:55:58 [[32minfo[39m] Fabric gateway connected
+.16:56:01 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"996800cb-2cbd-4535-aca3-ed7d4aa40b15","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:56:01.937Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 996800cb-2cbd-4535-aca3-ed7d4aa40b15 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 996800cb-2cbd-4535-aca3-ed7d4aa40b15 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 996800cb-2cbd-4535-aca3-ed7d4aa40b15 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:56:01 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:56:01 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:56:01 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:56:03 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:56:03.983Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 996800cb-2cbd-4535-aca3-ed7d4aa40b15 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 996800cb-2cbd-4535-aca3-ed7d4aa40b15 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 996800cb-2cbd-4535-aca3-ed7d4aa40b15 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:56:14 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:56:14 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:56:15 [[32minfo[39m] Fabric gateway connected
+16:56:22 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:56:22 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:56:22 [[32minfo[39m] Fabric gateway connected
+.16:56:26 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"2ab238ec-52db-447d-8120-7dd1f11464f1","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:56:27.869Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 2ab238ec-52db-447d-8120-7dd1f11464f1 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 2ab238ec-52db-447d-8120-7dd1f11464f1 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 2ab238ec-52db-447d-8120-7dd1f11464f1 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:56:27 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:56:27 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:56:27 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:56:28 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:56:28.157Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 2ab238ec-52db-447d-8120-7dd1f11464f1 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 2ab238ec-52db-447d-8120-7dd1f11464f1 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 2ab238ec-52db-447d-8120-7dd1f11464f1 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:56:40 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:56:40 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:56:40 [[32minfo[39m] Fabric gateway connected
+16:56:45 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:56:45 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:56:48 [[32minfo[39m] Fabric gateway connected
+.16:56:52 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"0416872b-00d5-44ea-a610-c6ef0f5ffc31","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:56:53.076Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 0416872b-00d5-44ea-a610-c6ef0f5ffc31 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 0416872b-00d5-44ea-a610-c6ef0f5ffc31 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 0416872b-00d5-44ea-a610-c6ef0f5ffc31 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:56:53 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:56:53 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:56:53 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:56:53 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:56:53.640Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 0416872b-00d5-44ea-a610-c6ef0f5ffc31 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 0416872b-00d5-44ea-a610-c6ef0f5ffc31 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 0416872b-00d5-44ea-a610-c6ef0f5ffc31 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:57:05 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:57:05 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:57:06 [[32minfo[39m] Fabric gateway connected
+16:57:13 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:57:13 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:57:14 [[32minfo[39m] Fabric gateway connected
+.16:57:18 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"5d1904a9-bf1b-46cc-9237-ff5d4921fc16","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:57:19.185Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 5d1904a9-bf1b-46cc-9237-ff5d4921fc16 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 5d1904a9-bf1b-46cc-9237-ff5d4921fc16 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 5d1904a9-bf1b-46cc-9237-ff5d4921fc16 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:57:19 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:57:19 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:57:19 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:57:19 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:57:19.488Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 5d1904a9-bf1b-46cc-9237-ff5d4921fc16 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 5d1904a9-bf1b-46cc-9237-ff5d4921fc16 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 5d1904a9-bf1b-46cc-9237-ff5d4921fc16 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:57:33 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:57:33 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:57:34 [[32minfo[39m] Fabric gateway connected
+16:57:39 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:57:39 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:57:40 [[32minfo[39m] Fabric gateway connected
+.16:57:43 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"472f182c-652b-45e4-9d20-8624cd36e3b0","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:57:44.847Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 472f182c-652b-45e4-9d20-8624cd36e3b0 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 472f182c-652b-45e4-9d20-8624cd36e3b0 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 472f182c-652b-45e4-9d20-8624cd36e3b0 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:216:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:57:44 [[33mwarn[39m] Fabric connection lost, reconnecting with fresh profile...
+16:57:44 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:57:44 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:57:45 [[32minfo[39m] Fabric gateway connected
+2026-12-10T16:57:45.692Z - [31merror[39m: [Transaction]: Error: No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 472f182c-652b-45e4-9d20-8624cd36e3b0 existe déjà
+    peer=peer0.org2.example.com, status=500, message=La sauvegarde 472f182c-652b-45e4-9d20-8624cd36e3b0 existe déjà
+    peer=peer0.org3.example.com, status=500, message=La sauvegarde 472f182c-652b-45e4-9d20-8624cd36e3b0 existe déjà
+    at newEndorsementError (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:77:12)
+    at getResponsePayload (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:45:23)
+    at Transaction.submit (/securebackup/backend/node_modules/fabric-network/lib/transaction.js:258:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /securebackup/backend/src/services/fabric.js:247:20
+    at async withRetry (/securebackup/backend/src/services/fabric.js:229:12)
+    at async /securebackup/backend/scripts/eval/e4-audit-tamper.js:121:7
+16:58:00 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:58:00 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:58:01 [[32minfo[39m] Fabric gateway connected
+16:58:08 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:58:08 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:58:09 [[32minfo[39m] Fabric gateway connected
+.
+Terminé : /securebackup/backend/eval-results/run1/e4_audit.csv

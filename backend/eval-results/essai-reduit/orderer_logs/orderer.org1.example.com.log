@@ -1,0 +1,652 @@
+2026-12-10 15:34:39.755 UTC 0048 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.910439ms
+2026-12-10 15:34:41.756 UTC 0049 INFO [orderer.consensus.etcdraft] propose -> Created block [19], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:34:41.996 UTC 004a INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [19] (Raft index: 24) to ledger channel=backupchannel node=1
+2026-12-10 15:34:42.868 UTC 004b INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.083886ms
+2026-12-10 15:34:44.874 UTC 004c INFO [orderer.consensus.etcdraft] propose -> Created block [20], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:34:44.938 UTC 004d INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [20] (Raft index: 25) to ledger channel=backupchannel node=1
+2026-12-10 15:34:45.710 UTC 004e INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.66087ms
+2026-12-10 15:34:47.711 UTC 004f INFO [orderer.consensus.etcdraft] propose -> Created block [21], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:34:47.790 UTC 0050 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [21] (Raft index: 26) to ledger channel=backupchannel node=1
+2026-12-10 15:35:03.966 UTC 0051 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=6.525892ms
+2026-12-10 15:35:05.973 UTC 0052 INFO [orderer.consensus.etcdraft] propose -> Created block [22], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:06.054 UTC 0053 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [22] (Raft index: 27) to ledger channel=backupchannel node=1
+2026-12-10 15:35:06.966 UTC 0054 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=17.937725ms
+2026-12-10 15:35:08.962 UTC 0055 INFO [orderer.consensus.etcdraft] propose -> Created block [23], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:09.207 UTC 0056 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [23] (Raft index: 28) to ledger channel=backupchannel node=1
+2026-12-10 15:35:10.587 UTC 0057 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.936529ms
+2026-12-10 15:35:12.588 UTC 0058 INFO [orderer.consensus.etcdraft] propose -> Created block [24], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:12.620 UTC 0059 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [24] (Raft index: 29) to ledger channel=backupchannel node=1
+2026-12-10 15:35:13.353 UTC 005a INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=994.718µs
+2026-12-10 15:35:15.353 UTC 005b INFO [orderer.consensus.etcdraft] propose -> Created block [25], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:15.370 UTC 005c INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [25] (Raft index: 30) to ledger channel=backupchannel node=1
+2026-12-10 15:35:16.722 UTC 005d INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=3.136765ms
+2026-12-10 15:35:18.722 UTC 005e INFO [orderer.consensus.etcdraft] propose -> Created block [26], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:18.741 UTC 005f INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [26] (Raft index: 31) to ledger channel=backupchannel node=1
+2026-12-10 15:35:19.482 UTC 0060 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.9746ms
+2026-12-10 15:35:21.493 UTC 0061 INFO [orderer.consensus.etcdraft] propose -> Created block [27], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:21.599 UTC 0062 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [27] (Raft index: 32) to ledger channel=backupchannel node=1
+2026-12-10 15:35:22.428 UTC 0063 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.030918ms
+2026-12-10 15:35:24.429 UTC 0064 INFO [orderer.consensus.etcdraft] propose -> Created block [28], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:24.441 UTC 0065 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [28] (Raft index: 33) to ledger channel=backupchannel node=1
+2026-12-10 15:35:29.607 UTC 0066 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.049141ms
+2026-12-10 15:35:31.608 UTC 0067 INFO [orderer.consensus.etcdraft] propose -> Created block [29], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:31.676 UTC 0068 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [29] (Raft index: 34) to ledger channel=backupchannel node=1
+2026-12-10 15:35:32.762 UTC 0069 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=7.750133ms
+2026-12-10 15:35:34.822 UTC 006a INFO [orderer.consensus.etcdraft] propose -> Created block [30], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:35.001 UTC 006b INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [30] (Raft index: 35) to ledger channel=backupchannel node=1
+2026-12-10 15:35:35.954 UTC 006c INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.36765ms
+2026-12-10 15:35:38.012 UTC 006d INFO [orderer.consensus.etcdraft] propose -> Created block [31], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:38.126 UTC 006e INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [31] (Raft index: 36) to ledger channel=backupchannel node=1
+2026-12-10 15:35:38.944 UTC 006f INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.119463ms
+2026-12-10 15:35:40.945 UTC 0070 INFO [orderer.consensus.etcdraft] propose -> Created block [32], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:40.968 UTC 0071 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [32] (Raft index: 37) to ledger channel=backupchannel node=1
+2026-12-10 15:35:42.588 UTC 0072 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=3.313686ms
+2026-12-10 15:35:44.589 UTC 0073 INFO [orderer.consensus.etcdraft] propose -> Created block [33], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:44.627 UTC 0074 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [33] (Raft index: 38) to ledger channel=backupchannel node=1
+2026-12-10 15:35:45.711 UTC 0075 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.111839ms
+2026-12-10 15:35:47.713 UTC 0076 INFO [orderer.consensus.etcdraft] propose -> Created block [34], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:47.731 UTC 0077 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [34] (Raft index: 39) to ledger channel=backupchannel node=1
+2026-12-10 15:35:48.392 UTC 0078 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:54810 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.653557ms
+2026-12-10 15:35:50.392 UTC 0079 INFO [orderer.consensus.etcdraft] propose -> Created block [35], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:50.402 UTC 007a INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [35] (Raft index: 40) to ledger channel=backupchannel node=1
+2026-12-10 15:35:55.547 UTC 007b INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=4.542315ms
+2026-12-10 15:35:57.548 UTC 007c INFO [orderer.consensus.etcdraft] propose -> Created block [36], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:35:57.559 UTC 007d INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [36] (Raft index: 41) to ledger channel=backupchannel node=1
+2026-12-10 15:36:08.095 UTC 007e INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.042799ms
+2026-12-10 15:36:10.095 UTC 007f INFO [orderer.consensus.etcdraft] propose -> Created block [37], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:36:10.168 UTC 0080 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [37] (Raft index: 42) to ledger channel=backupchannel node=1
+2026-12-10 15:36:11.445 UTC 0081 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.33591ms
+2026-12-10 15:36:13.455 UTC 0082 INFO [orderer.consensus.etcdraft] propose -> Created block [38], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:36:13.493 UTC 0083 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [38] (Raft index: 43) to ledger channel=backupchannel node=1
+2026-12-10 15:36:14.054 UTC 0084 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=923.134µs
+2026-12-10 15:36:16.055 UTC 0085 INFO [orderer.consensus.etcdraft] propose -> Created block [39], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:36:16.293 UTC 0086 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [39] (Raft index: 44) to ledger channel=backupchannel node=1
+2026-12-10 15:36:17.478 UTC 0087 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=832.113µs
+2026-12-10 15:36:19.480 UTC 0088 INFO [orderer.consensus.etcdraft] propose -> Created block [40], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:36:19.619 UTC 0089 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [40] (Raft index: 45) to ledger channel=backupchannel node=1
+2026-12-10 15:36:21.026 UTC 008a INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=3.005547ms
+2026-12-10 15:36:23.028 UTC 008b INFO [orderer.consensus.etcdraft] propose -> Created block [41], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:36:23.095 UTC 008c INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [41] (Raft index: 46) to ledger channel=backupchannel node=1
+2026-12-10 15:36:23.587 UTC 008d INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.48548ms
+2026-12-10 15:36:25.588 UTC 008e INFO [orderer.consensus.etcdraft] propose -> Created block [42], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:36:25.599 UTC 008f INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [42] (Raft index: 47) to ledger channel=backupchannel node=1
+2026-12-10 15:36:26.136 UTC 0090 WARN [orderer.common.cluster] handleMessage -> Stream read from 172.20.0.16:41768 failed: rpc error: code = Canceled desc = context canceled
+2026-12-10 15:36:26.136 UTC 0091 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.Cluster grpc.method=Step grpc.peer_address=172.20.0.16:41768 grpc.peer_subject="CN=orderer.org2.example.com,L=San Francisco,ST=California,C=US" error="rpc error: code = Canceled desc = context canceled" grpc.code=Canceled grpc.call_duration=2m15.102187473s
+2026-12-10 15:36:26.156 UTC 0092 WARN [orderer.common.cluster.step] sendMessage -> Send of ConsensusRequest for channel backupchannel with payload of size 30 to orderer.org2.example.com(orderer.org2.example.com:8050) took 350.098µs but failed due to EOF
+2026-12-10 15:36:26.657 UTC 0093 ERRO [orderer.consensus.etcdraft] logSendFailure -> Failed to send StepRequest to 2, because: EOF channel=backupchannel node=1
+2026-12-10 15:36:28.493 UTC 0094 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.002563ms
+2026-12-10 15:36:30.497 UTC 0095 INFO [orderer.consensus.etcdraft] propose -> Created block [43], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:36:34.910 UTC 0096 INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 3, index: 48, vote: 1] ignored MsgPreVote from 3 [logterm: 3, index: 47] at term 3: lease is not expired (remaining ticks: 6) channel=backupchannel node=1
+2026-12-10 15:36:38.721 UTC 0097 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [43] (Raft index: 48) to ledger channel=backupchannel node=1
+2026-12-10 15:36:39.648 UTC 0098 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=13.931858ms
+2026-12-10 15:36:41.649 UTC 0099 INFO [orderer.consensus.etcdraft] propose -> Created block [44], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:36:47.446 UTC 009a INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 3, index: 49, vote: 1] ignored MsgPreVote from 3 [logterm: 3, index: 48] at term 3: lease is not expired (remaining ticks: 2) channel=backupchannel node=1
+2026-12-10 15:36:50.182 UTC 009b INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [44] (Raft index: 49) to ledger channel=backupchannel node=1
+2026-12-10 15:36:51.133 UTC 009c INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.543038ms
+2026-12-10 15:36:53.135 UTC 009d INFO [orderer.consensus.etcdraft] propose -> Created block [45], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:36:57.417 UTC 009e INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 3, index: 50, vote: 1] ignored MsgPreVote from 3 [logterm: 3, index: 49] at term 3: lease is not expired (remaining ticks: 6) channel=backupchannel node=1
+2026-12-10 15:37:14.916 UTC 009f INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 3, index: 50, vote: 1] ignored MsgPreVote from 3 [logterm: 3, index: 50] at term 3: lease is not expired (remaining ticks: 7) channel=backupchannel node=1
+2026-12-10 15:37:16.703 UTC 00a0 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [45] (Raft index: 50) to ledger channel=backupchannel node=1
+2026-12-10 15:37:16.998 UTC 00a1 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.329397ms
+2026-12-10 15:37:18.998 UTC 00a2 INFO [orderer.consensus.etcdraft] propose -> Created block [46], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:37:31.446 UTC 00a3 INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 3, index: 51, vote: 1] ignored MsgPreVote from 3 [logterm: 3, index: 51] at term 3: lease is not expired (remaining ticks: 4) channel=backupchannel node=1
+2026-12-10 15:37:32.772 UTC 00a4 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [46] (Raft index: 51) to ledger channel=backupchannel node=1
+2026-12-10 15:37:34.158 UTC 00a5 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.439485ms
+2026-12-10 15:37:36.159 UTC 00a6 INFO [orderer.consensus.etcdraft] propose -> Created block [47], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:37:39.149 UTC 00a7 WARN [orderer.consensus.etcdraft] stepLeader -> 1 stepped down to follower since quorum is not active channel=backupchannel node=1
+2026-12-10 15:37:39.149 UTC 00a8 INFO [orderer.consensus.etcdraft] becomeFollower -> 1 became follower at term 3 channel=backupchannel node=1
+2026-12-10 15:37:39.149 UTC 00a9 INFO [orderer.consensus.etcdraft] run -> raft.node: 1 lost leader 1 at term 3 channel=backupchannel node=1
+2026-12-10 15:37:39.149 UTC 00aa INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 1 -> 0 channel=backupchannel node=1
+2026-12-10 15:37:39.149 UTC 00ab WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:37:39.149 UTC 00ac INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.17:57716 grpc.code=OK grpc.call_duration=1m4.064850481s
+2026-12-10 15:37:39.150 UTC 00ad WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:37:39.151 UTC 00ae WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:37:39.151 UTC 00af INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:53918 grpc.code=OK grpc.call_duration=1m12.901976915s
+2026-12-10 15:37:39.151 UTC 00b0 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:47792 grpc.code=OK grpc.call_duration=54.483142195s
+2026-12-10 15:37:42.625 UTC 00b1 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.17:48438 because of consenter error
+2026-12-10 15:37:42.625 UTC 00b2 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.17:48438 grpc.code=OK grpc.call_duration=324.841µs
+2026-12-10 15:37:44.665 UTC 00b3 INFO [orderer.consensus.etcdraft] hup -> 1 is starting a new election at term 3 channel=backupchannel node=1
+2026-12-10 15:37:44.665 UTC 00b4 INFO [orderer.consensus.etcdraft] becomePreCandidate -> 1 became pre-candidate at term 3 channel=backupchannel node=1
+2026-12-10 15:37:44.665 UTC 00b5 INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 1 at term 3 channel=backupchannel node=1
+2026-12-10 15:37:44.665 UTC 00b6 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 3, index: 52] sent MsgPreVote request to 2 at term 3 channel=backupchannel node=1
+2026-12-10 15:37:44.665 UTC 00b7 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 3, index: 52] sent MsgPreVote request to 3 at term 3 channel=backupchannel node=1
+2026-12-10 15:37:45.760 UTC 00b8 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:43916 because of consenter error
+2026-12-10 15:37:45.760 UTC 00b9 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:43916 grpc.code=OK grpc.call_duration=1.042518ms
+2026-12-10 15:37:46.421 UTC 00ba INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 3, index: 52, vote: 1] cast MsgPreVote for 3 [logterm: 3, index: 52] at term 3 channel=backupchannel node=1
+2026-12-10 15:37:50.168 UTC 00bb INFO [orderer.consensus.etcdraft] hup -> 1 is starting a new election at term 3 channel=backupchannel node=1
+2026-12-10 15:37:50.168 UTC 00bc INFO [orderer.consensus.etcdraft] becomePreCandidate -> 1 became pre-candidate at term 3 channel=backupchannel node=1
+2026-12-10 15:37:50.168 UTC 00bd INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 1 at term 3 channel=backupchannel node=1
+2026-12-10 15:37:50.168 UTC 00be INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 3, index: 52] sent MsgPreVote request to 2 at term 3 channel=backupchannel node=1
+2026-12-10 15:37:50.168 UTC 00bf INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 3, index: 52] sent MsgPreVote request to 3 at term 3 channel=backupchannel node=1
+2026-12-10 15:37:50.350 UTC 00c0 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:43928 because of consenter error
+2026-12-10 15:37:50.350 UTC 00c1 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:43928 grpc.code=OK grpc.call_duration=334.398µs
+2026-12-10 15:37:53.307 UTC 00c2 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.23:48660 because of consenter error
+2026-12-10 15:37:53.309 UTC 00c3 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:48660 grpc.code=OK grpc.call_duration=2.088104ms
+2026-12-10 15:37:54.531 UTC 00c4 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.23:48674 because of consenter error
+2026-12-10 15:37:54.531 UTC 00c5 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:48674 grpc.code=OK grpc.call_duration=343.657µs
+2026-12-10 15:37:54.537 UTC 00c6 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:55616 because of consenter error
+2026-12-10 15:37:54.537 UTC 00c7 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:55616 grpc.code=OK grpc.call_duration=344.247µs
+2026-12-10 15:37:56.723 UTC 00c8 INFO [orderer.consensus.etcdraft] Step -> 1 [term: 3] received a MsgVote message with higher term from 3 [term: 4] channel=backupchannel node=1
+2026-12-10 15:37:56.724 UTC 00c9 INFO [orderer.consensus.etcdraft] becomeFollower -> 1 became follower at term 4 channel=backupchannel node=1
+2026-12-10 15:37:56.724 UTC 00ca INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 3, index: 52, vote: 0] cast MsgVote for 3 [logterm: 3, index: 52] at term 4 channel=backupchannel node=1
+2026-12-10 15:37:56.881 UTC 00cb WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.17:50872 because of consenter error
+2026-12-10 15:37:56.881 UTC 00cc INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.17:50872 grpc.code=OK grpc.call_duration=559.121µs
+2026-12-10 15:37:56.922 UTC 00cd WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:55632 because of consenter error
+2026-12-10 15:37:56.925 UTC 00ce INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:55632 grpc.code=OK grpc.call_duration=3.791465ms
+2026-12-10 15:38:00.459 UTC 00cf INFO [orderer.consensus.etcdraft] run -> raft.node: 1 elected leader 3 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:00.462 UTC 00d0 INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 0 -> 3 channel=backupchannel node=1
+2026-12-10 15:38:04.931 UTC 00d1 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:04.947 UTC 00d2 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=17.460288ms
+2026-12-10 15:38:05.153 UTC 00d3 INFO [orderer.consensus.etcdraft] hup -> 1 is starting a new election at term 4 channel=backupchannel node=1
+2026-12-10 15:38:05.154 UTC 00d4 INFO [orderer.consensus.etcdraft] becomePreCandidate -> 1 became pre-candidate at term 4 channel=backupchannel node=1
+2026-12-10 15:38:05.154 UTC 00d5 INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 1 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:05.154 UTC 00d6 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 4, index: 53] sent MsgPreVote request to 2 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:05.154 UTC 00d7 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 4, index: 53] sent MsgPreVote request to 3 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:05.154 UTC 00d8 INFO [orderer.consensus.etcdraft] run -> raft.node: 1 lost leader 3 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:05.155 UTC 00d9 INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 3 -> 0 channel=backupchannel node=1
+2026-12-10 15:38:05.161 UTC 00da WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:38:05.161 UTC 00db INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.17:52892 grpc.code=OK grpc.call_duration=2.76580428s
+2026-12-10 15:38:05.155 UTC 00dc WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:38:05.264 UTC 00dd INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:48684 grpc.code=OK grpc.call_duration=4.234789841s
+2026-12-10 15:38:10.148 UTC 00de INFO [orderer.consensus.etcdraft] hup -> 1 is starting a new election at term 4 channel=backupchannel node=1
+2026-12-10 15:38:10.149 UTC 00df INFO [orderer.consensus.etcdraft] becomePreCandidate -> 1 became pre-candidate at term 4 channel=backupchannel node=1
+2026-12-10 15:38:10.149 UTC 00e0 INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 1 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:10.149 UTC 00e1 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 4, index: 53] sent MsgPreVote request to 2 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:10.149 UTC 00e2 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 4, index: 53] sent MsgPreVote request to 3 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:10.521 UTC 00e3 INFO [orderer.consensus.etcdraft] becomeFollower -> 1 became follower at term 4 channel=backupchannel node=1
+2026-12-10 15:38:10.521 UTC 00e4 INFO [orderer.consensus.etcdraft] run -> raft.node: 1 elected leader 3 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:10.521 UTC 00e5 INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 0 -> 3 channel=backupchannel node=1
+2026-12-10 15:38:10.521 UTC 00e6 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [47] (Raft index: 52) to ledger channel=backupchannel node=1
+2026-12-10 15:38:12.538 UTC 00e7 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [48] (Raft index: 54) to ledger channel=backupchannel node=1
+2026-12-10 15:38:13.537 UTC 00e8 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:13.541 UTC 00e9 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:36194 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=4.335125ms
+2026-12-10 15:38:15.608 UTC 00ea INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [49] (Raft index: 55) to ledger channel=backupchannel node=1
+2026-12-10 15:38:18.661 UTC 00eb INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:18.661 UTC 00ec INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:57716 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.038251ms
+2026-12-10 15:38:20.720 UTC 00ed INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [50] (Raft index: 56) to ledger channel=backupchannel node=1
+2026-12-10 15:38:27.573 UTC 00ee INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 4, index: 56, vote: 3] rejected MsgPreVote from 2 [logterm: 3, index: 47] at term 4 channel=backupchannel node=1
+2026-12-10 15:38:27.609 UTC 00ef INFO [orderer.consensus.etcdraft] send -> Successfully sent StepRequest to 2 after failed attempt(s) channel=backupchannel node=1
+2026-12-10 15:38:31.959 UTC 00f0 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:31.960 UTC 00f1 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:57716 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.724199ms
+2026-12-10 15:38:34.013 UTC 00f2 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [51] (Raft index: 57) to ledger channel=backupchannel node=1
+2026-12-10 15:38:34.949 UTC 00f3 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:34.949 UTC 00f4 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:57716 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.146054ms
+2026-12-10 15:38:37.142 UTC 00f5 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [52] (Raft index: 58) to ledger channel=backupchannel node=1
+2026-12-10 15:38:37.956 UTC 00f6 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:37.960 UTC 00f7 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:57716 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=6.261666ms
+2026-12-10 15:38:39.975 UTC 00f8 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [53] (Raft index: 59) to ledger channel=backupchannel node=1
+2026-12-10 15:38:40.961 UTC 00f9 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:40.973 UTC 00fa INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:57716 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=17.643231ms
+2026-12-10 15:38:43.086 UTC 00fb INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [54] (Raft index: 60) to ledger channel=backupchannel node=1
+2026-12-10 15:38:43.721 UTC 00fc INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:43.723 UTC 00fd INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:57716 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=3.54498ms
+2026-12-10 15:38:45.845 UTC 00fe INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [55] (Raft index: 61) to ledger channel=backupchannel node=1
+2026-12-10 15:38:46.186 UTC 00ff INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:46.188 UTC 0100 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:57716 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.884741ms
+2026-12-10 15:38:48.241 UTC 0101 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [56] (Raft index: 62) to ledger channel=backupchannel node=1
+2026-12-10 15:38:49.121 UTC 0102 WARN [orderer.common.cluster] handleMessage -> Stream read from 172.20.0.18:44268 failed: rpc error: code = Canceled desc = context canceled
+2026-12-10 15:38:49.121 UTC 0103 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.Cluster grpc.method=Step grpc.peer_address=172.20.0.18:44268 grpc.peer_subject="CN=orderer.org3.example.com,L=San Francisco,ST=California,C=US" error="rpc error: code = Canceled desc = context canceled" grpc.code=Canceled grpc.call_duration=4m42.192062045s
+2026-12-10 15:38:50.606 UTC 0104 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 3 channel=backupchannel node=1
+2026-12-10 15:38:50.606 UTC 0105 INFO [orderer.consensus.etcdraft] func1 -> Un-mapping transaction stream to 3 because encountered a stale stream
+2026-12-10 15:38:50.606 UTC 0106 WARN [orderer.common.cluster.step] sendMessage -> Send of SubmitRequest for channel backupchannel with payload of size 5347 to orderer.org3.example.com(orderer.org3.example.com:9050) took 303.079µs but failed due to EOF
+2026-12-10 15:38:50.606 UTC 0107 WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:57716 with SERVICE_UNAVAILABLE: rejected by Order: EOF
+2026-12-10 15:38:50.607 UTC 0108 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:57716 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.109464ms
+2026-12-10 15:38:55.649 UTC 0109 INFO [orderer.consensus.etcdraft] hup -> 1 is starting a new election at term 4 channel=backupchannel node=1
+2026-12-10 15:38:55.650 UTC 010a INFO [orderer.consensus.etcdraft] becomePreCandidate -> 1 became pre-candidate at term 4 channel=backupchannel node=1
+2026-12-10 15:38:55.650 UTC 010b INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 1 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:55.650 UTC 010c INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 4, index: 62] sent MsgPreVote request to 2 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:55.650 UTC 010d INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 4, index: 62] sent MsgPreVote request to 3 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:55.650 UTC 010e INFO [orderer.consensus.etcdraft] run -> raft.node: 1 lost leader 3 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:55.650 UTC 010f WARN [orderer.common.cluster.step] sendMessage -> Send of ConsensusRequest for channel backupchannel with payload of size 30 to orderer.org3.example.com(orderer.org3.example.com:9050) took 135.765µs but failed due to EOF
+2026-12-10 15:38:55.651 UTC 0110 INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 3 -> 0 channel=backupchannel node=1
+2026-12-10 15:38:55.651 UTC 0111 WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:38:55.651 UTC 0112 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:51686 grpc.code=OK grpc.call_duration=6.378560228s
+2026-12-10 15:38:55.720 UTC 0113 INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 2 at term 4 channel=backupchannel node=1
+2026-12-10 15:38:55.720 UTC 0114 INFO [orderer.consensus.etcdraft] stepCandidate -> 1 has received 2 MsgPreVoteResp votes and 0 vote rejections channel=backupchannel node=1
+2026-12-10 15:38:55.720 UTC 0115 INFO [orderer.consensus.etcdraft] becomeCandidate -> 1 became candidate at term 5 channel=backupchannel node=1
+2026-12-10 15:38:55.720 UTC 0116 INFO [orderer.consensus.etcdraft] poll -> 1 received MsgVoteResp from 1 at term 5 channel=backupchannel node=1
+2026-12-10 15:38:55.720 UTC 0117 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 4, index: 62] sent MsgVote request to 2 at term 5 channel=backupchannel node=1
+2026-12-10 15:38:55.720 UTC 0118 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 4, index: 62] sent MsgVote request to 3 at term 5 channel=backupchannel node=1
+2026-12-10 15:38:55.724 UTC 0119 ERRO [orderer.consensus.etcdraft] logSendFailure -> Failed to send StepRequest to 3, because: EOF channel=backupchannel node=1
+2026-12-10 15:38:55.751 UTC 011a INFO [orderer.consensus.etcdraft] poll -> 1 received MsgVoteResp from 2 at term 5 channel=backupchannel node=1
+2026-12-10 15:38:55.751 UTC 011b INFO [orderer.consensus.etcdraft] stepCandidate -> 1 has received 2 MsgVoteResp votes and 0 vote rejections channel=backupchannel node=1
+2026-12-10 15:38:55.751 UTC 011c INFO [orderer.consensus.etcdraft] becomeLeader -> 1 became leader at term 5 channel=backupchannel node=1
+2026-12-10 15:38:55.751 UTC 011d INFO [orderer.consensus.etcdraft] run -> raft.node: 1 elected leader 1 at term 5 channel=backupchannel node=1
+2026-12-10 15:38:55.753 UTC 011e INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 0 -> 1 channel=backupchannel node=1
+2026-12-10 15:39:04.633 UTC 011f INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 5, index: 63, vote: 1] ignored MsgPreVote from 2 [logterm: 5, index: 63] at term 5: lease is not expired (remaining ticks: 10) channel=backupchannel node=1
+2026-12-10 15:39:06.150 UTC 0120 INFO [orderer.consensus.etcdraft] run -> Start accepting requests as Raft leader at block [56] channel=backupchannel node=1
+2026-12-10 15:39:10.832 UTC 0121 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:34728 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.547127ms
+2026-12-10 15:39:12.835 UTC 0122 INFO [orderer.consensus.etcdraft] propose -> Created block [57], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:39:14.014 UTC 0123 INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 5, index: 64, vote: 1] ignored MsgPreVote from 2 [logterm: 5, index: 63] at term 5: lease is not expired (remaining ticks: 6) channel=backupchannel node=1
+2026-12-10 15:39:18.492 UTC 0124 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [57] (Raft index: 64) to ledger channel=backupchannel node=1
+2026-12-10 15:39:19.365 UTC 0125 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:34728 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=927.323µs
+2026-12-10 15:39:21.366 UTC 0126 INFO [orderer.consensus.etcdraft] propose -> Created block [58], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:39:25.014 UTC 0127 INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 5, index: 65, vote: 1] ignored MsgPreVote from 2 [logterm: 5, index: 64] at term 5: lease is not expired (remaining ticks: 1) channel=backupchannel node=1
+2026-12-10 15:39:41.018 UTC 0128 INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 5, index: 65, vote: 1] ignored MsgPreVote from 2 [logterm: 5, index: 65] at term 5: lease is not expired (remaining ticks: 3) channel=backupchannel node=1
+2026-12-10 15:39:43.299 UTC 0129 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [58] (Raft index: 65) to ledger channel=backupchannel node=1
+2026-12-10 15:39:44.226 UTC 012a INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:34728 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.039423ms
+2026-12-10 15:39:46.227 UTC 012b INFO [orderer.consensus.etcdraft] propose -> Created block [59], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:39:56.523 UTC 012c INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 5, index: 66, vote: 1] ignored MsgPreVote from 2 [logterm: 5, index: 66] at term 5: lease is not expired (remaining ticks: 4) channel=backupchannel node=1
+2026-12-10 15:39:57.198 UTC 012d INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [59] (Raft index: 66) to ledger channel=backupchannel node=1
+2026-12-10 15:39:58.085 UTC 012e INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:34728 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=10.131266ms
+2026-12-10 15:40:00.086 UTC 012f INFO [orderer.consensus.etcdraft] propose -> Created block [60], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:40:03.669 UTC 0130 WARN [orderer.consensus.etcdraft] stepLeader -> 1 stepped down to follower since quorum is not active channel=backupchannel node=1
+2026-12-10 15:40:03.669 UTC 0131 INFO [orderer.consensus.etcdraft] becomeFollower -> 1 became follower at term 5 channel=backupchannel node=1
+2026-12-10 15:40:03.669 UTC 0132 INFO [orderer.consensus.etcdraft] run -> raft.node: 1 lost leader 1 at term 5 channel=backupchannel node=1
+2026-12-10 15:40:03.738 UTC 0133 INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 1 -> 0 channel=backupchannel node=1
+2026-12-10 15:40:03.738 UTC 0134 WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:40:03.739 UTC 0135 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:42962 grpc.code=OK grpc.call_duration=58.60951258s
+2026-12-10 15:40:03.738 UTC 0136 WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:40:03.739 UTC 0137 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:53442 grpc.code=OK grpc.call_duration=1m7.50306123s
+2026-12-10 15:40:03.740 UTC 0138 WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:40:03.740 UTC 0139 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.17:39680 grpc.code=OK grpc.call_duration=46.158998418s
+2026-12-10 15:40:09.672 UTC 013a INFO [orderer.consensus.etcdraft] hup -> 1 is starting a new election at term 5 channel=backupchannel node=1
+2026-12-10 15:40:09.673 UTC 013b INFO [orderer.consensus.etcdraft] becomePreCandidate -> 1 became pre-candidate at term 5 channel=backupchannel node=1
+2026-12-10 15:40:09.673 UTC 013c INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 1 at term 5 channel=backupchannel node=1
+2026-12-10 15:40:09.673 UTC 013d INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 5, index: 67] sent MsgPreVote request to 2 at term 5 channel=backupchannel node=1
+2026-12-10 15:40:09.673 UTC 013e INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 5, index: 67] sent MsgPreVote request to 3 at term 5 channel=backupchannel node=1
+2026-12-10 15:40:11.050 UTC 013f INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 5, index: 67, vote: 1] cast MsgPreVote for 2 [logterm: 5, index: 67] at term 5 channel=backupchannel node=1
+2026-12-10 15:40:11.272 UTC 0140 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.23:51856 because of consenter error
+2026-12-10 15:40:11.273 UTC 0141 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:51856 grpc.code=OK grpc.call_duration=918.145µs
+2026-12-10 15:40:11.461 UTC 0142 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.23:51864 because of consenter error
+2026-12-10 15:40:11.461 UTC 0143 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:51864 grpc.code=OK grpc.call_duration=507.915µs
+2026-12-10 15:40:11.464 UTC 0144 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:36700 because of consenter error
+2026-12-10 15:40:11.464 UTC 0145 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:36700 grpc.code=OK grpc.call_duration=323.768µs
+2026-12-10 15:40:14.991 UTC 0146 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.23:59898 because of consenter error
+2026-12-10 15:40:14.991 UTC 0147 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:59898 grpc.code=OK grpc.call_duration=690.837µs
+2026-12-10 15:40:15.715 UTC 0148 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.23:59900 because of consenter error
+2026-12-10 15:40:15.715 UTC 0149 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:59900 grpc.code=OK grpc.call_duration=100.760157ms
+2026-12-10 15:40:16.433 UTC 014a WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:58350 because of consenter error
+2026-12-10 15:40:16.434 UTC 014b INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:58350 grpc.code=OK grpc.call_duration=951.407µs
+2026-12-10 15:40:16.960 UTC 014c WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:58362 because of consenter error
+2026-12-10 15:40:16.960 UTC 014d INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:58362 grpc.code=OK grpc.call_duration=338.777µs
+2026-12-10 15:40:18.519 UTC 014e WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:58374 because of consenter error
+2026-12-10 15:40:18.519 UTC 014f INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:58374 grpc.code=OK grpc.call_duration=680.167µs
+2026-12-10 15:40:19.788 UTC 0150 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.17:53920 because of consenter error
+2026-12-10 15:40:19.788 UTC 0151 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.17:53920 grpc.code=OK grpc.call_duration=247.144µs
+2026-12-10 15:40:20.807 UTC 0152 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.23:59912 because of consenter error
+2026-12-10 15:40:20.807 UTC 0153 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:59912 grpc.code=OK grpc.call_duration=548.15µs
+2026-12-10 15:40:21.151 UTC 0154 INFO [orderer.consensus.etcdraft] Step -> 1 [term: 5] received a MsgVote message with higher term from 2 [term: 6] channel=backupchannel node=1
+2026-12-10 15:40:21.151 UTC 0155 INFO [orderer.consensus.etcdraft] becomeFollower -> 1 became follower at term 6 channel=backupchannel node=1
+2026-12-10 15:40:21.151 UTC 0156 INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 5, index: 67, vote: 0] cast MsgVote for 2 [logterm: 5, index: 67] at term 6 channel=backupchannel node=1
+2026-12-10 15:40:21.180 UTC 0157 INFO [orderer.consensus.etcdraft] run -> raft.node: 1 elected leader 2 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:21.201 UTC 0158 INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 0 -> 2 channel=backupchannel node=1
+2026-12-10 15:40:21.209 UTC 0159 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [60] (Raft index: 67) to ledger channel=backupchannel node=1
+2026-12-10 15:40:25.908 UTC 015a INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:40:25.911 UTC 015b INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:34728 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=4.706643ms
+2026-12-10 15:40:35.150 UTC 015c INFO [orderer.consensus.etcdraft] hup -> 1 is starting a new election at term 6 channel=backupchannel node=1
+2026-12-10 15:40:35.150 UTC 015d INFO [orderer.consensus.etcdraft] becomePreCandidate -> 1 became pre-candidate at term 6 channel=backupchannel node=1
+2026-12-10 15:40:35.151 UTC 015e INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 1 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:35.151 UTC 015f INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 6, index: 68] sent MsgPreVote request to 2 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:35.152 UTC 0160 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 6, index: 68] sent MsgPreVote request to 3 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:35.152 UTC 0161 INFO [orderer.consensus.etcdraft] run -> raft.node: 1 lost leader 2 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:35.152 UTC 0162 INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 2 -> 0 channel=backupchannel node=1
+2026-12-10 15:40:35.155 UTC 0163 WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:40:35.155 UTC 0164 WARN [common.deliver] deliverBlocks -> Aborting deliver for request because the backing consensus implementation indicates an error
+2026-12-10 15:40:35.155 UTC 0165 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:55680 grpc.code=OK grpc.call_duration=9.660741123s
+2026-12-10 15:40:35.156 UTC 0166 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:42192 grpc.code=OK grpc.call_duration=10.300409364s
+2026-12-10 15:40:36.588 UTC 0167 INFO [orderer.consensus.etcdraft] becomeFollower -> 1 became follower at term 6 channel=backupchannel node=1
+2026-12-10 15:40:36.589 UTC 0168 INFO [orderer.consensus.etcdraft] run -> raft.node: 1 elected leader 2 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:38.510 UTC 0169 WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.23:33654 because of consenter error
+2026-12-10 15:40:38.510 UTC 016a INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.23:33654 grpc.code=OK grpc.call_duration=437.983µs
+2026-12-10 15:40:38.566 UTC 016b WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:36702 because of consenter error
+2026-12-10 15:40:38.567 UTC 016c INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:36702 grpc.code=OK grpc.call_duration=6.912268ms
+2026-12-10 15:40:41.937 UTC 016d WARN [common.deliver] deliverBlocks -> [channel: backupchannel] Rejecting deliver request for 172.20.0.7:48540 because of consenter error
+2026-12-10 15:40:41.937 UTC 016e INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:48540 grpc.code=OK grpc.call_duration=334.758µs
+2026-12-10 15:40:45.274 UTC 016f INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 0 -> 2 channel=backupchannel node=1
+2026-12-10 15:40:45.354 UTC 0170 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [61] (Raft index: 69) to ledger channel=backupchannel node=1
+2026-12-10 15:40:46.034 UTC 0171 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:40:46.034 UTC 0172 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:34728 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=8.236376ms
+2026-12-10 15:40:48.106 UTC 0173 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [62] (Raft index: 70) to ledger channel=backupchannel node=1
+2026-12-10 15:40:48.661 UTC 0174 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:40:48.663 UTC 0175 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:34728 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=5.767126ms
+2026-12-10 15:40:56.653 UTC 0176 INFO [orderer.consensus.etcdraft] hup -> 1 is starting a new election at term 6 channel=backupchannel node=1
+2026-12-10 15:40:56.653 UTC 0177 INFO [orderer.consensus.etcdraft] becomePreCandidate -> 1 became pre-candidate at term 6 channel=backupchannel node=1
+2026-12-10 15:40:56.653 UTC 0178 INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 1 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:56.653 UTC 0179 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 6, index: 70] sent MsgPreVote request to 2 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:56.653 UTC 017a INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 6, index: 70] sent MsgPreVote request to 3 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:56.653 UTC 017b INFO [orderer.consensus.etcdraft] run -> raft.node: 1 lost leader 2 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:56.654 UTC 017c INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 2 -> 0 channel=backupchannel node=1
+2026-12-10 15:40:58.678 UTC 017d INFO [orderer.consensus.etcdraft] becomeFollower -> 1 became follower at term 6 channel=backupchannel node=1
+2026-12-10 15:40:58.678 UTC 017e INFO [orderer.consensus.etcdraft] run -> raft.node: 1 elected leader 2 at term 6 channel=backupchannel node=1
+2026-12-10 15:40:58.681 UTC 017f INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 0 -> 2 channel=backupchannel node=1
+2026-12-10 15:40:58.685 UTC 0180 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [63] (Raft index: 71) to ledger channel=backupchannel node=1
+2026-12-10 15:41:03.116 UTC 0181 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:41:03.117 UTC 0182 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:40818 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.930406ms
+2026-12-10 15:41:05.133 UTC 0183 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [64] (Raft index: 72) to ledger channel=backupchannel node=1
+2026-12-10 15:41:11.363 UTC 0184 INFO [orderer.consensus.etcdraft] Step -> 1 [logterm: 6, index: 72, vote: 2] rejected MsgPreVote from 3 [logterm: 4, index: 62] at term 6 channel=backupchannel node=1
+2026-12-10 15:41:11.377 UTC 0185 INFO [orderer.consensus.etcdraft] send -> Successfully sent StepRequest to 3 after failed attempt(s) channel=backupchannel node=1
+2026-12-10 15:41:15.781 UTC 0186 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:41:15.782 UTC 0187 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:40818 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=78.503839ms
+2026-12-10 15:41:18.143 UTC 0188 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [65] (Raft index: 73) to ledger channel=backupchannel node=1
+2026-12-10 15:41:19.548 UTC 0189 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:41:19.548 UTC 018a INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:40818 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.377378ms
+2026-12-10 15:41:21.609 UTC 018b INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [66] (Raft index: 74) to ledger channel=backupchannel node=1
+2026-12-10 15:41:22.022 UTC 018c INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:41:22.023 UTC 018d INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:40818 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=4.469568ms
+2026-12-10 15:41:24.292 UTC 018e INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [67] (Raft index: 75) to ledger channel=backupchannel node=1
+2026-12-10 15:41:25.274 UTC 018f INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:41:25.296 UTC 0190 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:40818 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=28.570464ms
+2026-12-10 15:41:27.472 UTC 0191 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [68] (Raft index: 76) to ledger channel=backupchannel node=1
+2026-12-10 15:41:28.654 UTC 0192 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:41:28.655 UTC 0193 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:40818 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=101.775757ms
+2026-12-10 15:41:30.698 UTC 0194 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [69] (Raft index: 77) to ledger channel=backupchannel node=1
+2026-12-10 15:41:31.385 UTC 0195 INFO [orderer.consensus.etcdraft] forwardToLeader -> Forwarding transaction to the leader 2 channel=backupchannel node=1
+2026-12-10 15:41:31.453 UTC 0196 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:40818 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=68.774698ms
+2026-12-10 15:41:33.479 UTC 0197 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [70] (Raft index: 78) to ledger channel=backupchannel node=1
+2026-12-10 15:41:34.144 UTC 0198 WARN [orderer.common.cluster] handleMessage -> Stream read from 172.20.0.16:59632 failed: rpc error: code = Canceled desc = context canceled
+2026-12-10 15:41:34.145 UTC 0199 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.Cluster grpc.method=Step grpc.peer_address=172.20.0.16:59632 grpc.peer_subject="CN=orderer.org2.example.com,L=San Francisco,ST=California,C=US" error="rpc error: code = Canceled desc = context canceled" grpc.code=Canceled grpc.call_duration=3m6.611318891s
+2026-12-10 15:41:35.913 UTC 019a INFO [orderer.common.server] func1 -> Received signal: 15 (terminated)
+2026-12-10 15:41:35.914 UTC 019b INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.7:51144 error="context finished before block retrieved: context canceled" grpc.code=Unknown grpc.call_duration=1.723890778s
+2026-12-10 15:41:35.914 UTC 019c INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Deliver grpc.peer_address=172.20.0.17:51314 error="context finished before block retrieved: context canceled" grpc.code=Unknown grpc.call_duration=1.460739897s
+2026-12-10 15:41:35.915 UTC 019d WARN [orderer.common.cluster] handleMessage -> Stream read from 172.20.0.18:50926 failed: rpc error: code = Canceled desc = context canceled
+2026-12-10 15:41:35.916 UTC 019e INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.Cluster grpc.method=Step grpc.peer_address=172.20.0.18:50926 grpc.peer_subject="CN=orderer.org3.example.com,L=San Francisco,ST=California,C=US" error="rpc error: code = Canceled desc = context canceled" grpc.code=Canceled grpc.call_duration=24.553372331s
+2026-12-10 15:45:20.409 UTC 0001 INFO [localconfig] completeInitialization -> Kafka.Version unset, setting to 0.10.2.0
+2026-12-10 15:45:20.410 UTC 0002 INFO [orderer.common.server] prettyPrintStruct -> Orderer config values:
+	General.ListenAddress = "0.0.0.0"
+	General.ListenPort = 7050
+	General.TLS.Enabled = true
+	General.TLS.PrivateKey = "/var/hyperledger/orderer/tls/server.key"
+	General.TLS.Certificate = "/var/hyperledger/orderer/tls/server.crt"
+	General.TLS.RootCAs = [/var/hyperledger/orderer/tls/ca.crt]
+	General.TLS.ClientAuthRequired = false
+	General.TLS.ClientRootCAs = []
+	General.TLS.TLSHandshakeTimeShift = 0s
+	General.Cluster.ListenAddress = ""
+	General.Cluster.ListenPort = 0
+	General.Cluster.ServerCertificate = ""
+	General.Cluster.ServerPrivateKey = ""
+	General.Cluster.ClientCertificate = "/var/hyperledger/orderer/tls/server.crt"
+	General.Cluster.ClientPrivateKey = "/var/hyperledger/orderer/tls/server.key"
+	General.Cluster.RootCAs = [/var/hyperledger/orderer/cluster-ca-bundle.crt]
+	General.Cluster.DialTimeout = 5s
+	General.Cluster.RPCTimeout = 7s
+	General.Cluster.ReplicationBufferSize = 20971520
+	General.Cluster.ReplicationPullTimeout = 5s
+	General.Cluster.ReplicationRetryTimeout = 5s
+	General.Cluster.ReplicationBackgroundRefreshInterval = 5m0s
+	General.Cluster.ReplicationMaxRetries = 12
+	General.Cluster.SendBufferSize = 100
+	General.Cluster.CertExpirationWarningThreshold = 168h0m0s
+	General.Cluster.TLSHandshakeTimeShift = 0s
+	General.Keepalive.ServerMinInterval = 1m0s
+	General.Keepalive.ServerInterval = 2h0m0s
+	General.Keepalive.ServerTimeout = 20s
+	General.ConnectionTimeout = 0s
+	General.GenesisMethod = ""
+	General.GenesisFile = ""
+	General.BootstrapMethod = "none"
+	General.BootstrapFile = "/var/hyperledger/fabric/config/genesisblock"
+	General.Profile.Enabled = false
+	General.Profile.Address = "0.0.0.0:6060"
+	General.LocalMSPDir = "/var/hyperledger/orderer/msp"
+	General.LocalMSPID = "Org1OrdererMSP"
+	General.BCCSP.Default = "SW"
+	General.BCCSP.SW.Security = 256
+	General.BCCSP.SW.Hash = "SHA2"
+	General.BCCSP.SW.FileKeystore.KeyStorePath = ""
+	General.Authentication.TimeWindow = 15m0s
+	General.Authentication.NoExpirationChecks = false
+	General.MaxRecvMsgSize = 104857600
+	General.MaxSendMsgSize = 104857600
+	FileLedger.Location = "/var/hyperledger/production/orderer"
+	FileLedger.Prefix = ""
+	Kafka.Retry.ShortInterval = 5s
+	Kafka.Retry.ShortTotal = 10m0s
+	Kafka.Retry.LongInterval = 5m0s
+	Kafka.Retry.LongTotal = 12h0m0s
+	Kafka.Retry.NetworkTimeouts.DialTimeout = 10s
+	Kafka.Retry.NetworkTimeouts.ReadTimeout = 10s
+	Kafka.Retry.NetworkTimeouts.WriteTimeout = 10s
+	Kafka.Retry.Metadata.RetryMax = 3
+	Kafka.Retry.Metadata.RetryBackoff = 250ms
+	Kafka.Retry.Producer.RetryMax = 3
+	Kafka.Retry.Producer.RetryBackoff = 100ms
+	Kafka.Retry.Consumer.RetryBackoff = 2s
+	Kafka.Verbose = false
+	Kafka.Version = 0.10.2.0
+	Kafka.TLS.Enabled = false
+	Kafka.TLS.PrivateKey = ""
+	Kafka.TLS.Certificate = ""
+	Kafka.TLS.RootCAs = []
+	Kafka.TLS.ClientAuthRequired = false
+	Kafka.TLS.ClientRootCAs = []
+	Kafka.TLS.TLSHandshakeTimeShift = 0s
+	Kafka.SASLPlain.Enabled = false
+	Kafka.SASLPlain.User = ""
+	Kafka.SASLPlain.Password = ""
+	Kafka.Topic.ReplicationFactor = 3
+	Debug.BroadcastTraceDir = ""
+	Debug.DeliverTraceDir = ""
+	Consensus = map[SnapDir:/var/hyperledger/production/orderer/etcdraft/snapshot WALDir:/var/hyperledger/production/orderer/etcdraft/wal]
+	Operations.ListenAddress = "127.0.0.1:8443"
+	Operations.TLS.Enabled = false
+	Operations.TLS.PrivateKey = ""
+	Operations.TLS.Certificate = ""
+	Operations.TLS.RootCAs = []
+	Operations.TLS.ClientAuthRequired = false
+	Operations.TLS.ClientRootCAs = []
+	Operations.TLS.TLSHandshakeTimeShift = 0s
+	Metrics.Provider = "disabled"
+	Metrics.Statsd.Network = "udp"
+	Metrics.Statsd.Address = "127.0.0.1:8125"
+	Metrics.Statsd.WriteInterval = 30s
+	Metrics.Statsd.Prefix = ""
+	ChannelParticipation.Enabled = true
+	ChannelParticipation.MaxRequestBodySize = 1048576
+	Admin.ListenAddress = "0.0.0.0:9443"
+	Admin.TLS.Enabled = true
+	Admin.TLS.PrivateKey = "/var/hyperledger/orderer/tls/server.key"
+	Admin.TLS.Certificate = "/var/hyperledger/orderer/tls/server.crt"
+	Admin.TLS.RootCAs = []
+	Admin.TLS.ClientAuthRequired = true
+	Admin.TLS.ClientRootCAs = [/var/hyperledger/orderer/tls/ca.crt]
+	Admin.TLS.TLSHandshakeTimeShift = 0s
+2026-12-10 15:45:20.437 UTC 0003 INFO [orderer.common.server] initializeServerConfig -> Starting orderer with TLS enabled
+2026-12-10 15:45:20.538 UTC 0004 INFO [orderer.commmon.multichannel] InitJoinBlockFileRepo -> Channel Participation API enabled, registrar initializing with file repo /var/hyperledger/production/orderer/pendingops
+2026-12-10 15:45:20.640 UTC 0005 INFO [orderer.common.server] Main -> Starting without a system channel
+2026-12-10 15:45:20.640 UTC 0006 INFO [orderer.common.server] Main -> Setting up cluster
+2026-12-10 15:45:20.640 UTC 0007 INFO [orderer.common.server] reuseListener -> Cluster listener is not configured, defaulting to use the general listener on port 7050
+2026-12-10 15:45:20.650 UTC 0008 INFO [certmonitor] trackCertExpiration -> The enrollment certificate will expire on 2036-12-07 15:18:00 +0000 UTC
+2026-12-10 15:45:20.650 UTC 0009 INFO [certmonitor] trackCertExpiration -> The server TLS certificate will expire on 2036-12-07 15:18:00 +0000 UTC
+2026-12-10 15:45:20.650 UTC 000a INFO [certmonitor] trackCertExpiration -> The client TLS certificate will expire on 2036-12-07 15:18:00 +0000 UTC
+2026-12-10 15:45:20.650 UTC 000b INFO [orderer.commmon.multichannel] InitJoinBlockFileRepo -> Channel Participation API enabled, registrar initializing with file repo /var/hyperledger/production/orderer/pendingops
+2026-12-10 15:45:20.748 UTC 000c INFO [orderer.consensus.etcdraft] HandleChain -> EvictionSuspicion not set, defaulting to 10m0s
+2026-12-10 15:45:20.748 UTC 000d INFO [orderer.consensus.etcdraft] HandleChain -> Without system channel: after eviction Registrar.SwitchToFollower will be called
+2026-12-10 15:45:20.749 UTC 000e INFO [orderer.consensus.etcdraft] createOrReadWAL -> Found WAL data at path '/var/hyperledger/production/orderer/etcdraft/wal/backupchannel', replaying it channel=backupchannel node=1
+2026-12-10 15:45:20.780 UTC 000f INFO [orderer.consensus.etcdraft] Start -> Starting Raft node channel=backupchannel node=1
+2026-12-10 15:45:20.780 UTC 0010 INFO [orderer.common.cluster] Configure -> Entering, channel: backupchannel, nodes: [ID: 2,
+Endpoint: orderer.org2.example.com:8050,
+ServerTLSCert:-----BEGIN CERTIFICATE-----
+MIICbTCCAhOgAwIBAgIQV4WxUGfefa1hOsZCm9V0PzAKBggqhkjOPQQDAjB2MQsw
+CQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNU2FuIEZy
+YW5jaXNjbzEZMBcGA1UEChMQb3JnMi5leGFtcGxlLmNvbTEfMB0GA1UEAxMWdGxz
+Y2Eub3JnMi5leGFtcGxlLmNvbTAeFw0yNjEyMTAxNTIyMDBaFw0zNjEyMDcxNTIy
+MDBaMF0xCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRYwFAYDVQQH
+Ew1TYW4gRnJhbmNpc2NvMSEwHwYDVQQDExhvcmRlcmVyLm9yZzIuZXhhbXBsZS5j
+b20wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARCquTcwr/+zVU8aFdoXYdM61u2
+X1mgo0T6hNoKNbFgh1mLRJwBZN1V0yaBuYF/Ypxc9jM6APCuSlCjRfWJyx7Jo4Gb
+MIGYMA4GA1UdDwEB/wQEAwIFoDAdBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUH
+AwIwDAYDVR0TAQH/BAIwADArBgNVHSMEJDAigCAdef5/qMA7in0Q8sguuS2QBTNK
+w+3Tt4os/yDF8FgSQDAsBgNVHREEJTAjghhvcmRlcmVyLm9yZzIuZXhhbXBsZS5j
+b22CB29yZGVyZXIwCgYIKoZIzj0EAwIDSAAwRQIhAKppcNvLA4yrovOJzZ5mj1VH
+7Yrz+4GbAi00DMv5bRw5AiBKo58wYxiiQQf7/hrl7uL3s6EpFtvXWO/oV7kJajYP
+IA==
+-----END CERTIFICATE-----
+, ClientTLSCert:-----BEGIN CERTIFICATE-----
+MIICbTCCAhOgAwIBAgIQV4WxUGfefa1hOsZCm9V0PzAKBggqhkjOPQQDAjB2MQsw
+CQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UEBxMNU2FuIEZy
+YW5jaXNjbzEZMBcGA1UEChMQb3JnMi5leGFtcGxlLmNvbTEfMB0GA1UEAxMWdGxz
+Y2Eub3JnMi5leGFtcGxlLmNvbTAeFw0yNjEyMTAxNTIyMDBaFw0zNjEyMDcxNTIy
+MDBaMF0xCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRYwFAYDVQQH
+Ew1TYW4gRnJhbmNpc2NvMSEwHwYDVQQDExhvcmRlcmVyLm9yZzIuZXhhbXBsZS5j
+b20wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARCquTcwr/+zVU8aFdoXYdM61u2
+X1mgo0T6hNoKNbFgh1mLRJwBZN1V0yaBuYF/Ypxc9jM6APCuSlCjRfWJyx7Jo4Gb
+MIGYMA4GA1UdDwEB/wQEAwIFoDAdBgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUH
+AwIwDAYDVR0TAQH/BAIwADArBgNVHSMEJDAigCAdef5/qMA7in0Q8sguuS2QBTNK
+w+3Tt4os/yDF8FgSQDAsBgNVHREEJTAjghhvcmRlcmVyLm9yZzIuZXhhbXBsZS5j
+b22CB29yZGVyZXIwCgYIKoZIzj0EAwIDSAAwRQIhAKppcNvLA4yrovOJzZ5mj1VH
+7Yrz+4GbAi00DMv5bRw5AiBKo58wYxiiQQf7/hrl7uL3s6EpFtvXWO/oV7kJajYP
+IA==
+-----END CERTIFICATE-----
+ ID: 3,
+Endpoint: orderer.org3.example.com:9050,
+ServerTLSCert:-----BEGIN CERTIFICATE-----
+MIICbjCCAhSgAwIBAgIRALlFlX5VZOAv7C/k1qTvrRgwCgYIKoZIzj0EAwIwdjEL
+MAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlmb3JuaWExFjAUBgNVBAcTDVNhbiBG
+cmFuY2lzY28xGTAXBgNVBAoTEG9yZzMuZXhhbXBsZS5jb20xHzAdBgNVBAMTFnRs
+c2NhLm9yZzMuZXhhbXBsZS5jb20wHhcNMjYxMjEwMTUyNTAwWhcNMzYxMjA3MTUy
+NTAwWjBdMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UE
+BxMNU2FuIEZyYW5jaXNjbzEhMB8GA1UEAxMYb3JkZXJlci5vcmczLmV4YW1wbGUu
+Y29tMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEsZzY6GmRYKIt3xxJt8Bw8Bc6
+EhSY8jKzSbuSlHfK3S3yK5+2Cc8hEqWF4e23gWC/Qi6hAlH4CM3fT1QribnuDKOB
+mzCBmDAOBgNVHQ8BAf8EBAMCBaAwHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUF
+BwMCMAwGA1UdEwEB/wQCMAAwKwYDVR0jBCQwIoAgQg2Srevno3R7r/gaj+Bg6Ofc
+vYHwRn05Ap2ooTe4r1wwLAYDVR0RBCUwI4IYb3JkZXJlci5vcmczLmV4YW1wbGUu
+Y29tggdvcmRlcmVyMAoGCCqGSM49BAMCA0gAMEUCIQDyEQKoMydd2xv3jtpANMAB
+hpLFNikz7z8B0Hda+vM8jAIgQBosSsg1hyGpE83gKD2otlyv6lT0pqXKit+iUIBq
+HlU=
+-----END CERTIFICATE-----
+, ClientTLSCert:-----BEGIN CERTIFICATE-----
+MIICbjCCAhSgAwIBAgIRALlFlX5VZOAv7C/k1qTvrRgwCgYIKoZIzj0EAwIwdjEL
+MAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlmb3JuaWExFjAUBgNVBAcTDVNhbiBG
+cmFuY2lzY28xGTAXBgNVBAoTEG9yZzMuZXhhbXBsZS5jb20xHzAdBgNVBAMTFnRs
+c2NhLm9yZzMuZXhhbXBsZS5jb20wHhcNMjYxMjEwMTUyNTAwWhcNMzYxMjA3MTUy
+NTAwWjBdMQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQGA1UE
+BxMNU2FuIEZyYW5jaXNjbzEhMB8GA1UEAxMYb3JkZXJlci5vcmczLmV4YW1wbGUu
+Y29tMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEsZzY6GmRYKIt3xxJt8Bw8Bc6
+EhSY8jKzSbuSlHfK3S3yK5+2Cc8hEqWF4e23gWC/Qi6hAlH4CM3fT1QribnuDKOB
+mzCBmDAOBgNVHQ8BAf8EBAMCBaAwHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUF
+BwMCMAwGA1UdEwEB/wQCMAAwKwYDVR0jBCQwIoAgQg2Srevno3R7r/gaj+Bg6Ofc
+vYHwRn05Ap2ooTe4r1wwLAYDVR0RBCUwI4IYb3JkZXJlci5vcmczLmV4YW1wbGUu
+Y29tggdvcmRlcmVyMAoGCCqGSM49BAMCA0gAMEUCIQDyEQKoMydd2xv3jtpANMAB
+hpLFNikz7z8B0Hda+vM8jAIgQBosSsg1hyGpE83gKD2otlyv6lT0pqXKit+iUIBq
+HlU=
+-----END CERTIFICATE-----
+]
+2026-12-10 15:45:20.780 UTC 0011 INFO [orderer.common.cluster] updateStubInMapping -> Allocating a new stub for node 2 with endpoint of orderer.org2.example.com:8050 for channel backupchannel
+2026-12-10 15:45:20.780 UTC 0012 INFO [orderer.common.cluster] updateStubInMapping -> Deactivating node 2 in channel backupchannel with endpoint of orderer.org2.example.com:8050 due to TLS certificate change
+2026-12-10 15:45:20.783 UTC 0013 INFO [orderer.common.cluster] updateStubInMapping -> Allocating a new stub for node 3 with endpoint of orderer.org3.example.com:9050 for channel backupchannel
+2026-12-10 15:45:20.783 UTC 0014 INFO [orderer.common.cluster] updateStubInMapping -> Deactivating node 3 in channel backupchannel with endpoint of orderer.org3.example.com:9050 due to TLS certificate change
+2026-12-10 15:45:20.786 UTC 0015 INFO [orderer.common.cluster] func1 -> 2 exists in both old and new membership for channel backupchannel , skipping its deactivation
+2026-12-10 15:45:20.788 UTC 0016 INFO [orderer.common.cluster] func1 -> 3 exists in both old and new membership for channel backupchannel , skipping its deactivation
+2026-12-10 15:45:20.788 UTC 0017 INFO [orderer.common.cluster] Configure -> Exiting
+2026-12-10 15:45:20.789 UTC 0018 INFO [orderer.consensus.etcdraft] start -> Restarting raft node channel=backupchannel node=1
+2026-12-10 15:45:20.790 UTC 0019 INFO [orderer.consensus.etcdraft] switchToConfig -> 1 switched to configuration voters=() channel=backupchannel node=1
+2026-12-10 15:45:20.790 UTC 001a INFO [orderer.consensus.etcdraft] becomeFollower -> 1 became follower at term 6 channel=backupchannel node=1
+2026-12-10 15:45:20.790 UTC 001b INFO [orderer.consensus.etcdraft] newRaft -> newRaft 1 [peers: [], term: 6, commit: 77, applied: 0, lastindex: 78, lastterm: 6] channel=backupchannel node=1
+2026-12-10 15:45:20.791 UTC 001c INFO [orderer.commmon.multichannel] startChannels -> Registrar initializing without a system channel, number of application channels: 1, with 1 consensus.Chain(s) and 0 follower.Chain(s)
+2026-12-10 15:45:20.799 UTC 001d INFO [orderer.common.server] Main -> Starting orderer:
+ Version: v2.5.4
+ Commit SHA: e1e8e2e
+ Go version: go1.20.6
+ OS/Arch: linux/amd64
+2026-12-10 15:45:20.801 UTC 001e INFO [orderer.consensus.etcdraft] switchToConfig -> 1 switched to configuration voters=(1) channel=backupchannel node=1
+2026-12-10 15:45:20.801 UTC 001f INFO [orderer.consensus.etcdraft] apply -> Applied config change to add node 1, current nodes in channel: [1] channel=backupchannel node=1
+2026-12-10 15:45:20.801 UTC 0020 INFO [orderer.consensus.etcdraft] switchToConfig -> 1 switched to configuration voters=(1 2) channel=backupchannel node=1
+2026-12-10 15:45:20.801 UTC 0021 INFO [orderer.consensus.etcdraft] apply -> Applied config change to add node 2, current nodes in channel: [1 2] channel=backupchannel node=1
+2026-12-10 15:45:20.801 UTC 0022 INFO [orderer.consensus.etcdraft] switchToConfig -> 1 switched to configuration voters=(1 2 3) channel=backupchannel node=1
+2026-12-10 15:45:20.801 UTC 0023 INFO [orderer.consensus.etcdraft] apply -> Applied config change to add node 3, current nodes in channel: [1 2 3] channel=backupchannel node=1
+2026-12-10 15:45:20.811 UTC 0024 INFO [orderer.common.server] Main -> Beginning to serve requests
+2026-12-10 15:45:21.182 UTC 0025 WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:47306 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:21.183 UTC 0026 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:47306 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=5.434171ms
+2026-12-10 15:45:22.296 UTC 0027 WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52332 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:22.296 UTC 0028 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52332 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.384452ms
+2026-12-10 15:45:22.685 UTC 0029 WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52332 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:22.685 UTC 002a INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52332 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.504778ms
+2026-12-10 15:45:23.656 UTC 002b WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52338 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:23.658 UTC 002c INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52338 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=3.692468ms
+2026-12-10 15:45:24.025 UTC 002d WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52338 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:24.025 UTC 002e INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52338 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.72919ms
+2026-12-10 15:45:24.350 UTC 002f WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52354 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:24.350 UTC 0030 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52354 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.073718ms
+2026-12-10 15:45:24.853 UTC 0031 WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52354 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:24.853 UTC 0032 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52354 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.411152ms
+2026-12-10 15:45:25.899 UTC 0033 WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52370 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:25.899 UTC 0034 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52370 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=18.034857ms
+2026-12-10 15:45:26.275 UTC 0035 WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52370 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:26.275 UTC 0036 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52370 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.464721ms
+2026-12-10 15:45:26.598 UTC 0037 WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52378 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:26.598 UTC 0038 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52378 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.379843ms
+2026-12-10 15:45:27.010 UTC 0039 WARN [orderer.common.broadcast] ProcessMessage -> [channel: backupchannel] Rejecting broadcast of normal message from 172.20.0.9:52378 with SERVICE_UNAVAILABLE: rejected by Order: no Raft leader
+2026-12-10 15:45:27.010 UTC 003a INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52378 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.152856ms
+2026-12-10 15:45:27.311 UTC 003b INFO [orderer.consensus.etcdraft] hup -> 1 is starting a new election at term 6 channel=backupchannel node=1
+2026-12-10 15:45:27.311 UTC 003c INFO [orderer.consensus.etcdraft] becomePreCandidate -> 1 became pre-candidate at term 6 channel=backupchannel node=1
+2026-12-10 15:45:27.311 UTC 003d INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 1 at term 6 channel=backupchannel node=1
+2026-12-10 15:45:27.311 UTC 003e INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 6, index: 78] sent MsgPreVote request to 2 at term 6 channel=backupchannel node=1
+2026-12-10 15:45:27.311 UTC 003f INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 6, index: 78] sent MsgPreVote request to 3 at term 6 channel=backupchannel node=1
+2026-12-10 15:45:27.360 UTC 0040 INFO [orderer.consensus.etcdraft] poll -> 1 received MsgPreVoteResp from 3 at term 6 channel=backupchannel node=1
+2026-12-10 15:45:27.360 UTC 0041 INFO [orderer.consensus.etcdraft] stepCandidate -> 1 has received 2 MsgPreVoteResp votes and 0 vote rejections channel=backupchannel node=1
+2026-12-10 15:45:27.361 UTC 0042 INFO [orderer.consensus.etcdraft] becomeCandidate -> 1 became candidate at term 7 channel=backupchannel node=1
+2026-12-10 15:45:27.361 UTC 0043 INFO [orderer.consensus.etcdraft] poll -> 1 received MsgVoteResp from 1 at term 7 channel=backupchannel node=1
+2026-12-10 15:45:27.361 UTC 0044 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 6, index: 78] sent MsgVote request to 2 at term 7 channel=backupchannel node=1
+2026-12-10 15:45:27.361 UTC 0045 INFO [orderer.consensus.etcdraft] campaign -> 1 [logterm: 6, index: 78] sent MsgVote request to 3 at term 7 channel=backupchannel node=1
+2026-12-10 15:45:27.379 UTC 0046 INFO [orderer.consensus.etcdraft] poll -> 1 received MsgVoteResp from 3 at term 7 channel=backupchannel node=1
+2026-12-10 15:45:27.379 UTC 0047 INFO [orderer.consensus.etcdraft] stepCandidate -> 1 has received 2 MsgVoteResp votes and 0 vote rejections channel=backupchannel node=1
+2026-12-10 15:45:27.379 UTC 0048 INFO [orderer.consensus.etcdraft] becomeLeader -> 1 became leader at term 7 channel=backupchannel node=1
+2026-12-10 15:45:27.379 UTC 0049 INFO [orderer.consensus.etcdraft] run -> raft.node: 1 elected leader 1 at term 7 channel=backupchannel node=1
+2026-12-10 15:45:27.382 UTC 004a INFO [orderer.consensus.etcdraft] run -> Raft leader changed: 0 -> 1 channel=backupchannel node=1
+2026-12-10 15:45:27.390 UTC 004b INFO [orderer.consensus.etcdraft] run -> Start accepting requests as Raft leader at block [70] channel=backupchannel node=1
+2026-12-10 15:45:28.145 UTC 004c INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.387346ms
+2026-12-10 15:45:30.168 UTC 004d INFO [orderer.consensus.etcdraft] propose -> Created block [71], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:45:30.483 UTC 004e INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [71] (Raft index: 80) to ledger channel=backupchannel node=1
+2026-12-10 15:45:41.204 UTC 004f INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.105858ms
+2026-12-10 15:45:43.207 UTC 0050 INFO [orderer.consensus.etcdraft] propose -> Created block [72], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:45:43.245 UTC 0051 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [72] (Raft index: 81) to ledger channel=backupchannel node=1
+2026-12-10 15:45:43.482 UTC 0052 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.784914ms
+2026-12-10 15:45:45.484 UTC 0053 INFO [orderer.consensus.etcdraft] propose -> Created block [73], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:45:45.524 UTC 0054 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [73] (Raft index: 82) to ledger channel=backupchannel node=1
+2026-12-10 15:45:45.998 UTC 0055 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.412203ms
+2026-12-10 15:45:47.998 UTC 0056 INFO [orderer.consensus.etcdraft] propose -> Created block [74], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:45:48.040 UTC 0057 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [74] (Raft index: 83) to ledger channel=backupchannel node=1
+2026-12-10 15:45:48.638 UTC 0058 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.317273ms
+2026-12-10 15:45:50.639 UTC 0059 INFO [orderer.consensus.etcdraft] propose -> Created block [75], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:45:50.690 UTC 005a INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [75] (Raft index: 84) to ledger channel=backupchannel node=1
+2026-12-10 15:45:51.666 UTC 005b INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=101.162244ms
+2026-12-10 15:45:53.570 UTC 005c INFO [orderer.consensus.etcdraft] propose -> Created block [76], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:45:53.583 UTC 005d INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [76] (Raft index: 85) to ledger channel=backupchannel node=1
+2026-12-10 15:45:54.447 UTC 005e INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.690014ms
+2026-12-10 15:45:56.456 UTC 005f INFO [orderer.consensus.etcdraft] propose -> Created block [77], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:45:56.726 UTC 0060 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [77] (Raft index: 86) to ledger channel=backupchannel node=1
+2026-12-10 15:46:01.707 UTC 0061 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.130484ms
+2026-12-10 15:46:03.708 UTC 0062 INFO [orderer.consensus.etcdraft] propose -> Created block [78], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:03.944 UTC 0063 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [78] (Raft index: 87) to ledger channel=backupchannel node=1
+2026-12-10 15:46:04.837 UTC 0064 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=28.288353ms
+2026-12-10 15:46:06.812 UTC 0065 INFO [orderer.consensus.etcdraft] propose -> Created block [79], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:06.823 UTC 0066 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [79] (Raft index: 88) to ledger channel=backupchannel node=1
+2026-12-10 15:46:07.213 UTC 0067 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.567435ms
+2026-12-10 15:46:09.353 UTC 0068 INFO [orderer.consensus.etcdraft] propose -> Created block [80], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:09.628 UTC 0069 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [80] (Raft index: 89) to ledger channel=backupchannel node=1
+2026-12-10 15:46:10.594 UTC 006a INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.105857ms
+2026-12-10 15:46:12.594 UTC 006b INFO [orderer.consensus.etcdraft] propose -> Created block [81], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:12.602 UTC 006c INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [81] (Raft index: 90) to ledger channel=backupchannel node=1
+2026-12-10 15:46:13.422 UTC 006d INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.617319ms
+2026-12-10 15:46:15.437 UTC 006e INFO [orderer.consensus.etcdraft] propose -> Created block [82], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:15.456 UTC 006f INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [82] (Raft index: 91) to ledger channel=backupchannel node=1
+2026-12-10 15:46:16.020 UTC 0070 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.175268ms
+2026-12-10 15:46:18.025 UTC 0071 INFO [orderer.consensus.etcdraft] propose -> Created block [83], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:18.205 UTC 0072 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [83] (Raft index: 92) to ledger channel=backupchannel node=1
+2026-12-10 15:46:19.652 UTC 0073 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:52390 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.153436ms
+2026-12-10 15:46:21.652 UTC 0074 INFO [orderer.consensus.etcdraft] propose -> Created block [84], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:21.753 UTC 0075 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [84] (Raft index: 93) to ledger channel=backupchannel node=1
+2026-12-10 15:46:27.772 UTC 0076 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:46192 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=49.88267ms
+2026-12-10 15:46:29.773 UTC 0077 INFO [orderer.consensus.etcdraft] propose -> Created block [85], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:29.801 UTC 0078 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [85] (Raft index: 94) to ledger channel=backupchannel node=1
+2026-12-10 15:46:40.420 UTC 0079 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:46192 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=9.989049ms
+2026-12-10 15:46:42.422 UTC 007a INFO [orderer.consensus.etcdraft] propose -> Created block [86], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:42.462 UTC 007b INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [86] (Raft index: 95) to ledger channel=backupchannel node=1
+2026-12-10 15:46:42.889 UTC 007c INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:46192 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=2.251561ms
+2026-12-10 15:46:44.893 UTC 007d INFO [orderer.consensus.etcdraft] propose -> Created block [87], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:44.934 UTC 007e INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [87] (Raft index: 96) to ledger channel=backupchannel node=1
+2026-12-10 15:46:45.251 UTC 007f INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:46192 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.160951ms
+2026-12-10 15:46:47.257 UTC 0080 INFO [orderer.consensus.etcdraft] propose -> Created block [88], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:47.295 UTC 0081 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [88] (Raft index: 97) to ledger channel=backupchannel node=1
+2026-12-10 15:46:48.542 UTC 0082 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:46192 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.441599ms
+2026-12-10 15:46:50.576 UTC 0083 INFO [orderer.consensus.etcdraft] propose -> Created block [89], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:50.588 UTC 0084 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [89] (Raft index: 98) to ledger channel=backupchannel node=1
+2026-12-10 15:46:51.254 UTC 0085 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:46192 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=5.848008ms
+2026-12-10 15:46:53.270 UTC 0086 INFO [orderer.consensus.etcdraft] propose -> Created block [90], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:53.554 UTC 0087 INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [90] (Raft index: 99) to ledger channel=backupchannel node=1
+2026-12-10 15:46:54.289 UTC 0088 INFO [comm.grpc.server] 1 -> streaming call completed grpc.service=orderer.AtomicBroadcast grpc.method=Broadcast grpc.peer_address=172.20.0.9:46192 grpc.peer_subject="CN=fabric-common" grpc.code=OK grpc.call_duration=1.313127ms
+2026-12-10 15:46:56.293 UTC 0089 INFO [orderer.consensus.etcdraft] propose -> Created block [91], there are 0 blocks in flight channel=backupchannel node=1
+2026-12-10 15:46:56.308 UTC 008a INFO [orderer.consensus.etcdraft] writeBlock -> Writing block [91] (Raft index: 100) to ledger channel=backupchannel node=1

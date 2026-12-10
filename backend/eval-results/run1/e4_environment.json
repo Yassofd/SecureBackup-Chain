@@ -1,0 +1,27 @@
+{
+  "runId": "run1",
+  "date": "2026-12-10T16:53:48.079Z",
+  "hostname": "d6c40e740f2a",
+  "platform": "Linux 6.12.0-211.69.1.el10_2.x86_64 x64",
+  "cpuModel": "AMD EPYC Processor (with IBPB)",
+  "cpuCores": 4,
+  "ramGB": 7.7,
+  "node": "v24.23.0",
+  "dockerServer": "29.9.2",
+  "fabricChannel": "backupchannel",
+  "chaincode": "backup-cc",
+  "ipfsApi": "http://ipfs:5001",
+  "ipfsCluster": "http://ipfs-cluster:9094",
+  "ipfsClusterPeers": 3,
+  "ipfsVersion": "0.43.2",
+  "pqSignatureSupported": true,
+  "encryptionFormat": "SBC2 (AES-256-GCM segmenté 1 Mio, HKDF-SHA256)",
+  "n": 10,
+  "peers": [
+    "peer0.org1.example.com",
+    "peer0.org2.example.com",
+    "peer0.org3.example.com"
+  ],
+  "couch": "http://***@couchdb0:5984",
+  "db": "backupchannel_backup-cc"
+}

@@ -1,0 +1,37 @@
+sample,test,peer,expected,observed,pass,detail,timestamp
+1,T1_overwrite_backup,,rejected,rejected,1,"No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde e20ac641-6",2026-12-10T15:47:23.575Z
+1,T2_append_cannot_modify,,original_unchanged,original_unchanged,1,entries 1->2,2026-12-10T15:47:26.585Z
+1,T3_worldstate_tamper,peer0.org1.example.com,one_peer_tampered_others_original,tampered,,,2026-12-10T15:47:26.780Z
+1,T3_worldstate_tamper,peer0.org2.example.com,one_peer_tampered_others_original,original,,,2026-12-10T15:47:26.872Z
+1,T3_worldstate_tamper,peer0.org3.example.com,one_peer_tampered_others_original,original,,,2026-12-10T15:47:26.935Z
+1,T4_metadata_tamper_pqsig,peer0.org1.example.com,tampered_sig_invalid | original_sig_valid,tampered_sig_invalid,,,2026-12-10T15:47:32.773Z
+1,T4_metadata_tamper_pqsig,peer0.org2.example.com,tampered_sig_invalid | original_sig_valid,original_sig_valid,,,2026-12-10T15:47:32.813Z
+1,T4_metadata_tamper_pqsig,peer0.org3.example.com,tampered_sig_invalid | original_sig_valid,original_sig_valid,,,2026-12-10T15:47:32.862Z
+1,T4_after_restore,peer0.org1.example.com,original_sig_valid,original_sig_valid,,,2026-12-10T15:47:36.980Z
+1,T4_after_restore,peer0.org2.example.com,original_sig_valid,original_sig_valid,,,2026-12-10T15:47:37.024Z
+1,T4_after_restore,peer0.org3.example.com,original_sig_valid,original_sig_valid,,,2026-12-10T15:47:37.120Z
+2,T1_overwrite_backup,,rejected,rejected,1,"No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 64e1a83e-b",2026-12-10T15:47:41.408Z
+2,T2_append_cannot_modify,,original_unchanged,original_unchanged,1,entries 1->2,2026-12-10T15:47:44.088Z
+2,T3_worldstate_tamper,peer0.org1.example.com,one_peer_tampered_others_original,tampered,,,2026-12-10T15:47:44.432Z
+2,T3_worldstate_tamper,peer0.org2.example.com,one_peer_tampered_others_original,original,,,2026-12-10T15:47:44.519Z
+2,T3_worldstate_tamper,peer0.org3.example.com,one_peer_tampered_others_original,original,,,2026-12-10T15:47:44.677Z
+2,T4_metadata_tamper_pqsig,peer0.org1.example.com,tampered_sig_invalid | original_sig_valid,tampered_sig_invalid,,,2026-12-10T15:47:49.926Z
+2,T4_metadata_tamper_pqsig,peer0.org2.example.com,tampered_sig_invalid | original_sig_valid,original_sig_valid,,,2026-12-10T15:47:49.990Z
+2,T4_metadata_tamper_pqsig,peer0.org3.example.com,tampered_sig_invalid | original_sig_valid,original_sig_valid,,,2026-12-10T15:47:50.061Z
+2,T4_after_restore,peer0.org1.example.com,original_sig_valid,original_sig_valid,,,2026-12-10T15:47:56.834Z
+2,T4_after_restore,peer0.org2.example.com,original_sig_valid,original_sig_valid,,,2026-12-10T15:47:56.855Z
+2,T4_after_restore,peer0.org3.example.com,original_sig_valid,original_sig_valid,,,2026-12-10T15:47:56.875Z
+3,T1_overwrite_backup,,rejected,rejected,1,"No valid responses from any peers. Errors:
+    peer=peer0.org1.example.com, status=500, message=La sauvegarde 793f5a73-0",2026-12-10T15:48:01.636Z
+3,T2_append_cannot_modify,,original_unchanged,original_unchanged,1,entries 1->2,2026-12-10T15:48:05.761Z
+3,T3_worldstate_tamper,peer0.org1.example.com,one_peer_tampered_others_original,tampered,,,2026-12-10T15:48:06.403Z
+3,T3_worldstate_tamper,peer0.org2.example.com,one_peer_tampered_others_original,original,,,2026-12-10T15:48:06.475Z
+3,T3_worldstate_tamper,peer0.org3.example.com,one_peer_tampered_others_original,original,,,2026-12-10T15:48:06.538Z
+3,T4_metadata_tamper_pqsig,peer0.org1.example.com,tampered_sig_invalid | original_sig_valid,tampered_sig_invalid,,,2026-12-10T15:48:13.158Z
+3,T4_metadata_tamper_pqsig,peer0.org2.example.com,tampered_sig_invalid | original_sig_valid,original_sig_valid,,,2026-12-10T15:48:13.207Z
+3,T4_metadata_tamper_pqsig,peer0.org3.example.com,tampered_sig_invalid | original_sig_valid,original_sig_valid,,,2026-12-10T15:48:13.258Z
+3,T4_after_restore,peer0.org1.example.com,original_sig_valid,original_sig_valid,,,2026-12-10T15:48:20.625Z
+3,T4_after_restore,peer0.org2.example.com,original_sig_valid,original_sig_valid,,,2026-12-10T15:48:20.701Z
+3,T4_after_restore,peer0.org3.example.com,original_sig_valid,original_sig_valid,,,2026-12-10T15:48:20.729Z

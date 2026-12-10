@@ -1,0 +1,84 @@
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+16:30:49 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+16:30:49 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+16:30:50 [[32minfo[39m] Fabric gateway connected
+16:30:54 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"215260b6-8408-490a-8172-1e083971992a","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:31:23 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"beda1783-763b-4637-a82d-ccce5a954bd7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:31:52 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"1c12a9b2-62de-4fae-bb3e-ea7709f89151","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:32:21 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"81381d9d-f998-44d3-8a63-e30783abae2e","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:32:49 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"ff335df3-8314-4a38-8918-94ed5d7c507d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:33:19 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"971f828c-8c4d-4130-be06-d40c0e658f39","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:33:45 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"a6ef73e7-8f84-4f9d-be00-397c3673d063","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:34:13 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"62ff8063-9b4c-44f5-b1c7-af3849ef7f9b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:34:40 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"f26126cc-cb33-426f-a31f-eb89d895397d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:35:08 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"af077b0f-906a-4ba3-b625-769129b86b91","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+1016:35:34 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d0c48c6f-9e53-4de7-98c8-c2b8ef47a326","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:36:02 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"5af38235-07e4-4e8a-84cb-f018b3a7a2fe","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:36:30 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"40061a3c-e7e3-49bf-ad2f-cfac78b02862","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:36:56 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"311e1ce9-9e76-42c7-ac57-2dc24178d700","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:37:24 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"f6cb996a-5b14-45d6-b5d6-66c79918aa2b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:37:51 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"5ae1b063-e3ea-4dbf-9d8e-5d338c6ea57b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:38:20 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"232a2e49-ef7f-4f62-a1fa-0b7110e80628","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:38:47 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d8342e75-5e2e-4426-b84e-8173b476c9e1","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:39:14 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"302e01d8-4a33-4d51-91fe-c597d9bc6f57","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:39:41 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"b4fb29ea-a25b-445f-8f13-72fec9e600f9","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2016:40:10 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"50100745-9bef-40b8-a444-cf08bcc0bd87","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:40:38 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"6a3581d4-8285-4d9d-879b-c4a0b9041993","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:41:05 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"48e85fa4-fac2-4bae-9221-e4898ce3f451","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:41:32 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"04974818-b47d-42f8-8d1d-adae4c925927","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:41:57 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"059125a1-4795-4101-b60d-43065d37f62e","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:42:25 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"91e88b1e-dc6e-45e2-a47b-df0a9b1bb346","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:42:53 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"785487e5-06e3-4d8a-a892-adb8b9a07a19","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:43:19 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"47e4938f-613b-4389-b133-49080a2b353e","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:43:45 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"ce7952f6-a2a4-4858-afdf-408bd934829b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:44:11 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"ccc73093-d188-4215-8649-0e0b40849a2c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+3016:44:39 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"5ee2e62a-4c8f-4322-9646-5b21f119c0a0","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:45:04 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"4a41e79b-771a-4353-90eb-6f19b630c4e0","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:45:31 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"12cd4686-23c4-4ac0-9967-d3534e818d30","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:45:57 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"47ae0204-2a0c-44c5-879d-caada00edfe7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:46:03.261Z - [33mwarn[39m: [TransactionEventHandler]: strategyFail: commit failure for transaction "bd37632e36ad7b6b361b0efb771d2b0bca8d58825c3da83f221ad29272005511": TransactionError: Commit of transaction bd37632e36ad7b6b361b0efb771d2b0bca8d58825c3da83f221ad29272005511 failed on peer peer0.org2.example.com with status MVCC_READ_CONFLICT
+    at TransactionEventHandler.eventCallback (/securebackup/backend/node_modules/fabric-network/lib/impl/event/transactioneventhandler.js:111:31)
+    at CommitListenerSession.notifyListener (/securebackup/backend/node_modules/fabric-network/lib/impl/event/commitlistenersession.js:101:18)
+    at EventListener.callback (/securebackup/backend/node_modules/fabric-network/lib/impl/event/commitlistenersession.js:92:18)
+    at EventListener.onEvent (/securebackup/backend/node_modules/fabric-common/lib/EventListener.js:124:10)
+    at EventService._callTransactionListener (/securebackup/backend/node_modules/fabric-common/lib/EventService.js:1051:16)
+    at EventService._processTxEvents (/securebackup/backend/node_modules/fabric-common/lib/EventService.js:1006:12)
+    at ClientDuplexStreamImpl.<anonymous> (/securebackup/backend/node_modules/fabric-common/lib/EventService.js:481:12)
+    at ClientDuplexStreamImpl.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3) {
+  transactionId: 'bd37632e36ad7b6b361b0efb771d2b0bca8d58825c3da83f221ad29272005511',
+  transactionCode: 'MVCC_READ_CONFLICT'
+}
+.16:46:24 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"797b373b-f8cb-45e2-aecb-bc168e1d3e0d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:46:49 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"978bc126-a394-44aa-affb-4cbad8ca7f7c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:47:20 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"ba76fe8c-2b8e-4c4f-896d-713f6916a6f6","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:47:46 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"0beb39bb-d404-4f6d-9639-41222a7ace9d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:48:12 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"b8594ecd-6a8f-486e-ba12-d1f35051f934","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:48:40 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"cdf44bab-5db1-483e-be5f-bf8f5c02755a","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+4016:49:07 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"31c317cb-e25d-4dc7-a22f-51f5daff5c4b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:49:35 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"1d31a822-d8f0-49c6-94d3-d8c6e11fb2f8","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:50:01 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e5a52452-b2dc-4cca-8a53-b27a63d2cca6","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:50:28 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"ef4b1c10-a8af-4b79-95af-490ebd3c2776","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:50:56 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d2a86f62-ddf5-4e90-8e4c-17e94d8de75d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:51:23 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"6c68a379-8332-44aa-9c6e-c1ad0117ff60","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:51:49 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"2df373d6-e15a-4422-b154-b7b68a047660","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:52:18 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"413783a9-09d7-4259-a2f0-d1515e4cf983","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:52:46 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"74fc1f6a-e4dd-44a5-948e-850771e311e4","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:53:14 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"f987cb2f-e3ff-4161-b169-2f3c203194e5","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2026-12-10T16:53:19.631Z - [33mwarn[39m: [TransactionEventHandler]: strategyFail: commit failure for transaction "527741c2af5001960ab479d6cc22bd29430e732668a4f0c7f1248e09a2117dd3": TransactionError: Commit of transaction 527741c2af5001960ab479d6cc22bd29430e732668a4f0c7f1248e09a2117dd3 failed on peer peer0.org2.example.com with status MVCC_READ_CONFLICT
+    at TransactionEventHandler.eventCallback (/securebackup/backend/node_modules/fabric-network/lib/impl/event/transactioneventhandler.js:111:31)
+    at CommitListenerSession.notifyListener (/securebackup/backend/node_modules/fabric-network/lib/impl/event/commitlistenersession.js:101:18)
+    at EventListener.callback (/securebackup/backend/node_modules/fabric-network/lib/impl/event/commitlistenersession.js:92:18)
+    at EventListener.onEvent (/securebackup/backend/node_modules/fabric-common/lib/EventListener.js:124:10)
+    at EventService._callTransactionListener (/securebackup/backend/node_modules/fabric-common/lib/EventService.js:1051:16)
+    at EventService._processTxEvents (/securebackup/backend/node_modules/fabric-common/lib/EventService.js:1006:12)
+    at ClientDuplexStreamImpl.<anonymous> (/securebackup/backend/node_modules/fabric-common/lib/EventService.js:481:12)
+    at ClientDuplexStreamImpl.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:575:12)
+    at readableAddChunkPushObjectMode (node:internal/streams/readable:552:3) {
+  transactionId: '527741c2af5001960ab479d6cc22bd29430e732668a4f0c7f1248e09a2117dd3',
+  transactionCode: 'MVCC_READ_CONFLICT'
+}
+50
+Terminé : /securebackup/backend/eval-results/run1/e2_integrity.csv

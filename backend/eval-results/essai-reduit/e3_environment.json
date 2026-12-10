@@ -1,0 +1,29 @@
+{
+  "runId": "essai-reduit",
+  "date": "2026-12-10T15:34:38.710Z",
+  "hostname": "d6c40e740f2a",
+  "platform": "Linux 6.12.0-211.69.1.el10_2.x86_64 x64",
+  "cpuModel": "AMD EPYC Processor (with IBPB)",
+  "cpuCores": 4,
+  "ramGB": 7.7,
+  "node": "v24.23.0",
+  "dockerServer": "29.9.2",
+  "fabricChannel": "backupchannel",
+  "chaincode": "backup-cc",
+  "ipfsApi": "http://ipfs:5001",
+  "ipfsCluster": "http://ipfs-cluster:9094",
+  "ipfsClusterPeers": 3,
+  "ipfsVersion": "0.43.2",
+  "pqSignatureSupported": true,
+  "encryptionFormat": "SBC2 (AES-256-GCM segmenté 1 Mio, HKDF-SHA256)",
+  "k": 3,
+  "size": 1048576,
+  "settle": 15000,
+  "probeCap": 90000,
+  "orderers": [
+    "orderer.org1.example.com",
+    "orderer.org2.example.com",
+    "orderer.org3.example.com"
+  ],
+  "scenarios": "S0,S1,S2F,S2L,S3,S4"
+}

@@ -60,5 +60,8 @@ backend/proofs/
 # Certificats TLS du frontend (générés ou fournis localement)
 certs/
 
-# Résultats du banc d evaluation (a transmettre, ne pas committer)
-backend/eval-results/
+# Résultats du banc d évaluation : seuls les runs de référence sont versionnés
+backend/eval-results/*
+!backend/eval-results/run1/
+!backend/eval-results/essai-reduit/
+!backend/eval-results/**/*.log

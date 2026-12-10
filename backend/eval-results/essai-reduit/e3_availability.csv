@@ -1,0 +1,70 @@
+scenario,phase,op,i,success,ms,integrity_valid,audit_recorded,replicas,error,timestamp
+S0_nominal,during_fault,restore,0,1,3615.3,1,1,3,,2026-12-10T15:35:06.662Z
+S0_nominal,during_fault,restore,1,1,2702.6,1,1,3,,2026-12-10T15:35:10.278Z
+S0_nominal,during_fault,restore,2,1,3202.1,1,1,3,,2026-12-10T15:35:13.020Z
+S0_nominal,during_fault,backup,0,1,2754.4,,,,,2026-12-10T15:35:16.253Z
+S0_nominal,during_fault,backup,1,1,3098.5,,,,,2026-12-10T15:35:19.013Z
+S0_nominal,during_fault,backup,2,1,2512.2,,,,,2026-12-10T15:35:22.118Z
+S1_ipfs_node,during_fault,restore,0,1,3142.0,1,1,3,,2026-12-10T15:35:32.627Z
+S1_ipfs_node,during_fault,restore,1,1,2895.1,1,1,3,,2026-12-10T15:35:35.770Z
+S1_ipfs_node,during_fault,restore,2,1,2841.2,1,1,3,,2026-12-10T15:35:38.666Z
+S1_ipfs_node,during_fault,backup,0,1,3369.0,,,,,2026-12-10T15:35:41.531Z
+S1_ipfs_node,during_fault,backup,1,1,2984.9,,,,,2026-12-10T15:35:44.915Z
+S1_ipfs_node,during_fault,backup,2,1,2756.4,,,,,2026-12-10T15:35:47.903Z
+S1_ipfs_node,after_recovery,restore,0,1,3149.6,1,1,3,,2026-12-10T15:36:08.024Z
+S1_ipfs_node,after_recovery,restore,1,1,2795.4,1,1,3,,2026-12-10T15:36:11.174Z
+S1_ipfs_node,after_recovery,restore,2,1,3046.2,1,1,3,,2026-12-10T15:36:13.970Z
+S1_ipfs_node,after_recovery,backup,0,1,2748.0,,,,,2026-12-10T15:36:17.033Z
+S1_ipfs_node,after_recovery,backup,1,1,3468.9,,,,,2026-12-10T15:36:19.784Z
+S1_ipfs_node,after_recovery,backup,2,1,2590.8,,,,,2026-12-10T15:36:23.258Z
+S2F_orderer_follower,during_fault,restore,0,1,11269.0,1,1,3,,2026-12-10T15:36:39.287Z
+S2F_orderer_follower,during_fault,restore,1,1,26340.6,1,1,3,,2026-12-10T15:36:50.556Z
+S2F_orderer_follower,during_fault,restore,2,1,16204.2,1,1,3,,2026-12-10T15:37:16.898Z
+S2F_orderer_follower,during_fault,backup,0,0,31045.5,,,,"Event strategy not satisfied within the timeout period of 30 seconds. No response received from peers:  peer0.org1.example.com, peer0.org2.example.com",2026-12-10T15:37:33.140Z
+S2F_orderer_follower,during_fault,backup,1,1,8556.0,,,,,2026-12-10T15:38:04.204Z
+S2F_orderer_follower,during_fault,backup,2,1,3114.3,,,,,2026-12-10T15:38:12.769Z
+S2F_orderer_follower,after_recovery,restore,0,1,2957.6,1,1,3,,2026-12-10T15:38:31.699Z
+S2F_orderer_follower,after_recovery,restore,1,1,3161.5,1,1,3,,2026-12-10T15:38:34.657Z
+S2F_orderer_follower,after_recovery,restore,2,1,2469.6,1,1,3,,2026-12-10T15:38:37.819Z
+S2F_orderer_follower,after_recovery,backup,0,1,2995.4,,,,,2026-12-10T15:38:40.292Z
+S2F_orderer_follower,after_recovery,backup,1,1,2598.2,,,,,2026-12-10T15:38:43.382Z
+S2F_orderer_follower,after_recovery,backup,2,1,2676.3,,,,,2026-12-10T15:38:45.984Z
+S2L_orderer_leader,during_fault,restore,0,1,25001.8,1,1,3,,2026-12-10T15:39:18.980Z
+S2L_orderer_leader,during_fault,restore,1,1,13744.3,1,1,3,,2026-12-10T15:39:43.982Z
+S2L_orderer_leader,during_fault,restore,2,1,27661.2,1,1,3,,2026-12-10T15:39:57.727Z
+S2L_orderer_leader,during_fault,backup,0,1,20354.7,,,,,2026-12-10T15:40:25.394Z
+S2L_orderer_leader,during_fault,backup,1,1,2512.7,,,,,2026-12-10T15:40:45.751Z
+S2L_orderer_leader,during_fault,backup,2,1,10675.0,,,,,2026-12-10T15:40:48.266Z
+S2L_orderer_leader,after_recovery,restore,0,1,3456.3,1,1,3,,2026-12-10T15:41:15.404Z
+S2L_orderer_leader,after_recovery,restore,1,1,3020.8,1,1,3,,2026-12-10T15:41:18.861Z
+S2L_orderer_leader,after_recovery,restore,2,1,2730.8,1,1,3,,2026-12-10T15:41:21.882Z
+S2L_orderer_leader,after_recovery,backup,0,1,3125.3,,,,,2026-12-10T15:41:24.617Z
+S2L_orderer_leader,after_recovery,backup,1,1,3132.7,,,,,2026-12-10T15:41:27.753Z
+S2L_orderer_leader,after_recovery,backup,2,1,2865.0,,,,,2026-12-10T15:41:30.888Z
+S3_orderer_2of3,during_fault,restore_data_only,0,1,19445.1,1,0,3,,2026-12-10T15:43:19.723Z
+S3_orderer_2of3,during_fault,restore,0,0,19445.5,,0,3,"Failed to commit transaction %acb308608e38c73b43dd79a69c550acda19871f23c5fccdb82043ef570744510, orderer response status: SERVICE_UNAVAILABLE",2026-12-10T15:43:19.723Z
+S3_orderer_2of3,during_fault,restore_data_only,1,1,19151.2,1,0,3,,2026-12-10T15:43:39.187Z
+S3_orderer_2of3,during_fault,restore,1,0,19151.4,,0,3,"Failed to commit transaction %9ee3bca439e2e7a86a2db1a9d9dcc6d50bacf0945720c174a0324aa1c1431b5c, orderer response status: SERVICE_UNAVAILABLE",2026-12-10T15:43:39.187Z
+S3_orderer_2of3,during_fault,restore_data_only,2,1,18795.0,1,0,3,,2026-12-10T15:43:58.338Z
+S3_orderer_2of3,during_fault,restore,2,0,18795.3,,0,3,"Failed to commit transaction %f649b02e12ad83a158e21cfd45bbd6128563f3a6eeebe8e84336d5bcd385d4f0, orderer response status: SERVICE_UNAVAILABLE",2026-12-10T15:43:58.338Z
+S3_orderer_2of3,during_fault,backup,0,0,20080.3,,,,"Failed to commit transaction %b775cc136b74bd7def5dcd268c3f516aa49affcf6c1da024d681d9ce5dd2b070, orderer response status: SERVICE_UNAVAILABLE",2026-12-10T15:44:17.139Z
+S3_orderer_2of3,during_fault,backup,1,0,19242.3,,,,"Failed to commit transaction %29bccabc716e85d55771f9e6181dd16f8e4095d6d3027b2a40c6bbbead9b8310, orderer response status: SERVICE_UNAVAILABLE",2026-12-10T15:44:37.239Z
+S3_orderer_2of3,during_fault,backup,2,0,19788.0,,,,"Failed to commit transaction %c3f9c4c3288c776c13951370cfdc31ce14a24855bfa1326693c7046d285a125d, orderer response status: SERVICE_UNAVAILABLE",2026-12-10T15:44:56.485Z
+S3_orderer_2of3,after_recovery,restore,0,1,2384.8,1,1,3,,2026-12-10T15:45:41.008Z
+S3_orderer_2of3,after_recovery,restore,1,1,2428.7,1,1,3,,2026-12-10T15:45:43.394Z
+S3_orderer_2of3,after_recovery,restore,2,1,2456.2,1,1,3,,2026-12-10T15:45:45.822Z
+S3_orderer_2of3,after_recovery,backup,0,1,2740.2,,,,,2026-12-10T15:45:48.282Z
+S3_orderer_2of3,after_recovery,backup,1,1,2765.0,,,,,2026-12-10T15:45:51.031Z
+S3_orderer_2of3,after_recovery,backup,2,1,3080.3,,,,,2026-12-10T15:45:53.799Z
+S4_peer_org1,during_fault,restore,0,1,2447.8,1,1,3,,2026-12-10T15:46:04.676Z
+S4_peer_org1,during_fault,restore,1,1,3235.4,1,1,3,,2026-12-10T15:46:07.124Z
+S4_peer_org1,during_fault,restore,2,1,2411.8,1,1,3,,2026-12-10T15:46:10.360Z
+S4_peer_org1,during_fault,backup,0,1,2944.9,,,,,2026-12-10T15:46:12.773Z
+S4_peer_org1,during_fault,backup,1,1,3264.9,,,,,2026-12-10T15:46:15.721Z
+S4_peer_org1,during_fault,backup,2,1,2765.8,,,,,2026-12-10T15:46:19.109Z
+S4_peer_org1,after_recovery,restore,0,1,2564.1,1,1,3,,2026-12-10T15:46:40.116Z
+S4_peer_org1,after_recovery,restore,1,1,2389.6,1,1,3,,2026-12-10T15:46:42.681Z
+S4_peer_org1,after_recovery,restore,2,1,2474.3,1,1,3,,2026-12-10T15:46:45.071Z
+S4_peer_org1,after_recovery,backup,0,1,3186.4,,,,,2026-12-10T15:46:47.554Z
+S4_peer_org1,after_recovery,backup,1,1,3020.2,,,,,2026-12-10T15:46:50.748Z
+S4_peer_org1,after_recovery,backup,2,1,2857.3,,,,,2026-12-10T15:46:53.774Z

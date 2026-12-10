@@ -1,0 +1,177 @@
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+15:48:51 [[32minfo[39m] [fabric] Org2 ajouté au connection profile
+15:48:51 [[32minfo[39m] [fabric] Org3 ajouté au connection profile
+15:48:52 [[32minfo[39m] Fabric gateway connected
+
+Taille 1024 o : échauffement15:48:57 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"949db15a-6cd4-4423-9b30-3da21290f095","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:49:07 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"b37de736-ef26-4065-84cc-cfd2d514101d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:49:14 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"49184bde-3310-445b-9c02-ccfd344dc67d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+. mesures15:49:22 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"141717eb-cd86-4cbd-ad06-96fdabcc0d9a","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:49:30 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"375249c4-ecee-45fa-b3e6-191ca74229d6","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:49:38 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"ad13b693-20b6-4d1c-9617-f64b940b86dd","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:49:45 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"4e8ebdbb-3876-49a7-8afc-cdd87c97175e","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:49:53 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"5fc508cf-4791-4db5-93e1-124d672df630","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:50:01 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"21ad8e49-08dc-4d05-b9ff-493b9cc803bd","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:50:10 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"c8a302e4-2565-44e5-bd2e-9ace0bb31361","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:50:18 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"9e825013-fb87-4bd1-badd-dca96d6dccab","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:50:25 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"9dc546e0-a1b9-44da-b873-35bd6fcd697a","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:50:33 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"cfa00112-d476-43fa-9b15-4ad86aba8465","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+1015:50:40 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"af567d48-a6d6-4692-9951-831ad7c33085","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:50:48 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e8c2ae71-78cf-4c6a-b9f0-41ec3584bd1d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:50:55 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"38a2c124-b159-4621-82b1-7eb4e1694a20","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:51:04 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"b105afb5-d5f5-46f9-b09e-35d6b80d3ff6","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:51:13 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"da91f2a2-9689-440e-81a4-81ccd8458ca7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:51:21 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"4fb6ba75-5cd1-497a-ad94-a4e01279a190","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:51:29 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"368172a7-12b3-4834-8cbe-9425df7676c2","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:51:37 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"44c897ff-35a2-4c42-8092-8b04c29c6305","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:51:44 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d1576e02-289a-433c-b40b-bcfe5150f510","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:51:52 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"a1a4f85c-3805-4f31-b727-2b7a570d935c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2015:51:59 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"3b2dd02d-dcfa-49da-8d8e-23811123815b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:52:07 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"be2c51fd-985c-4dba-bdd3-bc856831c2dd","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:52:16 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"7f9a700d-d0eb-46c5-a7e6-a5f8f84317dd","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:52:23 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"1ad100b4-85da-4eab-a4c4-554b9b02a47a","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:52:30 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"717cf045-bcad-4e13-a22e-5b9b462c3506","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:52:38 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"c7c73018-5254-42cd-bd4a-22b367862be9","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:52:46 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"57482d53-b2d3-46f6-98e5-fe1b82071f80","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:52:54 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"955149cb-5213-4744-a7ad-6d2371190dc1","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:53:02 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e6743cfa-8287-45ee-9941-87b963553d1f","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:53:10 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"4d1dc0f4-1d2b-4211-b653-8718e9552c63","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+30
+Taille 102400 o : échauffement15:53:17 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"6bc66f3c-11ce-4f3f-957d-37b71680c31b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:53:25 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d3977a28-fb24-4539-b1dc-f95c29c58fef","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:53:33 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"dc87de72-4a29-4890-8a1a-2067eac73ef8","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+. mesures15:53:41 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"ad2a88e5-2da9-4c87-a51e-fd969aa98c53","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:53:49 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"cc71b478-a68d-4e74-bd5c-25b23d3c5d87","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:53:56 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"31109931-d093-4ce9-a8b0-af35346bd3d3","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:54:05 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"82746d06-784a-4835-8b52-a529daf3bbee","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:54:13 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"b414ca5a-72b1-40dd-b2d9-9fd591085bef","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:54:20 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"77f05855-3f51-4d0d-9148-f99079f1152e","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:54:28 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"52d83241-49d1-4404-9360-573e9c30b01f","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:54:36 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"2cf6ec0d-cc43-453b-9f32-14b7c05d3ae0","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:54:44 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"c4b15a23-9637-4041-962c-967242a2ab30","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:54:51 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e67de451-aadf-498a-bf8e-8fc8764d0307","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+1015:54:59 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"143e4cf2-39e0-4463-b406-2b2b5a28ea73","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:55:07 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"2bc0d2c0-59ff-4aed-8d22-de27b427904a","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:55:14 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"8f3fe893-7750-4e94-8a06-eb1fdc12c791","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:55:22 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"54d2fc0b-387c-4fed-bcef-cca09d24eb64","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:55:30 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"084039e5-2147-4b74-9daa-a839e57d71e7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:55:38 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"c437a55c-d719-4695-a2b2-d9b1b8be72b1","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:55:45 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"eabd246c-b431-4ab1-80f7-b9e7c5572250","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:55:54 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"a7fad7f4-8b86-4984-b79b-b5226c2df5e2","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:56:01 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"48b78412-bd8d-4732-ad63-1d5b7c56ffa3","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:56:10 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"611f6a13-d312-4239-9960-53888e949f62","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2015:56:18 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"9089d7f3-a8ce-4c9c-b028-a69618c82799","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:56:26 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"55571c48-bfe3-4eec-9fed-541b94b990fb","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:56:34 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"40eb20b9-fcf6-4c1a-8843-0f4118a9989f","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:56:42 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"00719211-8926-44f8-8a8e-6cb9d68d5263","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:56:50 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"18d2a92e-f58d-42bd-b09c-9ca6a833aa2c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:56:58 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"c0b7a1f6-65ff-4471-968d-bc4866f46f6c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:57:06 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"5c2f0321-5a8b-4fd1-b90d-ddec767aefa7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:57:14 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d5289873-2c76-4819-87db-7304af1f447f","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:57:22 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"f90c165c-2c6d-4408-8b62-803054ff36b1","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:57:31 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"4d2da66a-fb52-44c7-8124-88cc22880d01","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+30
+Taille 1048576 o : échauffement15:57:39 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"498004a7-d81a-4fcc-896c-2bbd09c9ebdf","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:57:48 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"83dde993-beb4-4e6b-8a0e-eb9b6a0ababd","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:57:56 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"861fe667-58e0-41f3-92c3-bc499abf334d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+. mesures15:58:05 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"a58b4471-d17e-4753-98a8-3336e31472ab","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:58:15 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d288d16b-6536-4ade-852e-e9eb7f365af4","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:58:22 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"0c1377a9-dab2-4997-b84e-38088446cf9b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:58:31 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"205d9e10-630c-490f-87e6-685a1d057e72","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:58:39 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"74bf6338-04ad-427d-a191-2928172c59f2","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:58:48 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"59e33009-489c-4f15-90da-75b8d1f88f28","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:58:56 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"807a1309-e45a-4254-af3c-901ca36a2286","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:59:06 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"cae020c5-ccb3-424d-9743-65ddb029bf71","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:59:14 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e1f45431-3e7c-4710-8a9e-7fe4d2b7a9f6","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:59:23 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"ddc37ce2-96b0-45be-bfcf-6b99cd3e65d2","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+1015:59:31 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"49e42586-e71b-4777-8b3c-828390ab8960","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:59:39 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"de1accd5-c0cd-4d99-b691-72589af09c99","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.15:59:48 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"aa630884-fa8a-4510-8fba-7f9cd839a7ac","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:00:00 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"cb4c32c0-94b2-4217-876c-f4d024ae52c7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:00:10 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"31f3ff2f-4e37-46f3-8008-e357dde3e27a","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:00:21 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e7f58599-ce7a-40bc-99f1-97ed0453614f","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:00:29 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"2be2de36-3467-467a-8c0f-2a82411978c0","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:00:38 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"46825297-dc18-4b7e-8e95-a8c717e46d75","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:00:47 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"f2896b7b-29ec-4451-af72-b31a89fe2dec","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:00:56 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"55a84380-4cd5-494e-98bd-9e8822af0024","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2016:01:05 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"81d271a0-290d-409b-b497-b5cd637c1ff6","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:01:15 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"c0ec20b7-b4a3-4a1f-b6b3-b1b388e9e1af","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:01:24 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d23ad615-0d4a-4101-8bb3-c61264e46285","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:01:33 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"746774ed-fee7-45bd-8bc8-c57214230f59","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:01:42 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"96f3f05a-a0c5-4667-9a1b-7976f1ce6ce1","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:01:52 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"15f548c4-c8dd-4d57-a66e-e9ca2463f997","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:02:02 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"9b76aa7a-a0a1-4fa2-9926-0b691564f9da","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:02:11 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"de9b0ba9-a1bf-4cd8-80a7-8874b1794597","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:02:20 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"bc786705-22f8-4a08-9372-816fc8f47811","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:02:28 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"44abdda2-d708-4ede-9a5a-facb4ae68bb8","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+30
+Taille 10485760 o : échauffement16:02:39 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"540380f3-3a24-421b-91ba-8a6004dacd8b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:02:51 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"81bae227-e8f8-408f-a64e-a5e81446fc4c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:03:03 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"dbb071ae-ca89-4b83-b96d-7ba413564002","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+. mesures16:03:19 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"bfb7bc22-5dcb-4f51-8003-9b8d5cc6b942","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:03:28 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"0a9ecf19-1de1-4116-8bec-b425f7c873d0","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:03:40 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"6b2f73d8-cfb4-4b79-be9b-ada24601c071","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:03:53 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"9d3c4e07-8b82-4cd2-be31-6d4f8acc7228","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:04:08 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"8257d2d2-2eb0-4b3a-90a8-84a7eb893212","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:04:20 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"f9ada2eb-5281-4407-9d3c-bb12fd8435a6","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:04:31 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d634993e-4206-458c-a83f-74d4ebabdbf2","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:04:42 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"cb0d4b30-5fc5-442c-ab9a-bb04ff629619","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:04:54 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"7687ca88-fdb1-43aa-891b-99b3f5693783","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:05:08 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"2cc256d1-a57c-4b1b-a787-d90d2149a0ed","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+1016:05:19 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"fe715b64-77da-49fa-a3cc-d11d6e0b5c6f","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:05:31 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"2e55e2d3-4509-4ddb-8af4-6be91a65e9d8","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:05:42 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"5ced0a2e-efca-473f-87db-e9c51ad8b1a8","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:05:55 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"dc713f65-45ab-4ee5-bf2f-fb5b3cee96cf","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:06:08 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"70984007-4f6b-4219-8110-af2a48c27cf3","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:06:19 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"acc7f9a5-ccce-4f57-a709-7cfc61840082","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:06:30 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"3fe1a084-053d-4c19-b8ec-e415d22b5c40","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:06:43 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e84641ac-c7f0-4cf4-a859-b39bcdde99e1","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:06:52 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"8193de9e-83b6-4140-914e-4a671c575e8a","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:07:10 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"82714c29-2cac-4068-b86d-b91ea739b065","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2016:07:18 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"32d5ae94-d4d6-478c-b181-456fa47a2f6b","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:07:30 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"69801043-379e-44ab-bc55-0cd9096dc398","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:07:43 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"10f7e0c1-4ea2-44f1-9460-8af74144057c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:07:52 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"a911b0f3-320d-48c1-a11c-8f8fe07e310d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:08:05 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"fe55df93-88ed-4bd3-bca0-038633a5f700","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:08:19 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"1c0fa4cb-a0e9-438e-8b37-40323ce08967","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:08:30 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"f399c45d-ed3b-4f72-b0ce-a626450d0bf3","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:08:41 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"fc5c608a-e251-4dea-ad9c-b1a217728479","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:08:50 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"810a54d4-aa5c-4667-b5e9-4e406e6a9f13","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:09:05 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"432923ab-0566-473a-abe8-fb928a6f18ef","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+30
+Taille 104857600 o : échauffement16:09:28 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"819c8452-0fc0-4d20-b15e-3811a2249758","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:10:08 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"8f598fce-47f3-48fb-82b4-76eec9b935c6","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:10:48 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e3c629bb-714c-4c9d-9687-5d6846ce6b87","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+. mesures16:11:28 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"a25bf9fc-1583-4a8d-b7eb-8ab0d515fb53","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:12:22 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"47ae9f08-3838-429d-8b4e-ac865a1ab81d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:12:58 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"5459e934-0a15-4da6-a4a2-d9137dd36d3d","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:13:22 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"f849025d-ea86-46f9-9192-b22ffbd09f89","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:13:59 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"07729258-c455-4349-a836-e2ef7f3b99d7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:14:35 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"976c63a5-b050-4597-a123-6662d3f1a246","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:15:11 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"d629ace4-335c-430d-80e5-a07f365095d4","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:16:07 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"126184ab-b850-4298-9519-7b1ff1db03c7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:16:31 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"acbf75ed-f1d2-4a34-8fae-f54406883aeb","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:17:11 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"65a02790-4a8d-4029-8471-7f0a33dee8e8","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+1016:18:03 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"b6b143b9-a7c0-4112-b75d-25ae6d82a615","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:18:58 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"b75aa6ba-773a-49f4-bc4e-57015d59fdc7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:19:37 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"444bf51d-d057-42fa-bf98-d1846e5d64da","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:20:15 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"565b2f22-85ac-49dd-a668-2ed97674fa92","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:20:35 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"941798f2-5086-4055-9472-3a5988e5d756","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:21:27 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"35b8a078-6027-43d9-a9b6-44fa17f7634c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:21:49 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e9f84648-76ec-4820-b691-eb65a77592b5","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:22:40 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"90ebe02c-e4b1-4093-9a2f-d7b0bda751a7","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:23:14 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"957fee25-b2b2-4dc5-9ee9-5f5c4aa0f55c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:23:38 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"4e636cdd-cb3b-4caa-b3a5-49d1eb86ef3c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+2016:24:15 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"43e52ea9-fcda-4d2c-b94d-321b5b723ee9","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:24:49 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"0ca2ea09-a7ce-4ae6-ad20-ec6c628134df","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:25:33 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"a3787156-d2f0-4054-ba2c-81f4f2445d0c","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:26:23 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"30f71c32-c1ac-4ece-a244-1c7bda466504","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:27:05 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"ba3b5e5b-1bd0-4cb4-9a57-a5c92a71ba45","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:27:42 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"1aa7c0e3-a912-42a9-9238-5a5e7d7ed380","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:28:27 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e25a2820-ee28-44dd-b408-343d14c7c8a2","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:28:51 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"95c48992-a0b0-4d7e-83ca-6ee97b4cece9","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:29:29 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"e887fa09-e70d-483b-83bf-624f578bf2a1","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+.16:30:26 [[32minfo[39m] [audit] Sauvegarde signée (post-quantique) {"backupId":"8ec0872f-9659-4b20-af2e-f4576082b632","algorithm":"ML-DSA-87","keyId":"e28fdf318d7c7d6b"}
+30
+
+Terminé : /securebackup/backend/eval-results/run1/e1_performance.csv
