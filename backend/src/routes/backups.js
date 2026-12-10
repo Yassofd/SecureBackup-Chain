@@ -328,9 +328,15 @@ router.get('/:id/download', requireRole('admin', 'responsable'), async (req, res
 
     const entry = await fabric.evaluateTransaction('getBackup', req.params.id);
     await pqSignature.assertNotTampered(entry); // 422 si la signature ML-DSA-87 ne correspond pas
-    await fabric.submitTransaction('recordAuditEntry', 'BACKUP_READ', req.params.id, JSON.stringify({
-      fileName: entry.fileName, userId: req.user.sub, userEmail: req.user.email,
-    })).catch(() => {});
+    // Fail-closed : pas de trace d'audit, pas de fichier.
+    try {
+      await fabric.submitTransaction('recordAuditEntry', 'BACKUP_READ', req.params.id, JSON.stringify({
+        fileName: entry.fileName, userId: req.user.sub, userEmail: req.user.email,
+      }));
+    } catch (err) {
+      logger.error(`[download] ${req.params.id} refusé, audit impossible : ${err.message}`);
+      return res.status(503).json({ error: 'Registre d\'audit indisponible : téléchargement refusé. Réessayez plus tard.' });
+    }
     // Lecture et déchiffrement en flux : taille illimitée, mémoire bornée.
     const source = await ipfs.catStream(entry.cid);
     const dec = createDecryptStream(source, env.MASTER_KEY);
