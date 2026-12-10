@@ -7,7 +7,6 @@ import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Input, Textarea, Select } from '../components/ui/Input';
-import { Card } from '../components/ui/Card';
 import { PageHead, ProgressBar } from '../components/ui/Hax';
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] } } };
@@ -38,7 +37,7 @@ function AddUserForm({ onDone }) {
   }
 
   return (
-    <Card className="p-5 space-y-4" as="form" onSubmit={submit}>
+    <form className="ds-card p-5 space-y-4" onSubmit={submit}>
       <h3 className="text-sm font-semibold text-ink-50 flex items-center gap-2"><Plus size={14} className="text-brand" /> Ajouter un utilisateur</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -67,7 +66,7 @@ function AddUserForm({ onDone }) {
         </Button>
         <Button type="button" onClick={() => onDone()} variant="ghost">Annuler</Button>
       </div>
-    </Card>
+    </form>
   );
 }
 

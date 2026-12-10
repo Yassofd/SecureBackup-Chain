@@ -146,7 +146,7 @@ function ScheduleForm({ sshServers, sftpServers, initialData = null, onSave, onC
   }
 
   return (
-    <Card className="p-5 space-y-4">
+    <form onSubmit={submit} className="ds-card p-5 space-y-4">
       <h3 className="text-sm font-semibold text-ink-50">{mode === 'edit' ? 'Modifier la planification' : 'Nouvelle planification'}</h3>
       {error && <p className="text-red-400 text-sm">{error}</p>}
 
@@ -224,7 +224,7 @@ function ScheduleForm({ sshServers, sftpServers, initialData = null, onSave, onC
           {saving && <Loader2 size={13} className="animate-spin" />} {mode === 'edit' ? 'Enregistrer' : 'Créer'}
         </Button>
       </div>
-    </Card>
+    </form>
   );
 
 }
