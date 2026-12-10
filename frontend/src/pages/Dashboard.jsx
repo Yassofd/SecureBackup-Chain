@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { HardDrive, ShieldCheck, ShieldAlert, ChevronRight, RefreshCw, Upload } from 'lucide-react';
+import { HardDrive, ShieldCheck, ShieldAlert, RefreshCw, Upload } from 'lucide-react';
 import clsx from 'clsx';
 import { useAutoRefresh } from '../lib/auto-refresh';
 import { useHostMetrics } from '../hooks/useHostMetrics';
@@ -17,42 +17,6 @@ import { Panel, StatTile, CheckItem, ProgressBar, SearchField } from '../compone
 import { formatSize, formatDate } from '../lib/format';
 
 const ROLE_LABEL = { admin: 'Admin', responsable: 'Responsable', auditeur: 'Auditeur' };
-const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-const HEXAGON = { clipPath: 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)' };
-
-/** Jours consécutifs avec au moins une sauvegarde (aujourd'hui peut encore être vide). */
-function streakDays(counts) {
-  const d = new Date(); d.setHours(12, 0, 0, 0);
-  if (!counts.get(dayKey(d))) d.setDate(d.getDate() - 1);
-  let n = 0;
-  while (counts.get(dayKey(d))) { n += 1; d.setDate(d.getDate() - 1); }
-  return n;
-}
-
-function WeekDays({ counts }) {
-  const today = new Date(); today.setHours(12, 0, 0, 0);
-  const monday = new Date(today);
-  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-  return (
-    <div className="flex justify-between gap-1">
-      {WEEKDAYS.map((letter, i) => {
-        const d = new Date(monday); d.setDate(monday.getDate() + i);
-        const done = counts.get(dayKey(d)) > 0;
-        const isToday = dayKey(d) === dayKey(today);
-        return (
-          <span key={`${letter}${d.getDate()}`} title={d.toLocaleDateString('fr-FR')} style={HEXAGON}
-            className={clsx('w-9 h-10 flex items-center justify-center p-[2px]', done || isToday ? 'bg-brand-600' : 'bg-ink-500')}>
-            <span style={HEXAGON} className={clsx('w-full h-full flex items-center justify-center text-xs font-semibold',
-              done ? 'bg-brand-600 text-white' : isToday ? 'bg-ink-700 text-brand' : 'bg-ink-700 text-ink-400')}>
-              {letter}
-            </span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 export default function Dashboard() {
   const { user } = useAuth();
   const [backups, setBackups]     = useState([]);
@@ -89,11 +53,9 @@ export default function Dashboard() {
 
   const name = user?.email?.split('@')[0] || '';
   const counts = countByDay(backups);
-  const streak = streakDays(counts);
   const today = counts.get(dayKey(new Date())) || 0;
   const totalSize = backups.reduce((s, b) => s + (b.fileSize || 0), 0);
   const newestFirst = [...backups].reverse();
-  const last = newestFirst[0];
   const filtered = newestFirst.filter((b) => b.fileName.toLowerCase().includes(search.toLowerCase()));
   const shown = filtered.slice(0, 8);
   const operational = health?.fabric === 'ok' && health?.ipfs === 'ok';
@@ -111,9 +73,8 @@ export default function Dashboard() {
   return (
     <div className="p-6 xl:px-10 space-y-5 max-w-[1700px] mx-auto">
 
-      {/* Accueil et activité + état */}
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_380px] gap-5">
-        <section className="ds-card p-6 flex flex-col justify-between gap-8 min-w-0">
+      {/* Accueil, état du cluster et activité */}
+        <section className="ds-card p-6 flex flex-col gap-8 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
               <span className="w-11 h-11 rounded-full bg-brand-600 text-white text-lg font-semibold flex items-center justify-center shrink-0">
@@ -123,7 +84,12 @@ export default function Dashboard() {
                 Prêt à sauvegarder, <span className="text-ink-50">{name}</span> ?
               </h1>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link to="/network" className="flex items-center gap-2 h-9 px-3 rounded-md border border-ink-500 bg-ink-800 text-sm hover:bg-ink-600 transition-colors">
+                <StatusIcon size={16} className={clsx(loading ? 'text-ink-400' : operational ? 'text-emerald-400' : 'text-amber-400')} />
+                <span className="font-semibold text-ink-50">{loading ? '…' : operational ? 'Opérationnel' : 'Dégradé'}</span>
+                {net && <span className="text-ink-300">· {net.online}/{net.total} nœuds</span>}
+              </Link>
               <Button variant="primary" onClick={() => uploadRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
                 Nouvelle sauvegarde <Upload size={14} />
               </Button>
@@ -134,43 +100,6 @@ export default function Dashboard() {
           </div>
           <div className="overflow-x-auto"><div className="min-w-[640px]"><ActivityGrid counts={counts} /></div></div>
         </section>
-
-        <div className="flex flex-col gap-5 min-w-0">
-          <Link to="/network" className="ds-card flex items-center gap-4 p-5 hover:bg-ink-650 transition-colors">
-            <StatusIcon size={40} strokeWidth={1.5} className={clsx('shrink-0', loading ? 'text-ink-400' : operational ? 'text-emerald-400' : 'text-amber-400')} />
-            <div className="flex-1 min-w-0">
-              <p className="text-2xl font-bold text-ink-50">{loading ? '…' : operational ? 'Opérationnel' : 'Dégradé'}</p>
-              <p className="text-sm text-ink-300">
-                {net ? `${net.online}/${net.total} nœuds actifs` : 'État du cluster'}
-              </p>
-            </div>
-            <ChevronRight size={18} className="text-ink-300" />
-          </Link>
-
-          <section className="ds-card p-5 flex-1 flex flex-col gap-5">
-            <div>
-              <p className="flex items-baseline gap-2">
-                <span className="text-[52px] leading-none font-bold text-ink-50 tabular-nums">{streak}</span>
-                <span className="text-lg text-ink-300">jour{streak > 1 ? 's' : ''} d’affilée</span>
-              </p>
-              <p className="text-sm text-ink-300 mt-2">
-                {today > 0 ? `${today} sauvegarde${today > 1 ? 's' : ''} aujourd’hui.` : 'Sauvegardez aujourd’hui pour continuer la série.'}
-              </p>
-            </div>
-            <WeekDays counts={counts} />
-            {last && (
-              <Link to={`/backups/${last.backupId}`} className="mt-auto flex items-center gap-3 border-t border-ink-500 pt-4 group">
-                <HardDrive size={18} className="text-brand shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-ink-50 truncate group-hover:text-brand">{last.fileName}</p>
-                  <p className="text-xs text-ink-400">Dernière sauvegarde · {formatDate(last.timestamp)}</p>
-                </div>
-                <ChevronRight size={16} className="text-ink-300" />
-              </Link>
-            )}
-          </section>
-        </div>
-      </div>
 
       {/* Trois cartes : mise en route, planifications, dépôt */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch">
