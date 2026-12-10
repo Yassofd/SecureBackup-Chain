@@ -5,8 +5,7 @@ import { authApi } from '../services/api';
 import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
-import { Input, Textarea, Select } from '../components/ui/Input';
-import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
+import { Input } from '../components/ui/Input';
 
 export default function Login() {
   const [email,    setEmail]    = useState('');
@@ -39,33 +38,25 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-ink-950 flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Ambient glow — rappel du dégradé du logo (violet → magenta) */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-brand/[0.08] rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/4 right-1/4 w-[400px] h-[300px] bg-accent/[0.05] rounded-full blur-3xl pointer-events-none" />
-
-      {/* Bascule thème clair / sombre */}
-      <div className="absolute top-4 right-4 z-20">
-        <ThemeToggle variant="solid" />
-      </div>
-
-      <div className="w-full max-w-sm relative z-10">
-        {/* Logo + title */}
-        <div className="text-center mb-7">
-          <img
-            src="/logo.png" alt="DATABLOCKNET"
-            className="block w-16 h-16 mx-auto mb-4 object-contain"
-          />
-          <h1 className="text-2xl font-bold text-ink-50 tracking-tight">DATABLOCKNET</h1>
-          <p className="text-ink-300 text-sm mt-1">Connexion sécurisée</p>
+    <div className="min-h-screen bg-ink-950 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      {/* ── Formulaire ─────────────────────────────────────────────────── */}
+      <div className="flex flex-col min-h-screen px-6 py-5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <img src="/logo.png" alt="" className="w-8 h-8 object-contain" />
+            <span className="text-xl font-bold tracking-wide text-ink-50">DATABLOCKNET</span>
+          </div>
+          <ThemeToggle variant="solid" />
         </div>
 
-        {/* Form panel */}
-        <Card>
-          <CardHeader>
-            <CardTitle>{mfaReq ? 'Authentification MFA' : 'Connexion'}</CardTitle>
-          </CardHeader>
-          <CardBody>
+        <div className="flex-1 flex items-center justify-center">
+          <div className="w-full max-w-[420px] py-10">
+            <h1 className="text-[34px] font-semibold tracking-[-0.022em] text-ink-50 leading-tight">
+              {mfaReq ? 'Vérification' : 'Bon retour'}
+            </h1>
+            <p className="text-sm text-ink-300 mt-2 mb-7">
+              {mfaReq ? 'Authentification à deux facteurs' : 'Connectez-vous à votre espace de sauvegarde sécurisé'}
+            </p>
             <form onSubmit={handleSubmit} className="space-y-4">
               {!mfaReq && (
                 <>
@@ -115,14 +106,19 @@ export default function Login() {
                 </div>
               )}
 
-              <Button type="submit" disabled={loading} variant="primary" className="w-full">
+              <Button type="submit" disabled={loading} variant="primary" className="w-full !py-2.5 !text-[15px]">
                 {loading
                   ? <><Loader2 size={14} className="animate-spin" /> Connexion…</>
                   : mfaReq ? 'Vérifier' : 'Se connecter'}
               </Button>
             </form>
-          </CardBody>
-        </Card>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Panneau visuel ─────────────────────────────────────────────── */}
+      <div aria-hidden="true" className="hidden lg:flex relative overflow-hidden items-center justify-center login-visual">
+        <img src="/logo.png" alt="" className="relative w-[46%] max-w-[420px] object-contain" />
       </div>
     </div>
   );

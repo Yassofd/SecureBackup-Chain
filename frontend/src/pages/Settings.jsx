@@ -1,33 +1,24 @@
 import { useState, useEffect } from 'react';
 import { useAutoRefreshSetting } from '../lib/auto-refresh';
 import { motion } from 'framer-motion';
-import { Settings as SettingsIcon, Save, Loader2, Download, Upload, AlertTriangle, CheckCircle, HardDrive, Database, RefreshCw } from 'lucide-react';
+import { Settings as SettingsIcon, Save, Loader2, Download, Upload, AlertTriangle, CheckCircle, HardDrive, Database, RefreshCw, Monitor } from 'lucide-react';
 import clsx from 'clsx';
 import api from '../services/api';
 import Button from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
-import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
+import { PageHead, SubNav, IconPanel } from '../components/ui/Hax';
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] } } };
 
-function SectionCard({ title, children }) {
-  return (
-    <Card>
-      <CardHeader><CardTitle>{title}</CardTitle></CardHeader>
-      <CardBody className="space-y-4">{children}</CardBody>
-    </Card>
-  );
-}
-
 function Row({ label, description, soon = false, children }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-3 border-b border-ink-line last:border-0">
+    <div className="flex items-center justify-between gap-6 py-4 border-b border-ink-line last:border-0">
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-ink-100 flex items-center gap-2">
+        <p className="text-[15px] font-semibold text-ink-50 flex items-center gap-2">
           {label}
           {soon && <Badge variant="secondary" size="sm">Bientôt disponible</Badge>}
         </p>
-        {description && <p className="text-xs text-ink-400 mt-0.5">{description}</p>}
+        {description && <p className="text-sm text-ink-400 mt-1">{description}</p>}
       </div>
       <div className="shrink-0">{children}</div>
     </div>
@@ -58,7 +49,16 @@ function Toggle({ value, onChange, disabled = false }) {
     );
   }
 
+const SECTIONS = [
+  { id: 'interface',     label: 'Interface',     icon: Monitor },
+  { id: 'sauvegarde',    label: 'Sauvegarde',    icon: HardDrive },
+  { id: 'configuration', label: 'Configuration', icon: Download },
+  { id: 'snapshots',     label: 'Snapshots',     icon: Database },
+];
+
 export default function Settings() {
+  const [section, setSection] = useState('interface');
+  const goTo = (id) => { setSection(id); document.getElementById(`set-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   // Réglages pas encore branchés (bientôt disponibles) : les valeurs reflètent le comportement actuel
   const [settings, setSettings] = useState({
     notifications: true,   // la cloche de notifications est toujours active
@@ -121,16 +121,17 @@ export default function Settings() {
   }
 
   return (
-    <div className="p-6 space-y-5 max-w-3xl">
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section">
-        <div>
-          <h2 className="ds-section-title">Paramètres</h2>
-          <p className="ds-section-sub">Configuration de l'interface et du système</p>
-        </div>
-      </motion.div>
+    <div className="p-6 xl:px-10 max-w-6xl mx-auto">
+      <PageHead title="Paramètres" sub="Configuration de l’interface et du système" />
 
-      <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <SectionCard title="Interface">
+      <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-6 items-start">
+      <div className="hidden lg:block sticky top-2">
+        <SubNav value={section} onChange={goTo} groups={[{ label: 'Paramètres', items: SECTIONS }]} />
+      </div>
+      <div className="space-y-5 min-w-0">
+
+      <motion.div id="set-interface" initial="hidden" animate="visible" variants={fadeUp}>
+        <IconPanel icon={Monitor} title="Interface" bodyClass="px-6 py-3">
           <Row soon label="Notifications" description="Afficher les notifications push dans l'interface">
             <Toggle value={settings.notifications} onChange={set('notifications')} disabled />
           </Row>
@@ -140,22 +141,22 @@ export default function Settings() {
           <Row soon label="Mode compact" description="Réduire les espacements dans les tableaux">
             <Toggle value={settings.compactMode} onChange={set('compactMode')} disabled />
           </Row>
-        </SectionCard>
+        </IconPanel>
       </motion.div>
 
-      <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <SectionCard title="Sauvegarde">
+      <motion.div id="set-sauvegarde" initial="hidden" animate="visible" variants={fadeUp}>
+        <IconPanel icon={HardDrive} title="Sauvegarde" bodyClass="px-6 py-3">
           <Row soon label="Compression zstd" description="Compresser les données avant chiffrement (niveau 3)">
             <Toggle value={settings.backupCompress} onChange={set('backupCompress')} disabled />
           </Row>
           <Row soon label="Audit log" description="Enregistrer toutes les opérations dans le journal d'audit">
             <Toggle value={settings.auditLog} onChange={set('auditLog')} disabled />
           </Row>
-        </SectionCard>
+        </IconPanel>
       </motion.div>
 
-      <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <SectionCard title="Sauvegarde de la configuration">
+      <motion.div id="set-configuration" initial="hidden" animate="visible" variants={fadeUp}>
+        <IconPanel icon={Download} title="Sauvegarde de la configuration" bodyClass="p-6 space-y-4">
           <div className="flex flex-wrap gap-3">
             <Button onClick={exportConfig} disabled={exporting} variant="outline" className="flex items-center gap-2">
               {exporting ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />}
@@ -169,11 +170,11 @@ export default function Settings() {
           </div>
           {importErr && <p className="text-red-400 text-xs flex items-center gap-1.5"><AlertTriangle size={12} />{importErr}</p>}
           <p className="text-xs text-ink-400">Les fichiers de configuration sont chiffrés avec AES-256-GCM.</p>
-        </SectionCard>
+        </IconPanel>
       </motion.div>
 
-      <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <SectionCard title="Snapshots de configuration" icon={Database} iconColor="text-cyan-400">
+      <motion.div id="set-snapshots" initial="hidden" animate="visible" variants={fadeUp}>
+        <IconPanel icon={Database} title="Snapshots de configuration" bodyClass="p-6 space-y-4">
           <div className="flex flex-wrap gap-3">
             <Button
               onClick={triggerSnapshot}
@@ -203,7 +204,7 @@ export default function Settings() {
               ))}
             </div>
           )}
-        </SectionCard>
+        </IconPanel>
       </motion.div>
 
       <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section-actions flex items-start gap-4">
@@ -212,6 +213,8 @@ export default function Settings() {
     </Button>
     <Badge variant="secondary" size="sm" className="self-center">Bientôt disponible</Badge>
   </motion.div>
+      </div>
+      </div>
     </div>
   );
 }

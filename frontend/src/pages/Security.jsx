@@ -1,31 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
-import { motion } from 'framer-motion';
-import { ShieldCheck, Lock, Key, Eye, EyeOff, CheckCircle, XCircle, Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { ShieldCheck, Lock, Key, Eye, EyeOff, CheckCircle, XCircle, Loader2, AlertTriangle } from 'lucide-react';
 import clsx from 'clsx';
 import { authApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Input, Textarea, Select } from '../components/ui/Input';
-import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
-
-const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] } } };
-
-function SectionCard({ title, icon: Icon, iconColor = 'text-brand', children }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Icon size={13} className={iconColor} /> {title}
-        </CardTitle>
-      </CardHeader>
-      <CardBody className="space-y-4">{children}</CardBody>
-    </Card>
-  );
-}
+import { PageHead, SubNav, IconPanel, ProgressBar } from '../components/ui/Hax';
 
 /* ── MFA Section ──────────────────────────────────────────────────────────── */
-function MfaSection() {
+function MfaSection({ onState }) {
   const [step, setStep]     = useState('idle'); // idle | enabling | confirming | disabling
   const [qr, setQr]         = useState('');
   const [secret, setSecret] = useState('');
@@ -35,8 +19,8 @@ function MfaSection() {
   const [enabled, setEnabled] = useState(null); // null = état inconnu (chargement ou erreur)
 
   const refresh = useCallback(() => {
-    authApi.me().then(({ data }) => setEnabled(!!data.mfaEnabled)).catch(() => setEnabled(null));
-  }, []);
+    authApi.me().then(({ data }) => { setEnabled(!!data.mfaEnabled); onState?.(!!data.mfaEnabled); }).catch(() => setEnabled(null));
+  }, [onState]);
   useEffect(() => { refresh(); }, [refresh]);
 
   async function enable() {
@@ -173,66 +157,91 @@ function ChangePasswordSection() {
   );
 }
 
-/* ── Security status grid ────────────────────────────────────────────────── */
-function SecurityChecks() {
-  const checks = [
-    { label: 'Chiffrement AES-256-GCM',   ok: true,  detail: 'Toutes les données chiffrées au repos' },
+/* ── Posture de sécurité ─────────────────────────────────────────────────── */
+function securityChecks() {
+  const https = window.location.protocol === 'https:';
+  return [
+    { label: 'Chiffrement AES-256-GCM', ok: true, detail: 'Toutes les données chiffrées au repos' },
     // Reflète la réalité : l'interface/API n'est chiffrée que si elle est servie en HTTPS
     // (le réseau Fabric, lui, utilise toujours TLS entre ses nœuds).
-    window.location.protocol === 'https:'
-      ? { label: 'HTTPS (TLS) en transit', ok: true,  detail: 'Interface + API chiffrées ; Fabric en TLS' }
-      : { label: 'HTTPS (TLS) en transit', ok: false, detail: 'Interface et API servies en HTTP — seul Fabric utilise TLS' },
-    { label: 'JWT avec refresh tokens',   ok: true,  detail: 'Expiration 15min + rotation' },
-    { label: 'Rate limiting activé',      ok: true,  detail: '500 req/15min global, 20 auth' },
+    { label: 'HTTPS (TLS) en transit', ok: https, detail: https ? 'Interface + API chiffrées ; Fabric en TLS' : 'Interface et API servies en HTTP — seul Fabric utilise TLS' },
+    { label: 'JWT avec refresh tokens', ok: true, detail: 'Expiration 15min + rotation' },
+    { label: 'Rate limiting activé', ok: true, detail: '500 req/15min global, 20 auth' },
     { label: 'Headers de sécurité (Helmet)', ok: true, detail: 'CSP, HSTS, XFO, etc.' },
-    { label: 'Audit log complet',         ok: true,  detail: 'Toutes les opérations tracées' },
+    { label: 'Audit log complet', ok: true, detail: 'Toutes les opérations tracées' },
     { label: 'Signatures post-quantiques', ok: true, detail: 'ML-DSA-87 (FIPS 204) sur chaque sauvegarde' },
-    window.location.protocol === 'https:'
-      ? { label: 'Échange de clés post-quantique', ok: true,  detail: 'TLS 1.3 hybride X25519 + ML-KEM-768 (si le navigateur le gère)' }
-      : { label: 'Échange de clés post-quantique', ok: false, detail: 'Nécessite HTTPS' },
-    { label: 'Hyperledger Fabric',        ok: true,  detail: 'Blockchain immutable — preuve d\'intégrité' },
-    { label: 'IPFS Cluster',              ok: true,  detail: 'Stockage distribué redondant' },
+    { label: 'Échange de clés post-quantique', ok: https, detail: https ? 'TLS 1.3 hybride X25519 + ML-KEM-768 (si le navigateur le gère)' : 'Nécessite HTTPS' },
+    { label: 'Hyperledger Fabric', ok: true, detail: 'Blockchain immutable — preuve d\'intégrité' },
+    { label: 'IPFS Cluster', ok: true, detail: 'Stockage distribué redondant' },
   ];
-
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      {checks.map(({ label, ok, detail }) => (
-        <div key={label} className={clsx('flex items-start gap-3 px-4 py-3 rounded-xl border', ok ? 'bg-emerald-500/5 border-emerald-500/20' : 'bg-red-500/5 border-red-500/20')}>
-          {ok ? <CheckCircle size={14} className="text-emerald-400 shrink-0 mt-0.5" /> : <XCircle size={14} className="text-red-400 shrink-0 mt-0.5" />}
-          <div>
-            <p className="text-sm font-medium text-ink-100">{label}</p>
-            <p className="text-[11px] text-ink-400 mt-0.5">{detail}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
 }
 
+const SECTIONS = [
+  { id: 'posture',  label: 'Posture',            icon: ShieldCheck },
+  { id: 'mfa',      label: 'Double authentification', icon: Key },
+  { id: 'password', label: 'Mot de passe',       icon: Lock },
+];
+
 export default function Security() {
+  const [section, setSection] = useState('posture');
+  const [mfa, setMfa] = useState(false);
+  const goTo = (id) => { setSection(id); document.getElementById(`sec-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+
+  const checks = securityChecks();
+  const all = [...checks, { label: 'Double authentification (MFA)', ok: mfa }];
+  const score = Math.round((all.filter((c) => c.ok).length / all.length) * 100);
+
   return (
-    <div className="p-6 space-y-5">
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section">
-        <div>
-          <h2 className="ds-section-title">Sécurité</h2>
-          <p className="ds-section-sub">Authentification, chiffrement et posture de sécurité du système</p>
+    <div className="p-6 xl:px-10 max-w-[1500px] mx-auto">
+      <PageHead title="Sécurité" sub="Authentification, chiffrement et posture de sécurité du système" />
+
+      <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] 2xl:grid-cols-[240px_minmax(0,1fr)_340px] gap-6 items-start">
+        <div className="hidden lg:block sticky top-2">
+          <SubNav value={section} onChange={goTo} groups={[{ label: 'Compte et système', items: SECTIONS }]} />
         </div>
-      </motion.div>
 
-      <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <SectionCard title="Posture de sécurité" icon={ShieldCheck} iconColor="text-emerald-400">
-          <SecurityChecks />
-        </SectionCard>
-      </motion.div>
+        <div className="space-y-5 min-w-0">
+          <IconPanel id="sec-posture" icon={ShieldCheck} title="Posture de sécurité" bodyClass="px-6 py-2">
+            {checks.map(({ label, ok, detail }) => (
+              <div key={label} className="flex flex-wrap items-center justify-between gap-3 py-4 border-b border-ink-500/60 last:border-b-0">
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold text-ink-50">{label}</p>
+                  <p className="text-sm text-ink-400 mt-1">{detail}</p>
+                </div>
+                <Badge variant={ok ? 'success' : 'danger'} size="sm" className="inline-flex items-center gap-1">
+                  {ok ? <CheckCircle size={11} /> : <XCircle size={11} />} {ok ? 'Actif' : 'Inactif'}
+                </Badge>
+              </div>
+            ))}
+          </IconPanel>
 
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-        <SectionCard title="Authentification MFA (TOTP)" icon={Key} iconColor="text-amber-400">
-          <MfaSection />
-        </SectionCard>
-        <SectionCard title="Changer le mot de passe" icon={Lock} iconColor="text-brand">
-          <ChangePasswordSection />
-        </SectionCard>
-      </motion.div>
+          <IconPanel id="sec-mfa" icon={Key} title="Authentification MFA (TOTP)">
+            <MfaSection onState={setMfa} />
+          </IconPanel>
+
+          <IconPanel id="sec-password" icon={Lock} title="Changer le mot de passe">
+            <ChangePasswordSection />
+          </IconPanel>
+        </div>
+
+        <aside className="hidden 2xl:block sticky top-2">
+          <section className="ds-card p-5">
+            <div className="flex items-baseline justify-between">
+              <h3 className="text-[15px] font-semibold text-ink-50">Niveau de sécurité</h3>
+              <span className="text-sm text-ink-300 tabular-nums">{score}%</span>
+            </div>
+            <ProgressBar value={score} className="mt-3 mb-4" />
+            <ul className="space-y-2">
+              {[...all].sort((a, b) => Number(a.ok) - Number(b.ok)).map((c) => (
+                <li key={c.label} className={clsx('flex items-center gap-2.5 text-sm', c.ok ? 'text-ink-400 line-through' : 'text-ink-100')}>
+                  {c.ok ? <CheckCircle size={14} className="text-emerald-400 shrink-0" /> : <XCircle size={14} className="text-amber-400 shrink-0" />}
+                  {c.label}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

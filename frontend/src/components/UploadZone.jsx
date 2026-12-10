@@ -258,7 +258,7 @@ export default function UploadZone({ onSuccess }) {
                 width:      `${progress}%`,
                 background: paused
                   ? `linear-gradient(90deg, #92400e, ${themeStatus.warn}, #fcd34d)`
-                  : 'linear-gradient(90deg, #5530B8, #6B3EE2, #9B7BF5)',
+                  : 'linear-gradient(90deg, #037fae, #049fd9, #4db3e8)',
                 boxShadow: paused
                   ? `0 0 8px ${rgba(themeStatus.warn, 0.5)}`
                   : `0 0 8px ${rgba(chart.brand, 0.5)}`,

@@ -1,3 +1,4 @@
+import { StatTile } from '../components/ui/Hax';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   Server, Play, CheckCircle, XCircle,
@@ -235,24 +236,8 @@ function NodeRow({ node, accent, onDelete, onStatusChange }) {
   );
 }
 
-function Kpi({ icon: Icon, label, value, sub, tone = 'text-brand', ratio }) {
-  return (
-    <Card className="relative overflow-hidden p-4 flex items-center gap-3">
-      <span className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-brand via-accent to-transparent opacity-70" />
-      <span className="w-11 h-11 rounded-xl bg-gradient-to-br from-brand/20 to-accent/10 border border-brand/20 flex items-center justify-center shrink-0">
-        <Icon size={18} className={tone} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] uppercase tracking-wider text-ink-300">{label}</p>
-        <p className="text-2xl font-bold text-ink-50 leading-tight tracking-tight">{value}</p>
-        {ratio != null ? (
-          <div className="h-1 mt-1.5 rounded-full bg-ink-600 overflow-hidden">
-            <div className="h-full rounded-full bg-emerald-400 transition-all duration-500" style={{ width: `${ratio * 100}%` }} />
-          </div>
-        ) : sub && <p className="text-[11px] text-ink-300 truncate">{sub}</p>}
-      </div>
-    </Card>
-  );
+function Kpi({ label, value, tone = 'brand', active = false }) {
+  return <StatTile value={value} label={label} tone={tone} active={active} />;
 }
 
 /** Frise des organisations reliées entre elles (topologie Raft), avec un raccourci d'ajout. */
@@ -267,14 +252,14 @@ function TopologyStrip({ nodes, series, onAdd, adding }) {
             <div key={n.id || n.orgNum} className="flex items-center">
               <div className="flex flex-col items-center gap-1.5 w-24">
                 <span className="relative w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm"
-                  style={{ background: `${c}1f`, border: `2px solid ${ok ? c : 'transparent'}`, color: c, boxShadow: ok ? `0 0 18px ${c}33` : 'none' }}>
+                  style={{ background: `${c}1f`, border: `2px solid ${ok ? c : 'transparent'}`, color: c }}>
                   {n.orgNum}
                   <span className={clsx('absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-ink-700',
                     STATUS_DOT[n.status] || 'bg-ink-400', n.status === 'deploying' && 'animate-pulse')} />
                 </span>
                 <span className="text-[11px] font-medium text-ink-100">{n.orgName}</span>
               </div>
-              <span className="w-8 h-px bg-gradient-to-r from-ink-400 to-ink-500" />
+              <span className="w-8 h-px bg-ink-500" />
             </div>
           );
         })}
@@ -331,10 +316,10 @@ export default function Deployment() {
       </div>
 
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-        <Kpi icon={Server} label="Nœuds" value={nodes.length} sub="organisations Fabric" />
-        <Kpi icon={CheckCircle} label="Actifs" value={`${nodes.filter((n) => n.status === 'running').length}/${nodes.length}`} ratio={nodes.length ? nodes.filter((n) => n.status === 'running').length / nodes.length : 0} tone="text-emerald-400" />
-        <Kpi icon={Network} label="Quorum Raft" value={`${nodes.filter((n) => n.status === 'running').length >= Math.floor(nodes.length / 2) + 1 ? 'Atteint' : 'Perdu'}`} sub={`majorité : ${Math.floor(nodes.length / 2) + 1} orderers`} tone="text-accent" />
-        <Kpi icon={Package} label="Hôte" value="Docker" sub="mono-hôte, réseau partagé" tone="text-ink-100" />
+        <Kpi active label="organisations Fabric" value={nodes.length} />
+        <Kpi active tone="green" label="nœuds actifs" value={`${nodes.filter((n) => n.status === 'running').length}/${nodes.length}`} />
+        <Kpi label={`quorum Raft (majorité ${Math.floor(nodes.length / 2) + 1})`} value={`${nodes.filter((n) => n.status === 'running').length >= Math.floor(nodes.length / 2) + 1 ? 'Atteint' : 'Perdu'}`} />
+        <Kpi label="mono-hôte" value="Docker" />
       </div>
 
       <DeployProgress />

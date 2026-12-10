@@ -14,8 +14,8 @@ export function NetworkLegend() {
         <span className="text-ink-300">Hors ligne</span>
       </div>
       <div className="flex items-center gap-2">
-        <div className="w-4 h-4 rounded-full bg-purple-500/25 flex items-center justify-center">
-          <span className="text-[8px] text-purple-400">♛</span>
+        <div className="w-4 h-4 rounded-full bg-brand-600/30 flex items-center justify-center">
+          <span className="text-[8px] text-brand">♛</span>
         </div>
         <span className="text-ink-300">Leader</span>
       </div>

@@ -14,119 +14,111 @@
      Ce miroir permet aux compositions existantes (bg-ink-700, text-ink-300,
      border-ink-500…) de rester valides dans les deux thèmes.
 
-     Le mode sombre reprend EXACTEMENT les valeurs d'origine de l'application :
-     seule la teinte d'accentuation passe du cyan au violet du logo.
+     Style : surfaces neutres, accent cyan, bordures fines, aucun halo.
      ═══════════════════════════════════════════════════════════════════════════════════════ */
 
   /* ── Mode clair ─────────────────────────────────────────────────────────── */
   :root {
-    /* Échelle neutre (teintée violet, dérivée de #6B3EE2) */
-    --c-ink-950: 255 255 255;   /* fond le plus profond (page de connexion)   */
-    --c-ink-900: 255 255 255;   /* fond général (contenu, body)               */
-    --c-ink-850: 255 255 255;
-    --c-ink-800: 240 240 247;   /* en-têtes de panneaux, infobulles, modales  */
+    /* Échelle neutre (sans teinte) */
+    --c-ink-950: 255 255 255;
+    --c-ink-900: 248 248 249;
+    --c-ink-850: 251 251 252;
+    --c-ink-800: 245 245 246;
     --c-ink-750: 255 255 255;
     --c-ink-700: 255 255 255;   /* cartes, panneaux, barre latérale           */
-    --c-ink-650: 241 241 248;
-    --c-ink-600: 233 233 242;   /* champs de saisie, surfaces secondaires     */
-    --c-ink-550: 226 226 237;   /* survol                                     */
-    --c-ink-500: 220 220 234;   /* bordures principales                       */
-    --c-ink-450: 208 208 226;
-    --c-ink-400: 110 110 145;   /* texte le plus discret  (4,9:1 sur blanc)   */
-    --c-ink-300:  95  95 125;   /* texte secondaire       (6,1:1)             */
-    --c-ink-200:  69  69 106;   /* libellés               (9,1:1)             */
-    --c-ink-100:  42  42  74;
-    --c-ink-50:   21  21  46;   /* texte principal       (15,5:1)             */
-    --c-ink-ghost: 148 148 180; /* texte « fantôme », pastilles vides (3,1:1) */
-    --c-ink-line: 228 228 240;  /* séparateurs fins (barres, lignes de tableau) */
+    --c-ink-650: 244 244 246;
+    --c-ink-600: 240 240 242;
+    --c-ink-550: 233 233 236;   /* survol                                     */
+    --c-ink-500: 222 222 226;   /* bordures principales                       */
+    --c-ink-450: 205 205 210;
+    --c-ink-400: 106 106 114;
+    --c-ink-300:  88  88  95;
+    --c-ink-200:  63  63  70;
+    --c-ink-100:  39  39  44;
+    --c-ink-50:   10  10  11;
+    --c-ink-ghost: 150 150 156;
+    --c-ink-line: 231 231 234;
 
-    /* Violet du logo — valeur exacte #6B3EE2 */
-    --c-brand-400: 125  85 232;
-    --c-brand-500: 107  62 226;   /* = #6B3EE2 */
-    --c-brand-600:  85  48 184;
-    /* Violet des aplats (boutons pleins) : garantit blanc sur violet ≥ 4,5:1 */
-    --c-brand-solid:        107 62 226;
-    --c-brand-solid-hover:  125 85 232;
-    --c-brand-solid-active:  85 48 184;
+    /* Cyan (accent), assombri pour rester lisible sur blanc */
+    --c-brand-400:   3 127 174;
+    --c-brand-500:   3 116 158;
+    --c-brand-600:   2  96 132;
+    --c-brand-solid:            4 159 217;
+    --c-brand-solid-hover:     46 176 230;
+    --c-brand-solid-active:     3 143 196;
 
-    /* Rose-magenta du logo (#D628B4 → variante assombrie pour le texte) */
-    --c-accent-400: 201  59 174;
-    --c-accent-500: 176  31 148;
-    --c-accent-600: 138  24 120;
+    /* Violet : couleur secondaire (information) */
+    --c-accent-400: 124  58 237;
+    --c-accent-500: 109  40 217;
+    --c-accent-600:  91  33 182;
 
     /* Couleurs d'état : nuances assombries pour rester lisibles sur blanc */
     --c-emerald-400:   4 120  87;
-    --c-red-400:     220  38  38;
-    --c-amber-400:   180  83   9;
-    --c-purple-400:  126  34 206;
+    --c-red-400:     200  25  55;
+    --c-amber-400:   161  98   7;
+    --c-purple-400:  109  40 217;
     --c-indigo-400:   67  56 202;
-    --c-blue-400:     29  78 216;
+    --c-blue-400:      3 116 158;
 
     /* Chrome */
-    --c-scroll:      200 200 218;
-    --c-inset-top:     0   0   0 / 0.04;
-    --c-shadow:       24  24  60 / 0.12;
-    --c-shadow-modal: 24  24  60 / 0.18;
-    --c-shadow-pop:   24  24  60 / 0.14;
-    --c-glass-ring:    0   0   0 / 0.05;
-    --c-topbar:      255 255 255 / 0.85;
-    --c-backdrop:     24  24  60 / 0.35;
+    --c-scroll:      205 205 210;
+    --c-inset-top:     0   0   0 / 0.03;
+    --c-shadow:        0   0   0 / 0.06;
+    --c-shadow-modal:  0   0   0 / 0.18;
+    --c-shadow-pop:    0   0   0 / 0.12;
+    --c-glass-ring:    0   0   0 / 0.06;
+    --c-topbar:      248 248 249 / 0.88;
+    --c-backdrop:      0   0   0 / 0.35;
   }
 
-  /* ── Mode sombre (valeurs historiques de l'application) ──────────────────── */
+  /* ── Mode sombre : surfaces noires neutres, accent cyan ──────────────────── */
   html.dark {
-    --c-ink-950:   6   6  15;
-    --c-ink-900:  11  11  24;
-    --c-ink-850:  15  15  32;
-    --c-ink-800:  19  19  40;
-    --c-ink-750:  23  23  46;
-    --c-ink-700:  28  28  54;
-    --c-ink-650:  32  32  62;
-    --c-ink-600:  37  37  69;
-    --c-ink-550:  42  42  78;
-    --c-ink-500:  48  48  88;
-    --c-ink-450:  58  58 104;
-    /* Texte : relevé pour le contraste WCAG AA sur cartes (28 28 54).
-       400 : 1,9 → 4,5:1   300 : 3,1 → 5,3:1   200 : 5,3 → 7,4:1       */
-    --c-ink-400: 128 128 182;
-    --c-ink-300: 146 146 194;
-    --c-ink-200: 170 170 210;
-    --c-ink-100: 182 182 208;
-    --c-ink-50:  238 238 252;
-    --c-ink-ghost: 48  48  88;  /* = ancien ink-500 (aspect d'origine)        */
-    --c-ink-line:  28  28  54;  /* = ancien ink-700                           */
+    --c-ink-950:   0   0   0;
+    --c-ink-900:  10  10  11;   /* plan principal   */
+    --c-ink-850:  18 18 20;
+    --c-ink-800:  27 27 30;   /* en-têtes         */
+    --c-ink-750:  22 22 25;
+    --c-ink-700:  18 18 20;   /* cartes           */
+    --c-ink-650:  27 27 30;
+    --c-ink-600:  36 36 40;
+    --c-ink-550:  45 45 50;   /* survol           */
+    --c-ink-500:  42 42 47;   /* bordures         */
+    --c-ink-450:  72 72 80;
+    --c-ink-400: 146 146 146;
+    --c-ink-300: 160 160 160;
+    --c-ink-200: 208 208 208;
+    --c-ink-100: 225 225 225;
+    --c-ink-50:  245 245 245;
+    --c-ink-ghost: 85  85  85;
+    --c-ink-line:  32 32 36;
 
-    /* Violet du logo éclairci : #6B3EE2 brut ne tient pas le contraste
-       sur fond très foncé (3,8:1) — on conserve la teinte, pas la clarté. */
-    --c-brand-400: 183 155 249;
-    --c-brand-500: 155 123 245;
-    --c-brand-600: 124  92 240;
-    /* Aplats : blanc sur #7C5CF0 = 4,5:1 (AA) */
-    --c-brand-solid:        124  92 240;
-    --c-brand-solid-hover:  139  98 240;
-    --c-brand-solid-active: 107  62 226;
+    --c-brand-400: 152 220 255;
+    --c-brand-500:  77 179 232;
+    --c-brand-600:   4 159 217;
+    /* Aplats : cyan #049FD9, libellé blanc */
+    --c-brand-solid:            4 159 217;
+    --c-brand-solid-hover:     46 176 230;
+    --c-brand-solid-active:     3 143 196;
 
-    /* Magenta du logo (fidèle à #D628B4) */
-    --c-accent-400: 228  79 198;
-    --c-accent-500: 214  40 180;
-    --c-accent-600: 168  30 142;
+    --c-accent-400: 196 181 253;
+    --c-accent-500: 167 139 250;
+    --c-accent-600: 139  92 246;
 
-    /* Couleurs d'état : nuances Tailwind d'origine (calibrées fond sombre) */
-    --c-emerald-400:  52 211 153;
-    --c-red-400:     248 113 113;
-    --c-amber-400:   251 191  36;
-    --c-purple-400:  192 132 252;
+    --c-emerald-400:  63 214 140;
+    --c-red-400:     255  92 108;
+    --c-amber-400:   245 166  35;
+    --c-purple-400:  167 139 250;
     --c-indigo-400:  129 140 248;
-    --c-blue-400:     96 165 250;
+    --c-blue-400:     77 179 232;
 
-    --c-scroll:       48  48  88;
-    --c-inset-top:   255 255 255 / 0.05;
-    --c-shadow:        0   0   0 / 0.40;
+    --c-scroll:       55  55  61;
+    --c-inset-top:   255 255 255 / 0.07;
+    --c-shadow:        0   0   0 / 0.30;
     --c-shadow-modal:  0   0   0 / 0.60;
     --c-shadow-pop:    0   0   0 / 0.50;
-    --c-glass-ring:  255 255 255 / 0.06;
-    --c-topbar:       11  11  24 / 0.85;
-    --c-backdrop:      6   6  15 / 0.70;
+    --c-glass-ring:  255 255 255 / 0.07;
+    --c-topbar:       10  10  11 / 0.88;
+    --c-backdrop:      0   0   0 / 0.70;
   }
 
   html {
@@ -180,7 +172,6 @@
   }
   .btn-primary:hover:not(:disabled) {
     background-color: rgb(var(--c-brand-solid-hover));
-    box-shadow: 0 0 16px rgb(var(--c-brand-500) / 0.38), 0 0 5px rgb(var(--c-accent-500) / 0.22);
   }
   .btn-primary:active:not(:disabled) { background-color: rgb(var(--c-brand-solid-active)); }
   .btn-primary:focus-visible {
@@ -202,20 +193,12 @@
            px-4 py-2 rounded-lg text-sm font-medium
            disabled:opacity-40 transition-all duration-150;
   }
-  .btn-outline:hover:not(:disabled) {
-    box-shadow: 0 0 10px rgb(var(--c-brand-500) / 0.18);
-  }
-
   .btn-danger {
     @apply inline-flex items-center justify-center gap-1.5
            bg-red-500/10 text-red-400 border border-red-500/25
            px-4 py-2 rounded-lg text-sm font-medium
            hover:bg-red-500/20 transition-all duration-150;
   }
-  .btn-danger:hover {
-    box-shadow: 0 0 12px rgba(239,68,68,0.18);
-  }
-
   .btn-success {
     @apply inline-flex items-center justify-center gap-1.5
            bg-emerald-500/10 text-emerald-400 border border-emerald-500/25
@@ -226,17 +209,17 @@
 
   /* ── Form controls ──────────────────────────────────────────────────────── */
   .input {
-    @apply w-full bg-ink-600/80 border border-ink-500/70 rounded-lg
+    @apply w-full bg-ink-900 border border-ink-500 rounded-lg
            px-3 py-2 text-sm text-ink-50
            placeholder:text-ink-300
            focus:outline-none focus:border-brand/70
            transition-all duration-150;
   }
   .input:focus {
-    box-shadow: 0 0 0 3px rgb(var(--c-brand-500) / 0.13), 0 0 12px rgb(var(--c-brand-500) / 0.09);
+    box-shadow: 0 0 0 1px rgb(var(--c-brand-500));
   }
   .label {
-    @apply block text-xs font-medium text-ink-200 mb-1.5 uppercase tracking-wide;
+    @apply block text-[11px] font-semibold text-ink-200 mb-1.5 uppercase tracking-[0.08em];
   }
 
   /* ── Badges ─────────────────────────────────────────────────────────────── */
@@ -257,7 +240,7 @@
            uppercase tracking-widest pb-3 px-4
            bg-ink-800/50;
   }
-  .td { @apply py-3.5 px-4 text-sm; }
+  .td { @apply py-4 px-5 text-sm; }
   .tr-hover {
     @apply transition-colors duration-100
            hover:bg-brand/[0.04] hover:border-l-2 hover:border-l-brand/40;
@@ -267,12 +250,10 @@
   .dot-live {
     @apply inline-block w-1.5 h-1.5 rounded-full bg-emerald-400;
     animation: glowPulse 2.5s ease-in-out infinite;
-    box-shadow: 0 0 6px rgba(16,185,129,0.7);
-  }
+      }
   .dot-error {
     @apply inline-block w-1.5 h-1.5 rounded-full bg-red-400;
-    box-shadow: 0 0 6px rgba(239,68,68,0.6);
-  }
+      }
 
   /* ── Misc ────────────────────────────────────────────────────────────────── */
   .divider { @apply border-t border-ink-500/60; }
@@ -286,28 +267,24 @@
 
   /* Tokens d'espacement et de transition */
   :root {
-    --ds-radius: 0.5rem;
-    --ds-radius-sm: 0.375rem;
-    --ds-radius-lg: 0.75rem;
+    --ds-radius: 6px;
+    --ds-radius-sm: 4px;
+    --ds-radius-lg: 10px;
     --ds-transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     --ds-transition-fast: all 0.1s ease;
   }
 
   /* ── Carte ───────────────────────────────────────────────────────────────── */
   .ds-card {
-    @apply bg-ink-700 border border-ink-500/60
-           transition-[border-color,box-shadow] duration-200;
+    @apply bg-ink-700 border border-ink-500 transition-colors duration-200;
     border-radius: var(--ds-radius-lg);
-    box-shadow: 0 1px 3px rgb(var(--c-shadow)), 0 1px 2px rgb(var(--c-shadow) / 0.06);
-  }
-  .ds-card:hover {
-    border-color: rgb(var(--c-ink-450));
+    box-shadow: inset 0 1px 0 rgb(var(--c-inset-top));
   }
   .ds-card-header {
-    @apply flex items-center justify-between px-5 py-4 border-b border-ink-500/50 bg-ink-800/40;
+    @apply flex items-center justify-between px-5 py-3 min-h-[56px] border-b border-ink-500;
   }
   .ds-card-title {
-    @apply text-sm font-semibold text-ink-50 tracking-tight leading-none;
+    @apply text-[15px] font-semibold text-ink-50 tracking-tight leading-none;
   }
   .ds-card-sub {
     @apply text-[11px] text-ink-300 mt-0.5 font-mono leading-none;
@@ -334,7 +311,6 @@
   }
   .ds-btn-primary:hover:not(:disabled) {
     background-color: rgb(var(--c-brand-solid-hover));
-    box-shadow: 0 0 16px rgb(var(--c-brand-500) / 0.35), 0 0 5px rgb(var(--c-accent-500) / 0.2);
   }
   .ds-btn-primary:focus-visible {
     outline: none;
@@ -349,7 +325,6 @@
   }
   .ds-btn-danger:hover:not(:disabled) {
     background-color: rgba(239, 68, 68, 0.2);
-    box-shadow: 0 0 12px rgba(239, 68, 68, 0.15);
   }
   .ds-btn-outline {
     @apply border border-ink-400/80 text-ink-200 hover:border-brand hover:text-brand;
@@ -359,7 +334,7 @@
   /* ── Badge cohérent ──────────────────────────────────────────────────────── */
   .ds-badge {
     @apply inline-flex items-center justify-center whitespace-nowrap shrink-0
-           min-h-[24px] rounded-full border font-medium text-xs transition-colors duration-150;
+           min-h-[24px] rounded-full border font-medium text-[11px] transition-colors duration-150;
   }
   .ds-badge-primary   { @apply px-3 py-1 bg-brand/15 text-brand border border-brand/30; }
   .ds-badge-success   { @apply px-3 py-1 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30; }
@@ -370,13 +345,13 @@
 
   /* ── Input cohérent ──────────────────────────────────────────────────────── */
   .ds-input {
-    @apply w-full bg-ink-600/80 border border-ink-500/70
+    @apply w-full bg-ink-900 border border-ink-500
            px-3 py-2 text-sm text-ink-50 placeholder:text-ink-300
            focus:outline-none focus:border-brand/70 transition-[border-color,box-shadow] duration-150;
     border-radius: var(--ds-radius);
   }
   .ds-input:focus {
-    box-shadow: 0 0 0 3px rgb(var(--c-brand-500) / 0.13), 0 0 12px rgb(var(--c-brand-500) / 0.09);
+    box-shadow: 0 0 0 1px rgb(var(--c-brand-500));
   }
   .ds-input:disabled { @apply opacity-50 cursor-not-allowed; }
 
@@ -385,14 +360,14 @@
     @apply w-full text-left border-collapse;
   }
   .ds-table th {
-    @apply text-[10px] font-semibold text-ink-300 uppercase tracking-widest
-           pt-3 pb-3 px-4 bg-ink-800/40 border-b border-ink-500/50;
+    @apply text-[11px] font-semibold text-ink-400 uppercase tracking-[0.08em]
+           py-3.5 px-5 border-b border-ink-500 whitespace-nowrap;
   }
   .ds-table td {
-    @apply py-3.5 px-4 text-sm border-b border-ink-500/40;
+    @apply py-4 px-5 text-sm border-b border-ink-500/60;
   }
-  .ds-table tr:hover {
-    @apply bg-brand/[0.03];
+  .ds-table tbody tr:hover {
+    @apply bg-ink-600/40;
   }
   .ds-table tr:last-child td {
     @apply border-b-0;
@@ -403,10 +378,10 @@
     @apply mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3;
   }
   .ds-section-title {
-    @apply text-lg font-bold text-ink-50 tracking-tight leading-tight;
+    @apply text-[34px] font-bold text-ink-50 tracking-[-0.025em] leading-none;
   }
   .ds-section-sub {
-    @apply text-sm text-ink-300 mt-0.5;
+    @apply text-sm text-ink-300 mt-2;
   }
   .ds-section-actions {
     @apply flex items-center gap-2;
@@ -511,4 +486,14 @@
   .status-pulse {
     animation: statusPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
+}
+
+/* Panneau visuel de la page de connexion : halo cyan et trame fine, sans image externe */
+.login-visual {
+  background-color: #000;
+  background-image:
+    radial-gradient(ellipse 70% 60% at 55% 50%, rgba(4, 159, 217, 0.22), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 48px 48px, 48px 48px;
 }

@@ -1,5 +1,5 @@
 /**
- * Palette DATABLOCKNET — dérivée du logo.
+ * Palette DATABLOCKNET — surfaces neutres, accent cyan (LOGO conserve les teintes du logo).
  *
  * Le logo est composé de trois hexagones en dégradé :
  *   • partie gauche  → #6B3EE2  (violet-bleu)   RGB 107, 62, 226
@@ -23,29 +23,29 @@ export const LOGO = {
 
 /** Couleur de marque effective par thème (identique à `--c-brand-500`). */
 export const BRAND = {
-  dark:  '#9B7BF5',
-  light: '#6B3EE2',
+  dark:  '#4DB3E8',
+  light: '#03749E',
 };
 
 /** Palette « chrome » des graphiques (axes, grilles, surfaces). */
 export const CHART = {
   dark: {
-    tick:    '#6565a0',
-    grid:    'rgba(48,48,88,0.5)',
-    surface: '#1c1c36',
-    border:  'rgba(50,50,90,0.7)',
-    cursor:  'rgba(155,123,245,0.06)',
-    brand:   '#9B7BF5',
-    accent:  '#D628B4',
+    tick:    '#929292',
+    grid:    'rgba(55,55,61,0.5)',
+    surface: '#1b1b1e',
+    border:  'rgba(55,55,61,1)',
+    cursor:  'rgba(77,179,232,0.07)',
+    brand:   '#4DB3E8',
+    accent:  '#A78BFA',
   },
   light: {
-    tick:    '#5f5f7d',
-    grid:    'rgba(200,200,220,0.55)',
+    tick:    '#58585f',
+    grid:    'rgba(222,222,226,0.7)',
     surface: '#ffffff',
-    border:  'rgba(226,226,238,1)',
-    cursor:  'rgba(107,62,226,0.07)',
-    brand:   '#6B3EE2',
-    accent:  '#A81E8E',
+    border:  'rgba(222,222,226,1)',
+    cursor:  'rgba(3,116,158,0.07)',
+    brand:   '#03749E',
+    accent:  '#6D28D9',
   },
 };
 
@@ -57,11 +57,11 @@ export const CHART = {
  */
 export const SERIES = {
   dark: [
-    '#9B7BF5', '#D628B4', '#22D3EE', '#34D399', '#FBBF24',
-    '#F87171', '#60A5FA', '#F472B6', '#2DD4BF', '#FB923C',
+    '#4DB3E8', '#A78BFA', '#FF8A3D', '#34D399', '#FBBF24',
+    '#F87171', '#60A5FA', '#F472B6', '#2DD4BF', '#2DD4BF',
   ],
   light: [
-    '#6B3EE2', '#A81E8E', '#0E7490', '#047857', '#B45309',
+    '#03749E', '#6D28D9', '#C2410C', '#047857', '#B45309',
     '#DC2626', '#1D4ED8', '#BE185D', '#0F766E', '#C2410C',
   ],
 };
@@ -125,23 +125,23 @@ function buildStatSet(colors) {
 /** Cartes de statistiques (StatCard, MetricCard). */
 export const STAT = {
   dark: buildStatSet({
-    brand: '#9B7BF5', accent: '#D628B4', green: '#34D399', amber: '#FBBF24',
-    red: '#F87171', purple: '#C084FC', indigo: '#818CF8', blue: '#60A5FA',
+    brand: '#4DB3E8', accent: '#A78BFA', green: '#3FD68C', amber: '#F5A623',
+    red: '#FF5C6C', purple: '#C084FC', indigo: '#818CF8', blue: '#60A5FA',
   }),
   light: buildStatSet({
-    brand: '#6B3EE2', accent: '#A81E8E', green: '#047857', amber: '#B45309',
+    brand: '#03749E', accent: '#6D28D9', green: '#047857', amber: '#B45309',
     red: '#DC2626', purple: '#7E22CE', indigo: '#4338CA', blue: '#1D4ED8',
   }),
 };
 
 /** Seuils warn / crit des jauges et lignes de référence (Monitoring). */
 export const STATUS = {
-  dark:  { warn: '#F59E0B', crit: '#EF4444' },
+  dark:  { warn: '#F5A623', crit: '#FF5C6C' },
   light: { warn: '#B45309', crit: '#DC2626' },
 };
 
 /** Couleurs des jauges Monitoring (CPU, mémoire, disque, latence). */
 export const METRIC = {
-  dark:  { cpu: '#9B7BF5', ram: '#D628B4', disk: '#34D399', lat: '#FBBF24' },
-  light: { cpu: '#6B3EE2', ram: '#A81E8E', disk: '#047857', lat: '#B45309' },
+  dark:  { cpu: '#4DB3E8', ram: '#A78BFA', disk: '#3FD68C', lat: '#F5A623' },
+  light: { cpu: '#03749E', ram: '#6D28D9', disk: '#047857', lat: '#B45309' },
 };

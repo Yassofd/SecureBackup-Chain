@@ -1,11 +1,11 @@
 import clsx from 'clsx';
 import { useState, useEffect } from 'react';
-import { ClipboardList, Download, Search, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ClipboardList, Download, Search, ChevronLeft, ChevronRight, Loader2, HardDrive, ShieldCheck, Server, HardDriveDownload } from 'lucide-react';
 import { auditApi } from '../services/api';
 import Button from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
-import { Input, Textarea, Select } from '../components/ui/Input';
-import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
+import { Input } from '../components/ui/Input';
+import { PageHead, SubNav } from '../components/ui/Hax';
 
 const ACTION_LABELS = {
   BACKUP_REGISTERED: 'Sauvegarde créée',
@@ -21,6 +21,19 @@ const ACTION_VARIANT = {
   restore_remote:    'warning',
   restore_sftp:      'warning',
 };
+
+const AUDIT_GROUPS = [
+  { label: 'Journal', items: [{ id: '', label: 'Toutes les opérations', icon: ClipboardList }] },
+  { label: 'Sauvegardes', items: [
+    { id: 'BACKUP_REGISTERED', label: 'Sauvegarde créée', icon: HardDrive },
+    { id: 'BACKUP_READ', label: 'Lecture', icon: Download },
+    { id: 'INTEGRITY_VERIFIED', label: 'Intégrité vérifiée', icon: ShieldCheck },
+  ] },
+  { label: 'Restaurations', items: [
+    { id: 'restore_remote', label: 'Distante (SSH)', icon: Server },
+    { id: 'restore_sftp', label: 'Distante (SFTP)', icon: HardDriveDownload },
+  ] },
+];
 
 // datetime-local est en heure locale du navigateur : l'API attend de l'ISO UTC
 function toIso(v) {
@@ -63,6 +76,11 @@ export default function Audit() {
 
   useEffect(() => { load(1, {}); }, []);
 
+  function selectAction(action) {
+    const next = { ...filters, action };
+    setFilters(next); setApplied(next); setPage(1); load(1, next);
+  }
+
   function applyFilters(e) {
     e.preventDefault();
     setApplied({ ...filters }); setPage(1); load(1, { ...filters });
@@ -87,67 +105,48 @@ export default function Audit() {
   const totalPages = Math.max(1, Math.ceil(total / LIMIT));
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-6 xl:px-10 space-y-5 max-w-[1700px] mx-auto">
 
-      {/* Page header */}
-      <div className="ds-section">
-        <div>
-          <h2 className="ds-section-title">Journal d'audit</h2>
-          <p className="ds-section-sub">Opérations enregistrées sur le ledger Hyperledger Fabric</p>
-        </div>
-        <div className="ds-section-actions">
+      <PageHead title="Journal d’audit" sub="Opérations enregistrées sur le ledger Hyperledger Fabric" actions={(
+        <>
           <Button onClick={() => doExport('csv')} disabled={!!exporting} variant="outline" className="flex items-center gap-1.5">
             {exporting === 'csv' ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />} CSV
           </Button>
           <Button onClick={() => doExport('pdf')} disabled={!!exporting} variant="primary" className="flex items-center gap-1.5">
             {exporting === 'pdf' ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />} PDF
           </Button>
-        </div>
-      </div>
+        </>
+      )} />
 
-      {/* Filters */}
-      <form onSubmit={applyFilters} className="mb-4">
-        <Card>
-          <CardHeader>
-            <CardTitle>Filtres</CardTitle>
-          </CardHeader>
-          <CardBody className="p-0">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 p-4">
-              <div>
-                <label className="label">Action</label>
-                <Select value={filters.action} onChange={(e) => setFilters((f) => ({ ...f, action: e.target.value }))} >
-                  <option value="">Toutes</option>
-                  <option value="BACKUP_REGISTERED">Sauvegarde créée</option>
-                  <option value="BACKUP_READ">Lecture</option>
-                  <option value="INTEGRITY_VERIFIED">Intégrité vérifiée</option>
-                  <option value="restore_remote">Restauration distante (SSH)</option>
-                  <option value="restore_sftp">Restauration distante (SFTP)</option>
-                </Select>
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5 items-start">
+        <div className="ds-card p-3">
+          <SubNav value={applied.action || ''} onChange={selectAction} groups={AUDIT_GROUPS} />
+        </div>
+
+        <section className="ds-card overflow-hidden min-w-0">
+          <div className="p-5 border-b border-ink-500">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-400">Journal</p>
+            <h2 className="text-xl font-bold text-ink-50 mt-1">{ACTION_LABELS[applied.action] || 'Toutes les opérations'}</h2>
+            <form onSubmit={applyFilters} className="flex flex-wrap items-end gap-3 mt-4">
+              <div className="w-full sm:w-64">
+                <label className="label" htmlFor="audit-actor">Acteur</label>
+                <Input id="audit-actor" value={filters.actor} onChange={(e) => setFilters((f) => ({ ...f, actor: e.target.value }))} placeholder="email ou Admin@org1…" />
               </div>
               <div>
-                <label className="label">Acteur</label>
-                <Input value={filters.actor} onChange={(e) => setFilters((f) => ({ ...f, actor: e.target.value }))}  placeholder="email ou Admin@org1…" />
+                <label className="label" htmlFor="audit-from">Date début</label>
+                <Input id="audit-from" type="datetime-local" value={filters.dateFrom} onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))} />
               </div>
               <div>
-                <label className="label">Date début</label>
-                <Input type="datetime-local" value={filters.dateFrom} onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}  />
+                <label className="label" htmlFor="audit-to">Date fin</label>
+                <Input id="audit-to" type="datetime-local" value={filters.dateTo} onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))} />
               </div>
-              <div>
-                <label className="label">Date fin</label>
-                <Input type="datetime-local" value={filters.dateTo} onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}  />
-              </div>
-            </div>
-            <div className="px-4 py-3 flex justify-end border-t border-ink-line">
               <Button type="submit" variant="primary">
                 <Search size={13} /> Filtrer
               </Button>
-            </div>
-          </CardBody>
-        </Card>
-      </form>
+              <span className="ml-auto text-sm text-ink-300 tabular-nums">{total} entrée(s)</span>
+            </form>
+          </div>
 
-      {/* Table */}
-      <Card className="overflow-hidden">
         {loading ? (
           <div className="p-8 text-center">
             <div className="ds-skeleton w-10 h-10 rounded-full mx-auto mb-3" />
@@ -199,9 +198,8 @@ export default function Audit() {
         )}
 
         {totalPages > 1 && (
-          <div className="px-5 py-3 border-t border-ink-line">
-            <span className="text-[11px] text-ink-300 font-mono">{total} entrée(s)</span>
-            <div className="ml-auto flex items-center gap-2">
+          <div className="px-5 py-3 border-t border-ink-500">
+            <div className="flex items-center justify-end gap-2">
               <Button onClick={() => goPage(page - 1)} disabled={page <= 1} variant="ghost" size="sm" className="p-1.5 text-ink-300 hover:text-ink-50 disabled:opacity-30 transition-colors">
                 <ChevronLeft size={15} />
               </Button>
@@ -212,7 +210,8 @@ export default function Audit() {
             </div>
           </div>
         )}
-      </Card>
+        </section>
+      </div>
     </div>
   );
 }

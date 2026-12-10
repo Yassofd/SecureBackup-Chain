@@ -1,3 +1,4 @@
+import { StatTile } from '../components/ui/Hax';
 import { useState, useEffect } from 'react';
 import { useAutoRefresh } from '../lib/auto-refresh';
 import api from '../services/api';
@@ -317,7 +318,6 @@ function SchedulesHeader({ action, onCreate }) {
   return (
     <div className="ds-section">
       <div>
-        <p className="text-[10px] font-semibold text-ink-400 uppercase tracking-widest">Automatisation</p>
         <h1 className="ds-section-title">Planifications</h1>
         <p className="ds-section-sub">Sauvegardes récurrentes automatisées via SSH ou SFTP</p>
       </div>
@@ -461,7 +461,7 @@ export default function Schedules() {
 
   if (loading) {
     return (
-      <div className="p-6 space-y-6">
+      <div className="p-6 xl:px-10 space-y-5 max-w-[1700px] mx-auto">
         <SchedulesHeader action={canEdit && !showForm && editingId === null} onCreate={() => setShowForm(true)} />
         <Card className="text-center py-12 text-ink-300">Chargement…</Card>
       </div>
@@ -470,7 +470,7 @@ export default function Schedules() {
 
   if (!useMock && schedules.length === 0 && !showForm) {
     return (
-      <div className="p-6 space-y-6">
+      <div className="p-6 xl:px-10 space-y-5 max-w-[1700px] mx-auto">
         <SchedulesHeader action={canEdit} onCreate={() => setShowForm(true)} />
 
         {loadError && (
@@ -481,34 +481,10 @@ export default function Schedules() {
           <ScheduleForm sshServers={sshServers} sftpServers={sftpServers} onSave={handleCreate} onCancel={() => setShowForm(false)} mode="create" />
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-brand/10 border border-brand/25">
-              <Zap size={16} className="text-brand" />
-            </div>
-            <div>
-              <p className="text-xs text-ink-300">Planifications actives</p>
-              <p className="text-lg font-semibold text-ink-50 mt-0.5">0</p>
-            </div>
-          </Card>
-          <Card className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-brand/10 border border-brand/25">
-              <Clock size={16} className="text-brand" />
-            </div>
-            <div>
-              <p className="text-xs text-ink-300">Prochaine exécution</p>
-              <p className="text-lg font-semibold text-ink-50 mt-0.5">—</p>
-            </div>
-          </Card>
-          <Card className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-brand/10 border border-brand/25">
-              <CheckCircle size={16} className="text-brand" />
-            </div>
-            <div>
-              <p className="text-xs text-ink-300">Dernière sauvegarde</p>
-              <p className="text-lg font-semibold text-ink-50 mt-0.5">—</p>
-            </div>
-          </Card>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <StatTile active value={0} label="Planifications actives" />
+          <StatTile value="—" label="Prochaine exécution" />
+          <StatTile value="—" label="Dernière sauvegarde" />
         </div>
 
         <Card className="py-10 px-8">
@@ -534,7 +510,7 @@ export default function Schedules() {
   const activeCount = useMock ? 4 : schedules.filter(s => s.status === 'active' || s.status === 'running').length;
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 xl:px-10 space-y-5 max-w-[1700px] mx-auto">
       <SchedulesHeader action={canEdit && !showForm && editingId === null} onCreate={() => setShowForm(true)} />
 
       {showForm && editingId === null && (
@@ -552,37 +528,11 @@ export default function Schedules() {
         />
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-brand/10 border border-brand/25">
-            <Zap size={16} className="text-brand" />
-          </div>
-          <div>
-            <p className="text-xs text-ink-300">Planifications actives</p>
-            <p className="text-lg font-semibold text-ink-50 mt-0.5">{activeCount}</p>
-          </div>
-        </Card>
-
-        <Card className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-brand/10 border border-brand/25">
-            <Clock size={16} className="text-brand" />
-          </div>
-          <div>
-            <p className="text-xs text-ink-300">Prochaine exécution</p>
-            <p className="text-lg font-semibold text-ink-50 mt-0.5">{useMock ? 'Lun. 03:30' : '—'}</p>
-          </div>
-        </Card>
-
-        <Card className="p-4 flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-brand/10 border border-brand/25">
-            <CheckCircle size={16} className="text-brand" />
-          </div>
-          <div>
-            <p className="text-xs text-ink-300">Dernière sauvegarde</p>
-            <p className="text-lg font-semibold text-ink-50 mt-0.5">{useMock ? 'Hier, 23:02' : '—'}</p>
-          </div>
-        </Card>
-      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <StatTile active value={activeCount} label="Planifications actives" />
+          <StatTile value={useMock ? 'Lun. 03:30' : '—'} label="Prochaine exécution" />
+          <StatTile value={useMock ? 'Hier, 23:02' : '—'} label="Dernière sauvegarde" />
+        </div>
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">

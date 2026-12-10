@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useAutoRefresh } from '../lib/auto-refresh';
-import { Search, Upload, HardDrive, RefreshCw } from 'lucide-react';
+import { Upload, HardDrive, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BackupRow from '../components/BackupRow';
 import { backupsApi } from '../services/api';
 import Button from '../components/ui/Button';
-import { Input } from '../components/ui/Input';
-import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
+import { PageHead, StatTile, SearchField } from '../components/ui/Hax';
+import { formatSize } from '../lib/format';
+import { Card, CardBody } from '../components/ui/Card';
 
 export default function Backups() {
   const [backups, setBackups] = useState([]);
@@ -32,43 +33,33 @@ export default function Backups() {
     .filter((b) => b.fileName.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-6 xl:px-10 space-y-5 max-w-[1700px] mx-auto">
 
-      {/* Page header */}
-      <div className="ds-section">
-        <div>
-          <h2 className="ds-section-title">Sauvegardes</h2>
-          <p className="ds-section-sub">Fichiers sauvegardés sur IPFS Cluster</p>
-        </div>
-        <div className="ds-section-actions">
-          <div className="relative flex items-center gap-2">
-            <div className="relative">
-              <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-300 pointer-events-none shrink-0" />
-              <Input
-                type="text"
-                placeholder="Rechercher…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 w-56 ds-input"
-              />
-            </div>
-            <Link to="/" className="btn-primary">
-              <Upload size={13} /> Uploader
-            </Link>
-          </div>
+      <PageHead title="Sauvegardes" sub="Fichiers chiffrés et répliqués sur IPFS Cluster" actions={(
+        <>
+          <Link to="/" className="btn-primary">
+            <Upload size={13} /> Uploader
+          </Link>
           <Button onClick={() => reload()} disabled={loading} variant="ghost" size="sm" className="flex items-center gap-1.5">
             <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
             {loading ? 'Mise à jour…' : 'Actualiser'}
           </Button>
-        </div>
+        </>
+      )} />
+
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-5">
+        <StatTile active value={loading ? '—' : backups.length} label="Sauvegardes" />
+        <StatTile value={loading ? '—' : formatSize(backups.reduce((n, b) => n + (b.fileSize || 0), 0), '0 o')} label="Volume total" />
+        <StatTile value={loading ? '—' : backups.filter((b) => new Date(b.timestamp).toDateString() === new Date().toDateString()).length} label="Aujourd’hui" />
+        <StatTile value={loading ? '—' : formatSize(Math.max(0, ...backups.map((b) => b.fileSize || 0)), '0 o')} label="Plus gros fichier" />
       </div>
 
       {/* Table */}
       <Card>
-        <CardHeader>
-          <CardTitle>Fichiers</CardTitle>
-          <span className="text-[11px] text-ink-300 font-mono">{filtered.length} résultat(s)</span>
-        </CardHeader>
+        <div className="flex flex-wrap items-center gap-4 px-4 py-4 border-b border-ink-500">
+          <SearchField value={search} onChange={setSearch} placeholder="Rechercher un fichier" />
+          <span className="text-sm text-ink-300">{filtered.length} sur {backups.length} sauvegardes</span>
+        </div>
 
         {loading ? (
           <div className="p-8 text-center">
@@ -106,11 +97,6 @@ export default function Backups() {
           </CardBody>
         )}
 
-        {!loading && filtered.length > 0 && (
-          <div className="px-5 py-3 border-t border-ink-line bg-ink-800/30">
-            <span className="text-[11px] text-ink-300 font-mono">{filtered.length} fichier(s)</span>
-          </div>
-        )}
       </Card>
     </div>
   );

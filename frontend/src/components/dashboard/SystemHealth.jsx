@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CheckCircle, XCircle, AlertTriangle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { backupsApi, networkApi } from '../../services/api';
 import { Card, CardHeader, CardTitle, CardBody } from '../ui/Card';
@@ -7,19 +7,16 @@ import { Card, CardHeader, CardTitle, CardBody } from '../ui/Card';
 function HealthRow({ label, status, detail }) {
   const ok = status === 'ok' || status === 'healthy' || status === 'online';
   const warn = status === 'degraded';
-  const Icon = ok ? CheckCircle : warn ? AlertTriangle : XCircle;
   const color = ok ? 'text-emerald-400' : warn ? 'text-amber-400' : 'text-red-400';
+  const bar = ok ? 'bg-emerald-400' : warn ? 'bg-amber-400' : 'bg-red-400';
 
   return (
-    <div className="flex items-center gap-3 py-2.5 border-b border-ink-line last:border-0">
-      <Icon size={14} className={clsx(color, 'shrink-0')} />
-      <div className="flex-1 min-w-0">
-        <p className="text-sm text-ink-100">{label}</p>
-        {detail && <p className="text-[11px] text-ink-400 font-mono">{detail}</p>}
-      </div>
-      <span className={clsx('text-[10px] font-semibold uppercase', color)}>
-        {ok ? 'OK' : warn ? 'Dégradé' : 'Erreur'}
+    <div className="grid grid-cols-[minmax(0,1fr)_88px_56px] items-center gap-3 py-2.5" title={detail}>
+      <span className="text-sm text-ink-100 truncate">{label}</span>
+      <span className="h-1.5 rounded-full bg-ink-600 overflow-hidden">
+        <span className={clsx('block h-full rounded-full', bar)} style={{ width: ok ? '100%' : warn ? '55%' : '12%' }} />
       </span>
+      <span className={clsx('text-xs font-semibold text-right', color)}>{ok ? 'OK' : warn ? 'Dégradé' : 'Erreur'}</span>
     </div>
   );
 }
@@ -68,7 +65,7 @@ export default function SystemHealth() {
             />
             {net && (
               <HealthRow
-                label={`Nœuds réseau (${net.online}/${net.total})`}
+                label={`Nœuds ${net.online}/${net.total}`}
                 status={net.status}
                 detail={net.status === 'healthy' ? 'Tous opérationnels' : `${net.total - (net.online ?? 0)} hors ligne`}
               />

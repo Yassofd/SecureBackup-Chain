@@ -1,20 +1,26 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Users as UsersIcon, Plus, Loader2, AlertTriangle, User, Mail, Shield, ShieldCheck, Eye, Trash2, Ban, CheckCircle2 } from 'lucide-react';
+import { Plus, Loader2, AlertTriangle, User, Mail, Shield, ShieldCheck, Eye, Trash2, Ban, CheckCircle2 } from 'lucide-react';
 import clsx from 'clsx';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { Input, Textarea, Select } from '../components/ui/Input';
-import { Card, CardHeader, CardTitle, CardBody } from '../components/ui/Card';
+import { Card } from '../components/ui/Card';
+import { PageHead, ProgressBar } from '../components/ui/Hax';
 
 const fadeUp = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] } } };
 
 const ROLE_CFG = {
-  admin:       { label: 'Admin',       variant: 'danger', icon: Shield },
-  responsable: { label: 'Responsable', variant: 'primary', icon: ShieldCheck },
-  auditeur:    { label: 'Auditeur',    variant: 'success', icon: Eye },
+  admin:       { label: 'Admin',       variant: 'danger',  icon: Shield,      tone: { text: 'text-red-400',     bar: 'red' } },
+  responsable: { label: 'Responsable', variant: 'primary', icon: ShieldCheck, tone: { text: 'text-brand',       bar: 'brand' } },
+  auditeur:    { label: 'Auditeur',    variant: 'success', icon: Eye,         tone: { text: 'text-emerald-400', bar: 'green' } },
+};
+const ROLE_DESC = {
+  admin:       'Tous les droits, y compris les comptes',
+  responsable: 'Gère ses sauvegardes et serveurs',
+  auditeur:    'Lecture et vérification uniquement',
 };
 
 function AddUserForm({ onDone }) {
@@ -107,18 +113,12 @@ export default function Users() {
   const isAdmin = me?.role === 'admin';
 
   return (
-    <div className="p-6 space-y-5">
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section">
-        <div>
-          <h2 className="ds-section-title">Utilisateurs</h2>
-          <p className="ds-section-sub">Gestion des comptes et des rôles</p>
-        </div>
-        {isAdmin && !adding && (
-          <Button onClick={() => setAdding(true)} variant="primary">
-            <Plus size={14} /> Ajouter
-          </Button>
-        )}
-      </motion.div>
+    <div className="p-6 xl:px-10 space-y-6 max-w-[1700px] mx-auto">
+      <PageHead title="Utilisateurs" sub="Comptes et rôles ayant accès au système" actions={isAdmin && !adding && (
+        <Button onClick={() => setAdding(true)} variant="primary">
+          <Plus size={14} /> Ajouter
+        </Button>
+      )} />
 
       {adding && (
         <motion.div initial="hidden" animate="visible" variants={fadeUp}>
@@ -126,87 +126,96 @@ export default function Users() {
         </motion.div>
       )}
 
-        {/* Roles legend */}
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] text-ink-400 mr-1">Rôles disponibles</span>
-          {Object.entries(ROLE_CFG).map(([role, { label, variant, icon: Icon }]) => (
-            <Badge key={role} variant={variant} size="sm" className="inline-flex items-center gap-1">
-              <Icon size={11} /> {label}
-            </Badge>
-          ))}
-        </motion.div>
-
-      <motion.div initial="hidden" animate="visible" variants={fadeUp}>
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><UsersIcon size={13} className="text-brand" /> Comptes</CardTitle>
-            <span className="text-xs text-ink-300 font-mono">{users.length} utilisateur(s)</span>
-          </CardHeader>
-
-          {loading ? (
-            <div className="ds-empty">
-              <div className="ds-skeleton w-10 h-10 rounded-full mx-auto mb-3" />
-              <p className="ds-empty-title">Chargement…</p>
+      {/* Répartition par rôle */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 sm:divide-x divide-ink-500 border-y border-ink-500">
+        {Object.entries(ROLE_CFG).map(([role, { label, icon: Icon, tone }]) => {
+          const n = users.filter((u) => u.role === role).length;
+          return (
+            <div key={role} className="px-4 sm:px-8 py-6 first:pl-0 last:pr-0">
+              <div className="flex items-center justify-between">
+                <span className={clsx('text-[32px] leading-none font-bold tabular-nums', tone.text)}>{n}</span>
+                <Icon size={20} className={tone.text} />
+              </div>
+              <p className="text-[15px] font-semibold text-ink-50 mt-4">{label}</p>
+              <p className="text-sm text-ink-400">{ROLE_DESC[role]}</p>
+              <ProgressBar value={n} max={users.length || 1} tone={tone.bar} className="mt-4 !h-0.5" />
             </div>
-          ) : error ? (
-            <div className="ds-empty">
-              <AlertTriangle size={24} className="text-amber-400 mb-2" />
-              <p className="ds-empty-title">{error}</p>
-            </div>
-          ) : (
-            <div className="divide-y divide-ink-line">
+          );
+        })}
+      </div>
+
+      {loading ? (
+        <div className="ds-empty"><p className="ds-empty-title">Chargement…</p></div>
+      ) : error ? (
+        <div className="ds-empty">
+          <AlertTriangle size={24} className="text-amber-400 mb-2" />
+          <p className="ds-empty-title">{error}</p>
+        </div>
+      ) : users.length === 0 ? (
+        <div className="ds-empty">
+          <User size={24} className="ds-empty-icon" />
+          <p className="ds-empty-title">Aucun utilisateur trouvé.</p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="ds-table">
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Rôle</th>
+                <th>MFA</th>
+                <th>Statut</th>
+                <th className="text-right">Créé le</th>
+                {isAdmin && <th className="text-right">Actions</th>}
+              </tr>
+            </thead>
+            <tbody>
               {users.map((u) => {
                 const cfg = ROLE_CFG[u.role] ?? ROLE_CFG.responsable;
-                const RIcon = cfg.icon;
                 const isMe = u.email === me?.email;
                 return (
-                  <div key={u.id ?? u.email} className="flex items-center gap-4 px-5 py-4 hover:bg-white/[0.02] transition-colors">
-                    <div className="w-9 h-9 rounded-xl bg-brand/10 border border-brand/20 flex items-center justify-center shrink-0">
-                      <span className="text-sm font-bold text-brand">{u.email?.[0]?.toUpperCase()}</span>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-medium text-ink-100 truncate">{u.email}</p>
-                        {isMe && <span className="text-[10px] text-ink-400 font-mono bg-ink-700 px-1.5 py-0.5 rounded">vous</span>}
+                  <tr key={u.id ?? u.email}>
+                    <td>
+                      <div className="flex items-center gap-3">
+                        <span className="w-9 h-9 rounded-full bg-ink-600 text-ink-100 text-xs font-bold flex items-center justify-center shrink-0">
+                          {u.email?.slice(0, 2).toUpperCase()}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-[15px] font-semibold text-ink-50 truncate">
+                            {u.email?.split('@')[0]}
+                            {isMe && <span className="ml-2 text-[10px] text-brand font-medium uppercase">vous</span>}
+                          </p>
+                          <p className="text-xs text-ink-400 truncate">{u.email}</p>
+                        </div>
                       </div>
-                      <p className="text-[11px] text-ink-400 font-mono mt-0.5">
-                        {u.createdAt ? `Créé le ${new Date(u.createdAt).toLocaleDateString('fr-FR')}` : 'Compte système'}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {u.mfaEnabled && (
-                        <Badge variant="success" size="sm" className="inline-flex items-center gap-1"><ShieldCheck size={9} /> MFA</Badge>
-                      )}
-                      <Badge variant={cfg.variant} size="sm" className="inline-flex items-center gap-1">
-                        <RIcon size={10} /> {cfg.label}
-                      </Badge>
-                      {u.disabled && (
-                        <Badge variant="danger" size="sm" className="inline-flex items-center gap-1"><Ban size={9} /> Suspendu</Badge>
-                      )}
-                      {isAdmin && !isMe && (
-                        <>
-                          <Button onClick={() => handleToggle(u)} disabled={acting === u.id} title={u.disabled ? "Réactiver" : "Suspendre"} variant="ghost" size="sm" className="p-2 text-ink-300 hover:text-amber-400 disabled:opacity-40 transition-colors rounded-lg hover:bg-amber-500/10">
-                            {acting === u.id ? <Loader2 size={14} className="animate-spin" /> : (u.disabled ? <CheckCircle2 size={14} /> : <Ban size={14} />)}
-                          </Button>
-                          <Button onClick={() => handleDelete(u)} disabled={acting === u.id} title="Supprimer" variant="ghost" size="sm" className="p-2 text-ink-300 hover:text-red-400 disabled:opacity-40 transition-colors rounded-lg hover:bg-red-500/10">
-                            <Trash2 size={14} />
-                          </Button>
-                        </>
-                      )}
-                    </div>
-                  </div>
+                    </td>
+                    <td><Badge variant={cfg.variant} size="sm">{cfg.label}</Badge></td>
+                    <td className="text-ink-300">{u.mfaEnabled ? <span className="text-emerald-400">Activé</span> : '—'}</td>
+                    <td>{u.disabled ? <span className="text-red-400">Suspendu</span> : <span className="text-ink-200">Actif</span>}</td>
+                    <td className="text-right text-ink-300 tabular-nums whitespace-nowrap">
+                      {u.createdAt ? new Date(u.createdAt).toLocaleDateString('fr-FR') : 'Compte système'}
+                    </td>
+                    {isAdmin && (
+                      <td className="text-right whitespace-nowrap">
+                        {!isMe && (
+                          <div className="inline-flex gap-1">
+                            <Button onClick={() => handleToggle(u)} disabled={acting === u.id} title={u.disabled ? 'Réactiver' : 'Suspendre'} aria-label={u.disabled ? 'Réactiver' : 'Suspendre'} variant="ghost" size="sm" className="p-2 text-ink-300 hover:text-amber-400">
+                              {acting === u.id ? <Loader2 size={14} className="animate-spin" /> : (u.disabled ? <CheckCircle2 size={14} /> : <Ban size={14} />)}
+                            </Button>
+                            <Button onClick={() => handleDelete(u)} disabled={acting === u.id} title="Supprimer" aria-label="Supprimer" variant="ghost" size="sm" className="p-2 text-ink-300 hover:text-red-400">
+                              <Trash2 size={14} />
+                            </Button>
+                          </div>
+                        )}
+                      </td>
+                    )}
+                  </tr>
                 );
               })}
-              {users.length === 0 && (
-                <div className="ds-empty">
-                  <User size={24} className="ds-empty-icon" />
-                  <p className="ds-empty-title">Aucun utilisateur trouvé.</p>
-                </div>
-              )}
-            </div>
-          )}
-        </Card>
-      </motion.div>
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

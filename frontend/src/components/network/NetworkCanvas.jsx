@@ -176,19 +176,19 @@ export function NetworkCanvas({ nodes, onNodeClick, onNodeHover, selectedNodeId 
         ctx.beginPath();
         ctx.arc(p.x, p.y, nodeR, 0, Math.PI * 2);
         if (!isOnline && !isSyncing) {
-          ctx.fillStyle = 'rgba(40, 40, 60, 0.85)';
+          ctx.fillStyle = 'rgba(36, 36, 40, 0.85)';
         } else if (isMaster) {
           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, nodeR);
-          grad.addColorStop(0, 'rgba(109, 82, 206, 0.9)');
-          grad.addColorStop(1, 'rgba(60, 40, 160, 0.75)');
+          grad.addColorStop(0, 'rgba(4, 159, 217, 0.95)');
+          grad.addColorStop(1, 'rgba(3, 116, 158, 0.85)');
           ctx.fillStyle = grad;
         } else if (isSyncing) {
           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, nodeR);
           grad.addColorStop(0, 'rgba(245, 158, 11, 0.25)');
-          grad.addColorStop(1, 'rgba(20, 20, 48, 0.85)');
+          grad.addColorStop(1, 'rgba(27, 27, 30, 0.9)');
           ctx.fillStyle = grad;
         } else {
-          ctx.fillStyle = 'rgba(25, 30, 55, 0.9)';
+          ctx.fillStyle = 'rgba(27, 27, 30, 0.95)';
         }
 
         if (isOnline || isSyncing) {
@@ -231,12 +231,12 @@ export function NetworkCanvas({ nodes, onNodeClick, onNodeHover, selectedNodeId 
         ctx.font       = `${isMaster ? 14 : 11}px Inter, system-ui, sans-serif`;
         ctx.textAlign  = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle  = isMaster ? 'rgba(255,255,255,0.95)' : (isDark ? 'rgba(180, 210, 255, 0.85)' : 'rgba(255, 255, 255, 0.9)');
+        ctx.fillStyle  = isMaster ? 'rgba(255,255,255,0.95)' : (isDark ? 'rgba(77, 179, 232, 0.9)' : 'rgba(255, 255, 255, 0.9)');
         ctx.fillText(isMaster ? '♛' : '●', p.x, p.y - 2);
 
         /* Label */
         ctx.font      = '11px Inter, system-ui, sans-serif';
-        ctx.fillStyle = isDark ? 'rgba(180, 200, 230, 0.8)' : 'rgba(60, 60, 95, 0.85)';
+        ctx.fillStyle = isDark ? 'rgba(160, 160, 160, 0.9)' : 'rgba(88, 88, 95, 0.9)';
         ctx.fillText(node.label, p.x, p.y + nodeR + 14);
 
         /* Mini barres CPU / RAM */
@@ -247,11 +247,11 @@ export function NetworkCanvas({ nodes, onNodeClick, onNodeHover, selectedNodeId 
           ctx.fillStyle = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)';
           ctx.fillRect(bX, bY, bW, bH);
           ctx.fillStyle = node.cpu > 80 ? themeStatus.crit : node.cpu > 60 ? themeStatus.warn : okDot;
-          ctx.fillRect(bX, bY, bW * (node.cpu / 100), bH);
+          ctx.fillRect(bX, bY, bW * Math.min(node.cpu / 100, 1), bH);
           ctx.fillStyle = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)';
           ctx.fillRect(bX, bY + 5, bW, bH);
           ctx.fillStyle = chart.brand;
-          ctx.fillRect(bX, bY + 5, bW * (node.ram / 100), bH);
+          ctx.fillRect(bX, bY + 5, bW * Math.min(node.ram / 100, 1), bH);
         }
       }
 

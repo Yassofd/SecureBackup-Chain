@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import { Server, HardDriveDownload, Plus, Trash2, Pencil, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
+import { PageHead } from '../components/ui/Hax';
+import { Segmented } from '../components/ui/Step';
 import { useAuth } from '../context/AuthContext';
 
 const EMPTY_FORM = {
@@ -167,16 +169,19 @@ function ServerPanel({ kind }) {
 
   return (
     <div>
-      <div className="page-header">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 mb-5 border-b border-ink-500">
         <div>
-          <h2 className="text-lg font-semibold text-ink-50">Serveurs {label}</h2>
-          <p className="page-sub">{subMsg}</p>
+          <h2 className="text-xl font-bold text-ink-50">Serveurs {label}</h2>
+          <p className="text-sm text-ink-400 mt-1">{subMsg}</p>
         </div>
-        {canEdit && !showForm && (
-          <button onClick={() => setShowForm(true)} className="btn-primary flex items-center gap-1.5">
-            <Plus size={14} /> Ajouter
-          </button>
-        )}
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-ink-300">{servers.length} au total</span>
+          {canEdit && !showForm && (
+            <button onClick={() => setShowForm(true)} className="btn-primary flex items-center gap-1.5">
+              <Plus size={14} /> Ajouter
+            </button>
+          )}
+        </div>
       </div>
 
       {error && (
@@ -207,49 +212,52 @@ function ServerPanel({ kind }) {
           <p className="text-ink-300 text-sm">{emptyMsg}</p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
           {servers.map((s) => {
             const isEditing = editing === s.id;
             return (
-              <div key={s.id} className="card p-4">
+              <div key={s.id} className={clsx('ds-card overflow-hidden', isEditing && 'xl:col-span-2')}>
                 {isEditing ? (
-                  <ServerForm
+                  <div className="p-5"><ServerForm
                     kind={kind}
                     initial={{ name: s.name, host: s.host, port: String(s.port), username: s.username, auth_type: s.authType, credentials: {}, description: s.description || '' }}
                     onSave={(p) => handleUpdate(s.id, p)}
                     onCancel={() => setEditing(null)}
-                  />
+                  /></div>
                 ) : (
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-ink-600 border border-ink-500 rounded-lg">
-                        <Icon size={16} className="text-brand" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-ink-50">{s.name}</p>
-                        <p className="text-xs text-ink-300 font-mono">{s.username}@{s.host}:{s.port}</p>
-                        {s.description && <p className="text-xs text-ink-400 mt-0.5">{s.description}</p>}
-                      </div>
+                  <div className="flex h-full">
+                    <div className="w-28 sm:w-36 shrink-0 flex flex-col items-center justify-center gap-2 border-r border-ink-500 bg-brand-600/10">
+                      <Icon size={30} strokeWidth={1.5} className="text-brand" />
+                      <span className="text-xs font-semibold text-ink-100">{label}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      {testResults[s.id] && (
-                        <span className={clsx('flex items-center gap-1 text-xs mr-2', testResults[s.id].ok ? 'text-emerald-400' : 'text-red-400')}>
-                          {testResults[s.id].ok ? <><CheckCircle size={13} /> OK</> : <><XCircle size={13} /> Échec</>}
-                        </span>
-                      )}
-                      {canEdit && (
-                        <>
-                          <button onClick={() => handleTest(s.id)} disabled={testing === s.id} title="Tester" className="p-2 text-ink-300 hover:text-brand disabled:opacity-40 transition-colors rounded-lg hover:bg-ink-600">
-                            {testing === s.id ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle size={14} />}
-                          </button>
-                          <button onClick={() => setEditing(s.id)} title="Modifier" className="p-2 text-ink-300 hover:text-ink-50 transition-colors rounded-lg hover:bg-ink-600">
-                            <Pencil size={14} />
-                          </button>
-                          <button onClick={() => handleDelete(s.id)} title="Supprimer" className="p-2 text-ink-300 hover:text-red-400 transition-colors rounded-lg hover:bg-red-500/10">
-                            <Trash2 size={14} />
-                          </button>
-                        </>
-                      )}
+                    <div className="flex-1 min-w-0 p-5 flex flex-col gap-3">
+                      <div>
+                        <p className="text-lg font-semibold text-ink-50 truncate">{s.name}</p>
+                        <p className="text-sm text-ink-300 font-mono truncate">{s.username}@{s.host}</p>
+                        {s.description && <p className="text-sm text-ink-400 mt-1">{s.description}</p>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 mt-auto">
+                        <span className="text-xs font-mono px-2.5 py-1 rounded-full border border-ink-500 text-ink-300">port {s.port}</span>
+                        <span className="text-xs px-2.5 py-1 rounded-full border border-ink-500 text-ink-300">{s.authType === 'key' ? 'Clé privée' : 'Mot de passe'}</span>
+                        {testResults[s.id] && (
+                          <span className={clsx('flex items-center gap-1 text-xs', testResults[s.id].ok ? 'text-emerald-400' : 'text-red-400')}>
+                            {testResults[s.id].ok ? <><CheckCircle size={13} /> OK</> : <><XCircle size={13} /> Échec</>}
+                          </span>
+                        )}
+                        {canEdit && (
+                          <div className="ml-auto flex gap-1">
+                            <button onClick={() => handleTest(s.id)} disabled={testing === s.id} title="Tester" aria-label="Tester" className="p-2 text-ink-300 hover:text-brand disabled:opacity-40 rounded-md hover:bg-ink-600">
+                              {testing === s.id ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle size={15} />}
+                            </button>
+                            <button onClick={() => setEditing(s.id)} title="Modifier" aria-label="Modifier" className="p-2 text-ink-300 hover:text-ink-50 rounded-md hover:bg-ink-600">
+                              <Pencil size={15} />
+                            </button>
+                            <button onClick={() => handleDelete(s.id)} title="Supprimer" aria-label="Supprimer" className="p-2 text-ink-300 hover:text-red-400 rounded-md hover:bg-red-500/10">
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -266,32 +274,11 @@ export default function Servers() {
   const [tab, setTab] = useState('ssh');
 
   return (
-    <div className="p-6 space-y-5">
-      <div className="page-header">
-        <div>
-          <h2 className="text-lg font-semibold text-ink-50">Serveurs distants</h2>
-          <p className="page-sub">Carnet d'adresses SSH et SFTP pour les sauvegardes et restaurations distantes</p>
-        </div>
-      </div>
-
-      <div className="flex gap-2 mb-4 border-b border-ink-line pb-2">
-        <button
-          onClick={() => setTab('ssh')}
-          className={clsx('px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-            tab === 'ssh' ? 'text-brand bg-brand/10 border border-brand/20' : 'text-ink-300 hover:text-ink-50')}
-        >
-          <span className="flex items-center gap-2"><Server size={14} /> SSH</span>
-        </button>
-        <button
-          onClick={() => setTab('sftp')}
-          className={clsx('px-4 py-2 text-sm font-medium rounded-lg transition-colors',
-            tab === 'sftp' ? 'text-brand bg-brand/10 border border-brand/20' : 'text-ink-300 hover:text-ink-50')}
-        >
-          <span className="flex items-center gap-2"><HardDriveDownload size={14} /> SFTP</span>
-        </button>
-      </div>
-
-      {tab === 'ssh' ? <ServerPanel kind="ssh" /> : <ServerPanel kind="sftp" />}
+    <div className="p-6 xl:px-10 space-y-5 max-w-[1700px] mx-auto">
+      <PageHead title="Serveurs distants" sub="Carnet d’adresses SSH et SFTP pour les sauvegardes et restaurations distantes" />
+      <Segmented value={tab} onChange={setTab} label="Type de serveur"
+        options={[{ value: 'ssh', label: 'SSH', icon: Server }, { value: 'sftp', label: 'SFTP', icon: HardDriveDownload }]} />
+      <ServerPanel key={tab} kind={tab} />
     </div>
   );
 }

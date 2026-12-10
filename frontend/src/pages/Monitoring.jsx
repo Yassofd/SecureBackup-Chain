@@ -1,3 +1,4 @@
+import { StatTile } from '../components/ui/Hax';
 import { useState, useEffect } from 'react';
 import { useAutoRefresh } from '../lib/auto-refresh';
 import { motion } from 'framer-motion';
@@ -209,7 +210,7 @@ export default function Monitoring() {
   useAutoRefresh(() => { loadHealth(); loadAlerts(); });
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-6 xl:px-10 space-y-5 max-w-[1700px] mx-auto">
 
       {/* Header */}
       <motion.div initial="hidden" animate="visible" variants={fadeUp} className="ds-section">
@@ -228,19 +229,14 @@ export default function Monitoring() {
       </motion.div>
 
       {/* Real-time service status */}
-      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <motion.div initial="hidden" animate="visible" variants={fadeUp} className="grid grid-cols-2 xl:grid-cols-4 gap-5">
         {[
-          { label: 'Hyperledger Fabric', ok: health?.sys?.fabric === 'ok', loading },
-          { label: 'IPFS Cluster',       ok: health?.sys?.ipfs   === 'ok', loading },
-          { label: 'Base de données',    ok: health?.sys?.database !== 'error', loading },
-          { label: `Réseau (${health?.net?.online ?? '?'}/${health?.net?.total ?? '?'})`, ok: health?.net?.status === 'healthy', loading },
-        ].map(({ label, ok, loading: l }) => (
-          <Card key={label} className={clsx('px-4 py-3 flex items-center gap-3', ok ? 'border-emerald-500/20' : 'border-red-500/20')}>
-            {l ? <Loader2 size={14} className="animate-spin text-ink-400" /> :
-              ok ? <CheckCircle size={14} className="text-emerald-400 shrink-0" /> : <XCircle size={14} className="text-red-400 shrink-0" />}
-            <span className="text-xs font-medium text-ink-100 truncate">{label}</span>
-            <Badge variant={ok ? 'success' : 'danger'} size="sm">{ok ? 'OK' : 'KO'}</Badge>
-          </Card>
+          { label: 'Hyperledger Fabric', ok: health?.sys?.fabric === 'ok' },
+          { label: 'IPFS Cluster',       ok: health?.sys?.ipfs   === 'ok' },
+          { label: 'Base de données',    ok: health?.sys?.database !== 'error' },
+          { label: `Réseau (${health?.net?.online ?? '?'}/${health?.net?.total ?? '?'})`, ok: health?.net?.status === 'healthy' },
+        ].map(({ label, ok }) => (
+          <StatTile key={label} active value={loading ? '…' : ok ? 'OK' : 'KO'} label={label} tone={loading ? 'muted' : ok ? 'green' : 'red'} />
         ))}
       </motion.div>
 

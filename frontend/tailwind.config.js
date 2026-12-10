@@ -47,17 +47,17 @@ export default {
            (#6B3EE2) en mode clair, une teinte éclaircie en mode sombre pour
            tenir le contraste WCAG sur fond très foncé.               */
         brand: {
-          50:      '#f4efff',
-          100:     '#e7dcff',
-          200:     '#cdb8fb',
-          300:     '#ac8ef7',
+          50:      '#ecf9ff',
+          100:     '#d3f0ff',
+          200:     '#98dcff',
+          300:     '#4db3e8',
           400:     'rgb(var(--c-brand-400) / <alpha-value>)',
           500:     'rgb(var(--c-brand-500) / <alpha-value>)',
           DEFAULT: 'rgb(var(--c-brand-500) / <alpha-value>)',
           600:     'rgb(var(--c-brand-600) / <alpha-value>)',
-          700:     '#5530b8',
-          800:     '#42239a',
-          900:     '#311a76',
+          700:     '#037fae',
+          800:     '#026e98',
+          900:     '#024c69',
         },
 
         /* ─ Rose-magenta du logo (extrémité chaude du dégradé) ─────────── */
@@ -92,21 +92,21 @@ export default {
          `rounded` (4 px, déjà proche du « normal ») et `rounded-full`
          (pastilles, badges) restent inchangés.                        */
       borderRadius: {
-        lg:    '0.375rem',
-        xl:    '0.35rem',
-        '2xl': '0.5rem',
+        lg:    '6px',
+        xl:    '10px',
+        '2xl': '10px',
       },
       boxShadow: {
-        'glow-brand':   '0 0 20px rgb(var(--c-brand-500) / 0.25), 0 0 6px rgb(var(--c-accent-500) / 0.14)',
-        'glow-brand-sm':'0 0 10px rgb(var(--c-brand-500) / 0.20)',
-        'glow-brand-lg':'0 0 35px rgb(var(--c-brand-500) / 0.30), 0 0 12px rgb(var(--c-accent-500) / 0.18)',
+        'glow-brand':   'none',
+        'glow-brand-sm':'none',
+        'glow-brand-lg':'none',
         'glow-emerald': '0 0 20px rgba(16,185,129,0.2)',
         'glow-red':     '0 0 20px rgba(239,68,68,0.2)',
         'glow-purple':  '0 0 20px rgb(var(--c-purple-400) / 0.25)',
         'glow-amber':   '0 0 20px rgba(245,158,11,0.18)',
         'glow-indigo':  '0 0 20px rgba(99,102,241,0.2)',
         'inner-top':    'inset 0 1px 0 rgb(var(--c-inset-top))',
-        'card':         '0 4px 24px rgb(var(--c-shadow)), inset 0 1px 0 rgb(var(--c-inset-top))',
+        'card':         'inset 0 1px 0 rgb(var(--c-inset-top))',
       },
       backgroundImage: {
         'gradient-logo':   'linear-gradient(135deg, rgb(var(--c-brand-500) / 0.22) 0%, rgb(var(--c-accent-500) / 0.16) 100%)',
@@ -117,7 +117,7 @@ export default {
         'glow-amber':      'radial-gradient(ellipse at top left, rgba(245,158,11,0.12) 0%, transparent 60%)',
         'glow-indigo':     'radial-gradient(ellipse at top left, rgba(99,102,241,0.12) 0%, transparent 60%)',
         /* Dégradé de marque repris du logo (hexagones violet → magenta) */
-        'gradient-brand':  'linear-gradient(120deg, #6B3EE2 0%, #9B32D6 55%, #D628B4 100%)',
+        'gradient-brand':  'linear-gradient(120deg, #049fd9 0%, #4db3e8 100%)',
       },
       keyframes: {
         glowPulse: {

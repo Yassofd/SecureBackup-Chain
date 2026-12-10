@@ -42,7 +42,7 @@ export function Segmented({ value, onChange, options, label }) {
     <div
       role="tablist"
       aria-label={label}
-      className="inline-flex gap-1 p-1 rounded-lg bg-ink-800 border border-ink-line"
+      className="inline-flex gap-1 p-1 rounded-lg bg-ink-700 border border-ink-500"
     >
       {options.map(({ value: v, label: text, icon: Icon }) => {
         const active = v === value;
@@ -57,7 +57,7 @@ export function Segmented({ value, onChange, options, label }) {
               'inline-flex items-center gap-2 px-4 py-1.5 rounded-md text-sm font-medium transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50',
               active
-                ? 'bg-ink-700 text-brand shadow-sm border border-ink-500/60'
+                ? 'bg-brand-600 text-white border border-transparent'
                 : 'text-ink-300 hover:text-ink-50 border border-transparent',
             )}
           >

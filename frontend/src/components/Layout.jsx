@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   HardDrive, CheckCircle, LayoutDashboard, LogOut,
   Server, CloudUpload, CalendarClock, Bell, ClipboardList, Network,
-  Boxes, Activity, ChevronLeft, ChevronRight, Search, Settings,
+  Boxes, Activity, ChevronLeft, ChevronRight, ChevronDown, Search, Settings,
   Users, ShieldCheck, Cpu, RotateCcw, Command, HardDriveDownload,
   Sparkles, Crown, X,
 } from 'lucide-react';
@@ -56,41 +56,38 @@ const roleBadge = {
 
 /* ── Sidebar nav item ────────────────────────────────────────────────────────── */
 function NavItem({ to, label, icon: Icon, collapsed }) {
+  const [tip, setTip] = useState(null); // position de la bulle quand le menu est replié
+  const show = (e) => {
+    if (!collapsed) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setTip({ top: r.top + r.height / 2, left: r.right + 10 });
+  };
   return (
     <NavLink
       to={to}
       end={to === '/'}
-      title={collapsed ? label : undefined}
+      onMouseEnter={show}
+      onMouseLeave={() => setTip(null)}
+      onFocus={show}
+      onBlur={() => setTip(null)}
+      aria-label={label}
       className={({ isActive }) => clsx(
-        'flex items-center gap-3 py-2.5 text-[12px] font-medium transition-all duration-200 group rounded-[var(--ds-radius)] mx-2 mb-1',
-        collapsed ? 'justify-center px-2 mb-0' : 'pl-3 pr-4',
-        isActive
-          ? 'bg-brand/10 border border-brand/20 text-brand shadow-[0_0_8px_rgb(var(--c-brand-500)_/_0.15)]'
-          : 'text-ink-300 hover:text-ink-50 hover:bg-ink-600/40 border border-transparent',
+        'relative flex items-center gap-3 h-11 text-[13px] font-medium transition-colors group',
+        collapsed ? 'justify-center' : 'pl-5 pr-4',
+        isActive ? 'bg-ink-600 text-ink-50' : 'text-ink-300 hover:text-ink-50 hover:bg-ink-600/50',
       )}
     >
       {({ isActive }) => (
         <>
-          <Icon
-            size={14}
-            className={clsx(
-              'shrink-0 transition-colors duration-200',
-              isActive ? 'text-brand icon-glow' : 'text-ink-500 group-hover:text-ink-300',
-            )}
-          />
-          <AnimatePresence>
-            {!collapsed && (
-              <motion.span
-                initial={{ opacity: 0, width: 0 }}
-                animate={{ opacity: 1, width: 'auto' }}
-                exit={{ opacity: 0, width: 0 }}
-                transition={{ duration: 0.2 }}
-                className="overflow-hidden whitespace-nowrap"
-              >
-                {label}
-              </motion.span>
-            )}
-          </AnimatePresence>
+          {isActive && <span className="absolute left-0 top-0 bottom-0 w-[3px] bg-brand-600" />}
+          <Icon size={17} className="shrink-0" />
+          {!collapsed && <span className="whitespace-nowrap overflow-hidden">{label}</span>}
+          {collapsed && tip && (
+            <span role="tooltip" style={tip}
+              className="fixed -translate-y-1/2 z-50 px-3 py-1.5 rounded-md bg-ink-600 border border-ink-500 text-sm text-ink-50 whitespace-nowrap pointer-events-none">
+              {label}
+            </span>
+          )}
         </>
       )}
     </NavLink>
@@ -133,24 +130,23 @@ function NotificationBell({ collapsed }) {
       <Button
         onClick={() => { setOpen((o) => !o); if (!open) load(); }}
         variant="ghost" size="sm"
-        className="relative p-2 text-ink-300 hover:text-ink-50 hover:bg-white/[0.06] rounded-lg transition-colors"
+        className="relative h-9 w-9 !p-0 text-ink-300 hover:text-ink-50 rounded-md transition-colors"
         title="Notifications"
       >
         <Bell size={15} />
         {unread > 0 && (
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full animate-glow-pulse"
-            style={{ boxShadow: '0 0 6px rgba(239,68,68,0.8)' }} />
+          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-red-500 rounded-full" />
         )}
       </Button>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, x: -8, scale: 0.97 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: -8, scale: 0.97 }}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-full ml-2 bottom-0 w-80 bg-ink-700/95 backdrop-blur-sm border border-ink-500/70 rounded-xl shadow-[0_8px_32px_rgb(var(--c-shadow-pop))] z-50 overflow-hidden"
+            className="absolute right-0 top-full mt-2 w-80 bg-ink-700/95 backdrop-blur-sm border border-ink-500/70 rounded-xl shadow-[0_8px_32px_rgb(var(--c-shadow-pop))] z-50 overflow-hidden"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-ink-500/50 bg-ink-800/80">
               <span className="text-xs font-semibold text-ink-50 uppercase tracking-wide">Notifications</span>
@@ -185,6 +181,43 @@ function NotificationBell({ collapsed }) {
   );
 }
 
+/* ── Compte (avatar + menu) ──────────────────────────────────────────────────── */
+function UserMenu() {
+  const { user, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    function h(e) { if (ref.current && !ref.current.contains(e.target)) setOpen(false); }
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+  if (!user) return null;
+  const initials = (user.email || '?').slice(0, 2).toUpperCase();
+
+  return (
+    <div className="relative" ref={ref}>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
+        className="flex items-center gap-2.5 h-9 pl-1 pr-2 rounded-lg hover:bg-ink-600/60 transition-colors">
+        <span className="w-8 h-8 rounded-full bg-ink-700 border border-brand/40 text-brand text-xs font-bold flex items-center justify-center">{initials}</span>
+        <span className="hidden md:inline text-sm font-semibold text-ink-50 max-w-[180px] truncate">{user.email?.split('@')[0]}</span>
+        <ChevronDown size={14} className="text-ink-300" />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-full mt-2 w-60 ds-card z-50 overflow-hidden">
+          <div className="px-4 py-3 border-b border-ink-500">
+            <p className="text-xs text-ink-100 truncate">{user.email}</p>
+            <span className={clsx('inline-block mt-1.5 text-[10px] px-2 py-0.5 rounded font-semibold uppercase', roleBadge[user.role])}>{roleLabel[user.role]}</span>
+          </div>
+          <button type="button" role="menuitem" onClick={logout}
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-ink-200 hover:bg-red-500/10 hover:text-red-400 transition-colors">
+            <LogOut size={14} /> Se déconnecter
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ── Top search/command bar ──────────────────────────────────────────────────── */
 function TopBar({ onOpenCommand }) {
   const location = useLocation();
@@ -213,24 +246,16 @@ function TopBar({ onOpenCommand }) {
   const pageTitle = pageCrumbs[pageCrumbs.length - 1].label;
 
   return (
-    <div
-      className="h-14 shrink-0 flex items-center justify-between px-6 border-b border-ink-line"
-      style={{ background: 'rgb(var(--c-topbar))', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
-    >
-      <div className="flex items-center gap-4 flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-brand/60 shrink-0" />
-          <h2 className="text-sm font-semibold text-ink-100 tracking-tight leading-none">{pageTitle}</h2>
-        </div>
-        {pageCrumbs.length > 1 && (
-          <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-ink-800/40 border border-ink-600/40">
-            <span className="text-[10px] text-ink-400 font-medium">›</span>
-            {pageCrumbs.map((crumb, i) => i > 0 && (
-              <span key={crumb.to} className="text-xs text-ink-200 font-medium whitespace-nowrap">{crumb.label}</span>
-            ))}
-          </div>
+    <div className="h-16 shrink-0 flex items-center justify-between px-6 bg-ink-900">
+      <nav aria-label="Fil d'Ariane" className="flex items-center gap-2 min-w-0 text-lg">
+        {routeKey === '/backups/:id' && (
+          <>
+            <Link to="/backups" className="text-ink-300 hover:text-ink-50">Sauvegardes</Link>
+            <ChevronRight size={14} className="text-ink-400" />
+            <span className="font-semibold text-ink-50">{pageTitle}</span>
+          </>
         )}
-      </div>
+      </nav>
 
       <div className="flex items-center gap-2 shrink-0">
         {/* Search / Command palette trigger */}
@@ -238,9 +263,9 @@ function TopBar({ onOpenCommand }) {
           onClick={onOpenCommand}
           variant="ghost"
           size="sm"
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ink-700/60 border border-ink-600/50 text-ink-400 hover:text-ink-200 hover:border-ink-500 transition-all text-xs"
+          className="flex items-center gap-2 h-9 px-3 rounded-md text-ink-300 hover:text-ink-50 transition-colors !text-sm"
         >
-          <Search size={12} />
+          <Search size={15} />
           <span className="hidden sm:inline whitespace-nowrap">Rechercher</span>
           <kbd className="hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-ink-600 text-[10px] font-mono text-ink-300 border border-ink-500/50">
             <Command size={9} />K
@@ -249,6 +274,8 @@ function TopBar({ onOpenCommand }) {
 
         {/* Bascule thème clair / sombre */}
         <ThemeToggle />
+        <NotificationBell />
+        <UserMenu />
       </div>
     </div>
   );
@@ -333,8 +360,8 @@ function CommandPalette({ open, onClose }) {
 
 /* ── Layout principal ────────────────────────────────────────────────────────── */
 export default function Layout() {
-  const { user, logout }      = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sbc-nav') !== 'open');
+  useEffect(() => { localStorage.setItem('sbc-nav', collapsed ? 'rail' : 'open'); }, [collapsed]);
   const [cmdOpen, setCmdOpen] = useState(false);
 
   // Keyboard shortcut ⌘K / Ctrl+K
@@ -354,25 +381,20 @@ export default function Layout() {
 
       {/* ── Sidebar ───────────────────────────────────────────────────────────── */}
       <motion.aside
-        animate={{ width: collapsed ? 68 : 240 }}
+        animate={{ width: collapsed ? 64 : 232 }}
         transition={{ duration: 0.25, ease: [0.2, 0.8, 0.2, 1] }}
-        className="h-screen flex flex-col shrink-0 border-r border-ink-line relative z-20"
+        className="h-screen flex flex-col shrink-0 relative z-20"
         style={{
-          background: 'linear-gradient(180deg, rgb(var(--c-ink-900)) 0%, rgb(var(--c-ink-950)) 100%)',
+          background: 'rgb(var(--c-ink-900))',
         }}
       >
         {/* Logo */}
-        <div className="h-14 flex items-center px-4 border-b border-ink-line shrink-0">
+        <div className="h-16 flex items-center px-3.5 shrink-0">
           <div className="flex items-center gap-3 overflow-hidden min-w-0">
-            <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg"
-                 style={{
-                   background: 'linear-gradient(135deg, rgb(var(--c-brand-500) / 0.2) 0%, rgb(var(--c-accent-500) / 0.15) 100%)',
-                   border: '1px solid rgb(var(--c-brand-500) / 0.25)',
-                 }}
-            >
+            <div className="w-9 h-9 shrink-0 flex items-center justify-center">
               <img
                 src="/logo.png" alt="DATABLOCKNET"
-                className="w-6 h-6 object-contain"
+                className="w-8 h-8 object-contain"
               />
             </div>
             <AnimatePresence>
@@ -396,21 +418,9 @@ export default function Layout() {
 
         {/* Navigation */}
         <nav className="flex-1 py-4 overflow-y-auto overflow-x-hidden">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label} className="mb-5">
-              <AnimatePresence>
-                {!collapsed && (
-                  <motion.p
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="section-title mt-2 mb-2 ml-1"
-                  >
-                    {group.label}
-                  </motion.p>
-                )}
-              </AnimatePresence>
-              {collapsed && <div className="h-px bg-ink-line mx-2 mb-3 mt-2" />}
+          {NAV_GROUPS.map((group, i) => (
+            <div key={group.label} className={clsx(i > 0 && 'mt-6')}>
+              {!collapsed && <p className="section-title mb-1.5 px-5">{group.label}</p>}
               {group.items.map((item) => (
                 <NavItem key={item.to} {...item} collapsed={collapsed} />
               ))}
@@ -418,68 +428,20 @@ export default function Layout() {
           ))}
         </nav>
 
-        {/* User footer */}
-        {user && (
-          <div className={clsx('px-3 py-4 border-t border-ink-line shrink-0', collapsed && 'px-2')}>
-            {!collapsed ? (
-              <div className="flex items-center gap-2.5">
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border border-ink-500/30"
-                  style={{
-                    background: 'linear-gradient(135deg, rgb(var(--c-brand-500) / 0.25) 0%, rgb(var(--c-accent-500) / 0.18) 100%)',
-                  }}
-                >
-                  <span className="text-[12px] font-bold text-brand">{user.email?.[0]?.toUpperCase()}</span>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[12px] text-ink-100 truncate font-medium leading-none">{user.email}</p>
-                  <span className={clsx('text-[10px] px-2 py-0.5 rounded font-semibold uppercase tracking-tighter', roleBadge[user.role])}>
-                    {roleLabel[user.role]}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <NotificationBell />
-                  <Button
-                    onClick={logout}
-                    variant="ghost" size="sm"
-                    className="p-2 text-ink-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
-                    title="Se déconnecter"
-                  >
-                    <LogOut size={13} />
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <div className="flex flex-col items-center gap-1.5">
-                <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 border border-ink-500/30"
-                     style={{
-                       background: 'linear-gradient(135deg, rgb(var(--c-brand-500) / 0.25) 0%, rgb(var(--c-accent-500) / 0.18) 100%)',
-                     }}
-                >
-                  <span className="text-[11px] font-bold text-brand">{user.email?.[0]?.toUpperCase()}</span>
-                </div>
-                <NotificationBell />
-                <Button
-                  onClick={logout}
-                  variant="ghost" size="sm"
-                  className="p-2 text-ink-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"
-                  title="Se déconnecter"
-                >
-                  <LogOut size={13} />
-                </Button>
-              </div>
+        <div className="shrink-0 p-3 flex justify-center">
+          <Button
+            onClick={() => setCollapsed((c) => !c)}
+            variant="ghost" size="sm"
+            aria-label={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+            title={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+            className={clsx(
+              'h-9 rounded-md flex items-center justify-center gap-2 text-xs text-ink-300 hover:text-ink-50 hover:bg-ink-600 transition-colors',
+              collapsed ? 'w-10' : 'w-full',
             )}
-          </div>
-        )}
-
-        {/* Collapse toggle */}
-        <Button
-          onClick={() => setCollapsed((c) => !c)}
-          variant="ghost" size="sm"
-          className="absolute -right-2.5 top-20 w-7 h-7 bg-ink-700/80 border border-ink-600/60 rounded-full flex items-center justify-center text-ink-300 hover:text-ink-50 hover:bg-ink-600 transition-all shadow-md z-30 backdrop-blur-sm"
-        >
-          {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
-        </Button>
+          >
+            {collapsed ? <ChevronRight size={14} /> : <><ChevronLeft size={14} />Replier</>}
+          </Button>
+        </div>
       </motion.aside>
 
       {/* ── Main content ─────────────────────────────────────────────────────── */}
