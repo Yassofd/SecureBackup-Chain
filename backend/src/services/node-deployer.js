@@ -3,6 +3,7 @@
 const path = require('path');
 const fs   = require('fs');
 const { execSync } = require('child_process');
+const { sh } = require('../utils/sh');
 
 const { getPorts, getOrgNames } = require('./port-allocator');
 const { generateCompose }       = require('./compose-generator');
@@ -43,10 +44,10 @@ const STEPS = [
 ];
 
 /** Lance une commande fabric-tools via docker run en tant qu'admin de l'orgN. */
-function fabricRun(orgNum, cmd) {
+async function fabricRun(orgNum, cmd) {
   const { org, domain } = getOrgNames(orgNum);
   const ports = getPorts(orgNum);
-  return execSync([
+  return await sh([
     'docker run --rm',
     `--network ${DOCKER_NETWORK}`,
     `-v "${HOST_NETWORK_DIR}/crypto-config:/etc/hyperledger/crypto-config"`,
@@ -97,7 +98,7 @@ async function deployNode(options, onEvent) {
   try {
     // ── 1. Génération crypto ───────────────────────────────────────────────────
     emit('crypto', { log: `Génération des certificats pour ${org}…` });
-    const cryptoResult = generateOrgCrypto(orgNum);
+    const cryptoResult = await generateOrgCrypto(orgNum);
     emit('crypto', { log: cryptoResult.alreadyExists ? `Certificats ${org} déjà présents` : `Certificats ${org} générés` });
 
     // ── 2. Mise à jour du channel Fabric ──────────────────────────────────────
@@ -130,10 +131,10 @@ async function deployNode(options, onEvent) {
     // ── 4. Pull des images Docker ──────────────────────────────────────────────
     emit('pull', { log: 'Téléchargement des images Docker…' });
     try {
-      const pullOut = execSync(
+      const pullOut = await sh(
         `docker compose -f "${composePath}" --env-file "${envPath}" pull 2>&1`,
         { cwd: NETWORK_DIR, stdio: 'pipe', timeout: 300_000 },
-      ).toString();
+      );
       emit('pull', { log: pullOut.split('\n').filter(Boolean).slice(-3).join(' | ') || 'Images prêtes' });
     } catch (e) {
       emit('pull', { log: `Avertissement pull : ${e.message.slice(0, 150)}`, warn: true });
@@ -141,25 +142,25 @@ async function deployNode(options, onEvent) {
 
     // ── 5. Démarrage des conteneurs ────────────────────────────────────────────
     emit('start', { log: `Démarrage des conteneurs pour ${org}…` });
-    const startOut = execSync(
+    const startOut = await sh(
       `docker compose -f "${composePath}" --env-file "${envPath}" up -d 2>&1`,
       { cwd: NETWORK_DIR, stdio: 'pipe', timeout: 120_000 },
-    ).toString();
+    );
     emit('start', { log: startOut.trim().split('\n').slice(-3).join(' | ') || 'Commande envoyée' });
 
     await new Promise((r) => setTimeout(r, 10_000));
-    const psOut = execSync(
+    const psOut = await sh(
       `docker compose -f "${composePath}" --env-file "${envPath}" ps --format "table {{.Name}}\\t{{.Status}}" 2>&1`,
       { cwd: NETWORK_DIR, stdio: 'pipe' },
-    ).toString().trim();
+    );
     const runningCount = (psOut.match(/Up|running/gi) || []).length;
     emit('start', { log: `${runningCount} conteneur(s) actif(s)` });
 
     if (runningCount === 0) {
-      const logsOut = execSync(
+      const logsOut = await sh(
         `docker compose -f "${composePath}" --env-file "${envPath}" logs --tail=20 2>&1`,
         { cwd: NETWORK_DIR, stdio: 'pipe' },
-      ).toString();
+      );
       throw new Error(`Aucun conteneur actif.\n${logsOut.slice(0, 500)}`);
     }
 
@@ -204,7 +205,7 @@ async function deployNode(options, onEvent) {
     if (fs.existsSync(blockPath)) {
       emit('join', { log: `Jointure de peer0.${lower} au channel ${CHANNEL}…` });
       try {
-        fabricRun(orgNum, `peer channel join -b /etc/hyperledger/channel-artifacts/backupchannel.block`);
+        await fabricRun(orgNum, `peer channel join -b /etc/hyperledger/channel-artifacts/backupchannel.block`);
         emit('join', { log: `peer0.${lower} a rejoint ${CHANNEL}` });
       } catch (e) {
         emit('join', { log: `Jointure échouée — ${e.message.slice(0, 200)}`, warn: true });
@@ -219,14 +220,14 @@ async function deployNode(options, onEvent) {
     if (fs.existsSync(ccPackage)) {
       emit('ccinstall', { log: `Installation du chaincode sur peer0.${lower}…` });
       try {
-        fabricRun(orgNum, `peer lifecycle chaincode install /etc/hyperledger/channel-artifacts/backup-cc.tar.gz`);
+        await fabricRun(orgNum, `peer lifecycle chaincode install /etc/hyperledger/channel-artifacts/backup-cc.tar.gz`);
         emit('ccinstall', { log: `Chaincode installé sur peer0.${lower}` });
       } catch (e) {
         emit('ccinstall', { log: `Installation chaincode échouée — ${e.message.slice(0, 200)}`, warn: true });
       }
       // Récupérer le Package ID (idempotent si déjà installé)
       try {
-        const qiOut = fabricRun(orgNum, 'peer lifecycle chaincode queryinstalled').toString();
+        const qiOut = (await fabricRun(orgNum, 'peer lifecycle chaincode queryinstalled')).toString();
         installedPkgId = qiOut.match(/Package ID: ([^\n,]+)/)?.[1]?.trim() || null;
       } catch (_) {}
     } else {
@@ -240,7 +241,7 @@ async function deployNode(options, onEvent) {
     let currentSeq = 1;
     const activeOrgs = Array.from({ length: orgNum }, (_, i) => i + 1);
     try {
-      const qcOut = fabricRun(1, `peer lifecycle chaincode querycommitted --channelID ${CHANNEL} --name ${CC_NAME}`).toString();
+      const qcOut = (await fabricRun(1, `peer lifecycle chaincode querycommitted --channelID ${CHANNEL} --name ${CC_NAME}`)).toString();
       currentSeq = parseInt(qcOut.match(/Sequence: (\d+)/)?.[1] || '1');
 
       if (!installedPkgId) throw new Error('Package ID inconnu — impossible d\'approuver');
@@ -249,7 +250,7 @@ async function deployNode(options, onEvent) {
       const prevOrgs      = activeOrgs.filter(n => n !== orgNum);
       const currentPolicy = buildPolicy(prevOrgs.length ? prevOrgs : [1]);
 
-      fabricRun(orgNum,
+      await fabricRun(orgNum,
         `peer lifecycle chaincode approveformyorg ${ORDERER_FLAGS}` +
         ` --channelID ${CHANNEL} --name ${CC_NAME}` +
         ` --version ${CC_VERSION} --package-id "${installedPkgId}"` +
@@ -279,7 +280,7 @@ async function deployNode(options, onEvent) {
       let approvedCount = 0;
       for (const n of activeOrgs) {
         try {
-          fabricRun(n,
+          await fabricRun(n,
             `peer lifecycle chaincode approveformyorg ${ORDERER_FLAGS}` +
             ` --channelID ${CHANNEL} --name ${CC_NAME}` +
             ` --version ${CC_VERSION} --package-id "${installedPkgId}"` +
@@ -309,7 +310,7 @@ async function deployNode(options, onEvent) {
         return `--peerAddresses peer0.${d}:${p.peer} --tlsRootCertFiles /etc/hyperledger/crypto-config/peerOrganizations/${d}/peers/peer0.${d}/tls/ca.crt`;
       }).join(' ');
 
-      fabricRun(1,
+      await fabricRun(1,
         `peer lifecycle chaincode commit ${ORDERER_FLAGS}` +
         ` --channelID ${CHANNEL} --name ${CC_NAME}` +
         ` --version ${CC_VERSION} --sequence ${newSeq}` +
@@ -325,7 +326,7 @@ async function deployNode(options, onEvent) {
     return { success: true };
 
   } catch (err) {
-    // execSync(... 2>&1) met la vraie cause dans err.stdout, pas dans err.message
+    // sh(... 2>&1) met la vraie cause dans err.stdout, pas dans err.message
     const detail = err.stdout ? `${err.message}\n${err.stdout.toString().trim().split('\n').slice(-10).join('\n')}` : err.message;
     logger.error(`[node-deployer] Erreur : ${detail}`);
     onEvent({ step: 'error', label: 'Erreur', progress: 0, error: detail, log: `ERREUR : ${detail}` });
@@ -342,7 +343,7 @@ async function stopNode(orgNum) {
   const envPath     = path.join(NETWORK_DIR, `.env.node${orgNum}`);
   if (!fs.existsSync(composePath)) return;
   try {
-    execSync(
+    await sh(
       `docker compose -f "${composePath}" --env-file "${envPath}" down -v 2>&1`,
       { cwd: NETWORK_DIR, stdio: 'pipe', timeout: 60_000 },
     );
@@ -383,7 +384,7 @@ async function pauseNode(orgNum) {
   const names = getContainerNames(composePath);
   if (!names.length) throw new Error(`Aucun container_name trouvé pour org${orgNum}`);
   // --time 3 : réduit le délai SIGTERM→SIGKILL de 10s à 3s par conteneur
-  execSync(`docker stop --time 3 ${names.join(' ')} 2>&1`, { stdio: 'pipe', timeout: 60_000 });
+  await sh(`docker stop --time 3 ${names.join(' ')} 2>&1`, { stdio: 'pipe', timeout: 60_000 });
 }
 
 /**
@@ -395,7 +396,7 @@ async function startNode(orgNum) {
   if (!fs.existsSync(composePath)) throw new Error(`Fichier compose introuvable pour org${orgNum}`);
   const names = getContainerNames(composePath);
   if (!names.length) throw new Error(`Aucun container_name trouvé pour org${orgNum}`);
-  execSync(`docker start ${names.join(' ')} 2>&1`, { stdio: 'pipe', timeout: 60_000 });
+  await sh(`docker start ${names.join(' ')} 2>&1`, { stdio: 'pipe', timeout: 60_000 });
 }
 
 module.exports = { deployNode, stopNode, pauseNode, startNode, getContainerStatus, STEPS };

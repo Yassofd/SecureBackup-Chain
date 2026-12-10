@@ -129,12 +129,16 @@ function NodeRow({ node, accent, onDelete, onStatusChange }) {
   const [actionErr, setActionErr] = useState(null);
 
   const handleDelete = async () => {
-    if (!confirm(`Supprimer Org${node.orgNum} et arrêter ses conteneurs Docker ?`)) return;
+    if (!confirm(`Supprimer Org${node.orgNum} ?\n\nSon orderer sera retiré du cluster Raft, puis ses conteneurs et leurs données seront effacés.`)) return;
+    setActionErr(null);
     setDeleting(true);
     try {
       await deploymentApi.deleteNode(node.id);
       onDelete();
-    } catch (_) { setDeleting(false); }
+    } catch (e) {
+      setActionErr(e?.response?.data?.error || e.message || 'Erreur');
+      setDeleting(false);
+    }
   };
 
   const handleStop = async () => {

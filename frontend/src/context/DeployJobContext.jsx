@@ -25,48 +25,66 @@ export function DeployJobProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ id, orgNum }));
 
     const patch = (fn) => setJob((j) => (j && j.id === id ? fn(j) : j));
-    try {
-      const resp = await fetch(`${BASE}/deployment/jobs/${id}/stream`, {
-        headers: { Authorization: `Bearer ${token()}` }, signal: ctrl.signal,
-      });
-      if (!resp.ok) { localStorage.removeItem(STORAGE_KEY); setJob(null); return; }
-      const rd = resp.body.getReader();
-      const dec = new TextDecoder();
-      let buf = '';
-      let finished = false;
-      for (;;) {
-        const { done, value } = await rd.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const parts = buf.split('\n\n');
-        buf = parts.pop();
-        for (const part of parts) {
-          const line = part.replace(/^data: /, '').trim();
-          if (!line) continue;
-          let evt;
-          try { evt = JSON.parse(line); } catch { continue; }
-          if (evt.done) {
-            finished = true;
-            patch((j) => ({ ...j, status: evt.status === 'error' ? 'error' : 'done', progress: evt.status === 'error' ? j.progress : 100 }));
-            setVersion((v) => v + 1);
-            continue;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    // Une coupure réseau n'interrompt pas le déploiement (il tourne côté serveur) :
+    // on se reconnecte, le serveur rejoue tous les événements depuis le début.
+    let failures = 0;
+    while (!ctrl.signal.aborted) {
+      try {
+        const resp = await fetch(`${BASE}/deployment/jobs/${id}/stream`, {
+          headers: { Authorization: `Bearer ${token()}` }, signal: ctrl.signal,
+        });
+        // Job inconnu (backend redémarré) ou session expirée : plus rien à suivre
+        if (resp.status === 404 || resp.status === 401) { localStorage.removeItem(STORAGE_KEY); setJob(null); return; }
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+        const rd = resp.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '';
+        let first = true;
+        for (;;) {
+          const { done, value } = await rd.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const parts = buf.split('\n\n');
+          buf = parts.pop();
+          for (const part of parts) {
+            const line = part.replace(/^data: /, '').trim();
+            if (!line) continue;
+            let evt;
+            try { evt = JSON.parse(line); } catch { continue; }
+            if (first) { first = false; failures = 0; patch((j) => ({ ...j, events: [] })); }
+            if (evt.done) {
+              patch((j) => ({ ...j, status: evt.status === 'error' ? 'error' : 'done', progress: evt.status === 'error' ? j.progress : 100 }));
+              setVersion((v) => v + 1);
+              return;
+            }
+            patch((j) => ({
+              ...j,
+              progress: typeof evt.progress === 'number' && evt.progress > 0 ? Math.max(j.progress, evt.progress) : j.progress,
+              label: evt.label || j.label,
+              events: evt.log || evt.error
+                ? [...j.events, {
+                    type: evt.step === 'error' ? 'ERROR' : evt.success ? 'SUCCESS' : evt.warn ? 'WARN' : 'LOG',
+                    text: evt.log || evt.error,
+                  }]
+                : j.events,
+            }));
           }
-          patch((j) => ({
-            ...j,
-            progress: typeof evt.progress === 'number' && evt.progress > 0 ? Math.max(j.progress, evt.progress) : j.progress,
-            label: evt.label || j.label,
-            events: evt.log || evt.error
-              ? [...j.events, {
-                  type: evt.step === 'error' ? 'ERROR' : evt.success ? 'SUCCESS' : evt.warn ? 'WARN' : 'LOG',
-                  text: evt.log || evt.error,
-                }]
-              : j.events,
-          }));
         }
+      } catch (e) {
+        if (e.name === 'AbortError') return;
       }
-      if (!finished) patch((j) => (j.status === 'running' ? { ...j, status: 'error', label: 'Connexion au suivi interrompue' } : j));
-    } catch (e) {
-      if (e.name !== 'AbortError') patch((j) => ({ ...j, status: 'error', label: 'Connexion au suivi interrompue' }));
+      // Flux terminé sans événement final : nouvelle tentative (≈ 3 min au maximum)
+      failures += 1;
+      if (failures > 60) {
+        patch((j) => ({ ...j, status: 'error', label: 'Suivi perdu — vérifiez la liste des nœuds' }));
+        setVersion((v) => v + 1);
+        return;
+      }
+      patch((j) => ({ ...j, label: 'Reconnexion au suivi…' }));
+      await wait(3000);
     }
   }, []);
 

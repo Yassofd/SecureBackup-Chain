@@ -2,7 +2,7 @@
 
 const path = require('path');
 const fs   = require('fs');
-const { execSync } = require('child_process');
+const { sh } = require('../utils/sh');
 
 const { CRYPTO_DIR, NETWORK_DIR, generateOrgConfigtxJson, generateOrdererOrgMspJson } = require('./crypto-generator');
 const { getPorts } = require('./port-allocator');
@@ -20,7 +20,7 @@ const ORG1_DOMAIN = 'org1.example.com';
  * Lance une commande fabric-tools via docker run en tant qu'adminN.
  * signerOrgNum : org dont on utilise les credentials (default 1).
  */
-function fabricRun(cmd, signerOrgNum = 1) {
+async function fabricRun(cmd, signerOrgNum = 1) {
   const n      = signerOrgNum;
   const domain = `org${n}.example.com`;
   const ports  = n === 1 ? { peer: 7051 } : getPorts(n);
@@ -37,7 +37,7 @@ function fabricRun(cmd, signerOrgNum = 1) {
     'hyperledger/fabric-tools:2.5.4',
     cmd,
   ].join(' ');
-  return execSync(fullCmd, { stdio: 'pipe' });
+  return await sh(fullCmd, { stdio: 'pipe' });
 }
 
 const ORDERER_FLAGS = [
@@ -59,19 +59,19 @@ async function addOrgToChannel(orgNum) {
 
   try {
     // 1. Récupérer le config block courant
-    fabricRun(
+    await fabricRun(
       `peer channel fetch config "${workDirCont}/config_block.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`,
     );
 
     // 2. Décoder en JSON
-    const decoded = fabricRun(
+    const decoded = await fabricRun(
       `configtxlator proto_decode --input "${workDirCont}/config_block.pb" --type common.Block`,
     );
     const block  = JSON.parse(decoded.toString());
     const config = block.data.data[0].payload.data.config;
 
     // 3. Générer le JSON MSP du nouvel org
-    const orgMspJson = generateOrgConfigtxJson(orgNum);
+    const orgMspJson = await generateOrgConfigtxJson(orgNum);
 
     // 4. Construire la config modifiée
     const modified = JSON.parse(JSON.stringify(config));
@@ -92,12 +92,12 @@ async function addOrgToChannel(orgNum) {
     fs.writeFileSync(path.join(workDirNode, 'modified_config.json'), JSON.stringify(modified));
 
     // 6. Encoder + compute_update
-    fabricRun(`configtxlator proto_encode --input "${workDirCont}/config.json" --type common.Config --output "${workDirCont}/original.pb"`);
-    fabricRun(`configtxlator proto_encode --input "${workDirCont}/modified_config.json" --type common.Config --output "${workDirCont}/modified.pb"`);
-    fabricRun(`configtxlator compute_update --channel_id ${CHANNEL} --original "${workDirCont}/original.pb" --updated "${workDirCont}/modified.pb" --output "${workDirCont}/config_update.pb"`);
+    await fabricRun(`configtxlator proto_encode --input "${workDirCont}/config.json" --type common.Config --output "${workDirCont}/original.pb"`);
+    await fabricRun(`configtxlator proto_encode --input "${workDirCont}/modified_config.json" --type common.Config --output "${workDirCont}/modified.pb"`);
+    await fabricRun(`configtxlator compute_update --channel_id ${CHANNEL} --original "${workDirCont}/original.pb" --updated "${workDirCont}/modified.pb" --output "${workDirCont}/config_update.pb"`);
 
     // 7. Enveloppe
-    const updateDecoded = fabricRun(
+    const updateDecoded = await fabricRun(
       `configtxlator proto_decode --input "${workDirCont}/config_update.pb" --type common.ConfigUpdate`,
     );
     const envelope = {
@@ -107,7 +107,7 @@ async function addOrgToChannel(orgNum) {
       },
     };
     fs.writeFileSync(path.join(workDirNode, 'update_envelope.json'), JSON.stringify(envelope));
-    fabricRun(`configtxlator proto_encode --input "${workDirCont}/update_envelope.json" --type common.Envelope --output "${workDirCont}/update_envelope.pb"`);
+    await fabricRun(`configtxlator proto_encode --input "${workDirCont}/update_envelope.json" --type common.Envelope --output "${workDirCont}/update_envelope.pb"`);
 
     // 8. Signer avec TOUS les orgs existants, puis soumettre
     // (politique MAJORITY : floor(N/2)+1 signatures requises ; on en fournit N)
@@ -119,11 +119,11 @@ async function addOrgToChannel(orgNum) {
     // Chaque org existant signe (signconfigtx) sauf le dernier qui signe via channel update
     for (const n of existingOrgNums.slice(0, -1)) {
       logger.info(`[channel-updater] signconfigtx Org${n}MSP`);
-      fabricRun(`peer channel signconfigtx -f "${workDirCont}/update_envelope.pb"`, n);
+      await fabricRun(`peer channel signconfigtx -f "${workDirCont}/update_envelope.pb"`, n);
     }
     const submitterOrg = existingOrgNums[existingOrgNums.length - 1] || 1;
     logger.info(`[channel-updater] channel update (signer+submit) Org${submitterOrg}MSP`);
-    fabricRun(`peer channel update -f "${workDirCont}/update_envelope.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`, submitterOrg);
+    await fabricRun(`peer channel update -f "${workDirCont}/update_envelope.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`, submitterOrg);
 
     return { success: true };
   } finally {
@@ -135,10 +135,10 @@ async function addOrgToChannel(orgNum) {
  * Lance une commande fabric-tools signée par l'admin de l'org ORDERER N.
  * Nécessaire pour modifier /Channel/Orderer (consenters Raft, MSP orderer).
  */
-function fabricRunAsOrdererAdmin(cmd, signerOrgNum = 1) {
+async function fabricRunAsOrdererAdmin(cmd, signerOrgNum = 1) {
   const n      = signerOrgNum;
   const domain = `org${n}.example.com`;
-  return execSync([
+  return await sh([
     'docker run --rm',
     `--network ${DOCKER_NETWORK}`,
     `-v "${HOST_CRYPTO}:/etc/hyperledger/crypto-config"`,
@@ -169,10 +169,10 @@ async function addOrdererToRaft(orgNum) {
 
   try {
     // 1. Récupérer le config block courant
-    fabricRun(`peer channel fetch config "${workDirCont}/config_block.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`);
+    await fabricRun(`peer channel fetch config "${workDirCont}/config_block.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`);
 
     // 2. Décoder le block
-    const decoded = fabricRun(
+    const decoded = await fabricRun(
       `configtxlator proto_decode --input "${workDirCont}/config_block.pb" --type common.Block`,
     );
     const block  = JSON.parse(decoded.toString());
@@ -206,18 +206,18 @@ async function addOrdererToRaft(orgNum) {
     });
 
     // Ajouter le MSP orderer dans /Channel/Orderer/groups (pour que les peers connaissent l'org)
-    modified.channel_group.groups.Orderer.groups[mspKey] = generateOrdererOrgMspJson(orgNum);
+    modified.channel_group.groups.Orderer.groups[mspKey] = await generateOrdererOrgMspJson(orgNum);
 
     // 7. Encoder + compute_update
     fs.writeFileSync(path.join(workDirNode, 'config.json'),          JSON.stringify(config));
     fs.writeFileSync(path.join(workDirNode, 'modified_config.json'), JSON.stringify(modified));
 
-    fabricRun(`configtxlator proto_encode --input "${workDirCont}/config.json" --type common.Config --output "${workDirCont}/original.pb"`);
-    fabricRun(`configtxlator proto_encode --input "${workDirCont}/modified_config.json" --type common.Config --output "${workDirCont}/modified.pb"`);
-    fabricRun(`configtxlator compute_update --channel_id ${CHANNEL} --original "${workDirCont}/original.pb" --updated "${workDirCont}/modified.pb" --output "${workDirCont}/config_update.pb"`);
+    await fabricRun(`configtxlator proto_encode --input "${workDirCont}/config.json" --type common.Config --output "${workDirCont}/original.pb"`);
+    await fabricRun(`configtxlator proto_encode --input "${workDirCont}/modified_config.json" --type common.Config --output "${workDirCont}/modified.pb"`);
+    await fabricRun(`configtxlator compute_update --channel_id ${CHANNEL} --original "${workDirCont}/original.pb" --updated "${workDirCont}/modified.pb" --output "${workDirCont}/config_update.pb"`);
 
     // 9. Enveloppe
-    const updateDecoded = fabricRun(
+    const updateDecoded = await fabricRun(
       `configtxlator proto_decode --input "${workDirCont}/config_update.pb" --type common.ConfigUpdate`,
     );
     const envelope = {
@@ -227,7 +227,7 @@ async function addOrdererToRaft(orgNum) {
       },
     };
     fs.writeFileSync(path.join(workDirNode, 'update_envelope.json'), JSON.stringify(envelope));
-    fabricRun(`configtxlator proto_encode --input "${workDirCont}/update_envelope.json" --type common.Envelope --output "${workDirCont}/update_envelope.pb"`);
+    await fabricRun(`configtxlator proto_encode --input "${workDirCont}/update_envelope.json" --type common.Envelope --output "${workDirCont}/update_envelope.pb"`);
 
     // 9b. Reconstruire le bundle TLS CA (monté dans tous les orderers via CLUSTER_ROOTCAS)
     rebuildOrdererClusterCaBundle();
@@ -242,13 +242,92 @@ async function addOrdererToRaft(orgNum) {
 
     for (const n of ordererSigners.slice(0, -1)) {
       logger.info(`[channel-updater] Raft signconfigtx Org${n}OrdererMSP`);
-      fabricRunAsOrdererAdmin(`peer channel signconfigtx -f "${workDirCont}/update_envelope.pb"`, n);
+      await fabricRunAsOrdererAdmin(`peer channel signconfigtx -f "${workDirCont}/update_envelope.pb"`, n);
     }
     const ordererSubmitter = ordererSigners[ordererSigners.length - 1];
     logger.info(`[channel-updater] Raft channel update (sign+submit) Org${ordererSubmitter}OrdererMSP`);
-    fabricRunAsOrdererAdmin(`peer channel update -f "${workDirCont}/update_envelope.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`, ordererSubmitter);
+    await fabricRunAsOrdererAdmin(`peer channel update -f "${workDirCont}/update_envelope.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`, ordererSubmitter);
 
     return { success: true };
+  } finally {
+    fs.rmSync(workDirNode, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Retire l'orderer de l'OrgN du cluster Raft (consenter + MSP orderer du channel).
+ * À appeler AVANT d'arrêter ses conteneurs : sinon le cluster compte un membre absent.
+ * dryRun : calcule la mise à jour sans la signer ni la soumettre.
+ */
+async function removeOrdererFromRaft(orgNum, { dryRun = false } = {}) {
+  if (orgNum === 1) throw new Error("L'orderer principal (Org1) ne peut pas être retiré");
+  const host   = `orderer.org${orgNum}.example.com`;
+  const mspKey = `Org${orgNum}OrdererMSP`;
+
+  const workDirName = `raft_remove_org${orgNum}_${Date.now()}`;
+  const workDirNode = path.join(CRYPTO_DIR, workDirName);
+  const workDirCont = `/etc/hyperledger/crypto-config/${workDirName}`;
+  fs.mkdirSync(workDirNode, { recursive: true });
+
+  try {
+    await fabricRun(`peer channel fetch config "${workDirCont}/config_block.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`);
+    const decoded = await fabricRun(
+      `configtxlator proto_decode --input "${workDirCont}/config_block.pb" --type common.Block`,
+    );
+    const config = JSON.parse(decoded.toString()).data.data[0].payload.data.config;
+
+    const consenters = config.channel_group.groups.Orderer.values.ConsensusType.value.metadata.consenters;
+    const remaining  = consenters.filter((c) => c.host !== host);
+    const groups     = config.channel_group.groups.Orderer.groups || {};
+    if (remaining.length === consenters.length && !groups[mspKey]) {
+      return { removed: false, consenters: consenters.map((c) => c.host) };
+    }
+
+    // Garde-fou : il faut une majorité d'orderers en marche dans le cluster résultant
+    const running = (await sh(`docker ps --format '{{.Names}}'`)).split('\n');
+    const alive   = remaining.filter((c) => running.includes(c.host)).length;
+    const needed  = Math.floor(remaining.length / 2) + 1;
+    if (alive < needed) {
+      throw new Error(`Quorum Raft insuffisant : ${alive}/${remaining.length} orderers en marche, ${needed} requis. Démarrez les nœuds arrêtés avant de supprimer.`);
+    }
+
+    const modified = JSON.parse(JSON.stringify(config));
+    modified.channel_group.groups.Orderer.values.ConsensusType.value.metadata.consenters = remaining;
+    delete modified.channel_group.groups.Orderer.groups[mspKey];
+
+    fs.writeFileSync(path.join(workDirNode, 'config.json'),          JSON.stringify(config));
+    fs.writeFileSync(path.join(workDirNode, 'modified_config.json'), JSON.stringify(modified));
+    await fabricRun(`configtxlator proto_encode --input "${workDirCont}/config.json" --type common.Config --output "${workDirCont}/original.pb"`);
+    await fabricRun(`configtxlator proto_encode --input "${workDirCont}/modified_config.json" --type common.Config --output "${workDirCont}/modified.pb"`);
+    await fabricRun(`configtxlator compute_update --channel_id ${CHANNEL} --original "${workDirCont}/original.pb" --updated "${workDirCont}/modified.pb" --output "${workDirCont}/config_update.pb"`);
+    const updateDecoded = await fabricRun(
+      `configtxlator proto_decode --input "${workDirCont}/config_update.pb" --type common.ConfigUpdate`,
+    );
+    const summary = { removed: true, consenters: remaining.map((c) => c.host) };
+    if (dryRun) return { ...summary, dryRun: true };
+
+    const envelope = {
+      payload: {
+        header: { channel_header: { channel_id: CHANNEL, type: 2 } },
+        data:   { config_update: JSON.parse(updateDecoded.toString()) },
+      },
+    };
+    fs.writeFileSync(path.join(workDirNode, 'update_envelope.json'), JSON.stringify(envelope));
+    await fabricRun(`configtxlator proto_encode --input "${workDirCont}/update_envelope.json" --type common.Envelope --output "${workDirCont}/update_envelope.pb"`);
+
+    // Signatures : tous les orgs orderer présents avant la mise à jour (politique MAJORITY)
+    const ordererNums = Object.keys(groups)
+      .map((k) => parseInt(k.replace('Org', '').replace('OrdererMSP', ''), 10))
+      .filter((n) => !isNaN(n))
+      .sort((a, b) => a - b);
+    const signers   = ordererNums.length > 0 ? ordererNums : [1];
+    const submitter = signers.includes(1) ? 1 : signers[signers.length - 1];
+    for (const n of signers.filter((x) => x !== submitter)) {
+      await fabricRunAsOrdererAdmin(`peer channel signconfigtx -f "${workDirCont}/update_envelope.pb"`, n);
+    }
+    await fabricRunAsOrdererAdmin(`peer channel update -f "${workDirCont}/update_envelope.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`, submitter);
+    logger.info(`[channel-updater] ${host} retiré du cluster Raft (${remaining.length} consenters)`);
+    return summary;
   } finally {
     fs.rmSync(workDirNode, { recursive: true, force: true });
   }
@@ -280,7 +359,7 @@ async function joinOrdererToChannel(orgNum) {
     //    En cas d'échec (quorum perdu), utiliser le block de genèse local.
     let blockFileCont;
     try {
-      fabricRun(
+      await fabricRun(
         `peer channel fetch config "${workDirCont}/config_block.pb" -c ${CHANNEL} ${ORDERER_FLAGS}`,
       );
       blockFileCont = `${workDirCont}/config_block.pb`;
@@ -315,7 +394,7 @@ async function joinOrdererToChannel(orgNum) {
     ].join(' ');
 
     logger.info(`[channel-updater] osnadmin channel join Org${orgNum} sur port ${adminPort}`);
-    execSync(joinCmd, { stdio: 'pipe' });
+    await sh(joinCmd, { stdio: 'pipe' });
 
     return { success: true };
   } finally {
@@ -346,4 +425,4 @@ function rebuildOrdererClusterCaBundle() {
   logger.info(`[channel-updater] Bundle TLS CA orderer reconstruit (${certs.length} CA)`);
 }
 
-module.exports = { addOrgToChannel, addOrdererToRaft, joinOrdererToChannel, rebuildOrdererClusterCaBundle };
+module.exports = { addOrgToChannel, addOrdererToRaft, removeOrdererFromRaft, joinOrdererToChannel, rebuildOrdererClusterCaBundle };

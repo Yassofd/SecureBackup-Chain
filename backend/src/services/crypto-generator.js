@@ -3,7 +3,7 @@
 const path = require('path');
 const fs   = require('fs');
 const os   = require('os');
-const { execSync } = require('child_process');
+const { sh } = require('../utils/sh');
 
 const NETWORK_DIR = path.resolve(__dirname, '../../../network');
 const CRYPTO_DIR  = path.join(NETWORK_DIR, 'crypto-config');
@@ -17,7 +17,7 @@ const HOST_CRYPTO      = path.join(HOST_PROJECT_DIR, 'network', 'crypto-config')
  * Lance une commande fabric-tools via `docker run` en utilisant le socket Docker monté.
  * Compatible Alpine (pas besoin de binaires glibc locaux).
  */
-function fabricTools(cmd) {
+async function fabricTools(cmd) {
   const fullCmd = [
     'docker run --rm',
     `--network ${process.env.DOCKER_NETWORK || 'securebackup-net'}`,
@@ -26,13 +26,13 @@ function fabricTools(cmd) {
     'hyperledger/fabric-tools:2.5.4',
     cmd,
   ].join(' ');
-  return execSync(fullCmd, { stdio: 'pipe' }).toString();
+  return sh(fullCmd, { stdio: 'pipe' });
 }
 
 /**
  * Génère les certificats pour un nouvel org via `cryptogen extend` (docker run).
  */
-function generateOrgCrypto(orgNum) {
+async function generateOrgCrypto(orgNum) {
   const lower  = `org${orgNum}`;
   const domain = `${lower}.example.com`;
 
@@ -62,7 +62,7 @@ OrdererOrgs:
   fs.writeFileSync(tmpYaml, cryptoYaml);
 
   try {
-    execSync(
+    await sh(
       [
         'docker run --rm',
         `--network ${process.env.DOCKER_NETWORK || 'securebackup-net'}`,
@@ -82,7 +82,7 @@ OrdererOrgs:
 /**
  * Génère le JSON de définition de l'org pour configtxlator (channel update).
  */
-function generateOrgConfigtxJson(orgNum) {
+async function generateOrgConfigtxJson(orgNum) {
   const lower  = `org${orgNum}`;
   const domain = `${lower}.example.com`;
   const { getPorts } = require('./port-allocator');
@@ -117,7 +117,7 @@ function generateOrgConfigtxJson(orgNum) {
   fs.writeFileSync(path.join(tmpDir, 'configtx.yaml'), configtxYaml);
 
   try {
-    const out = execSync(
+    const out = await sh(
       [
         'docker run --rm',
         `--network ${process.env.DOCKER_NETWORK || 'securebackup-net'}`,
@@ -137,7 +137,7 @@ function generateOrgConfigtxJson(orgNum) {
  * Génère le JSON de définition de l'org ORDERER pour configtxlator (channel update Raft).
  * Inclut les OrdererEndpoints pour que les peers sachent où livrer les blocs.
  */
-function generateOrdererOrgMspJson(orgNum) {
+async function generateOrdererOrgMspJson(orgNum) {
   const { getPorts } = require('./port-allocator');
   const domain  = `org${orgNum}.example.com`;
   const mspName = `Org${orgNum}OrdererMSP`;
@@ -168,7 +168,7 @@ function generateOrdererOrgMspJson(orgNum) {
   fs.writeFileSync(path.join(tmpDir, 'configtx.yaml'), configtxYaml);
 
   try {
-    const out = execSync([
+    const out = await sh([
       'docker run --rm',
       `--network ${process.env.DOCKER_NETWORK || 'securebackup-net'}`,
       `-v "${HOST_CRYPTO}:/etc/hyperledger/crypto-config"`,

@@ -9,6 +9,7 @@ const logger = require('../utils/logger');
 const requireRole    = require('../middleware/role');
 const { deployNode, stopNode, pauseNode, startNode, getContainerStatus, STEPS } = require('../services/node-deployer');
 const { reconnect, disconnect } = require('../services/fabric');
+const { removeOrdererFromRaft } = require('../services/channel-updater');
 const db = require('../services/db');
 
 const router = Router();
@@ -115,15 +116,33 @@ router.post('/nodes', requireRole('admin'), async (req, res, next) => {
 });
 
 // ── DELETE /api/deployment/nodes/:id ─────────────────────────────────────────
-// Arrête les conteneurs locaux et supprime l'entrée DB.
+// Retire l'orderer du cluster Raft, puis arrête les conteneurs et supprime l'entrée DB.
+// En cas d'échec du retrait, rien n'est supprimé.
+let removing = false;
 router.delete('/nodes/:id', requireRole('admin'), async (req, res, next) => {
   try {
     const node = await db.fabricNode.findUnique({ where: { id: req.params.id } });
-    if (node) {
+    if (!node) return res.json({ ok: true });
+    if (node.orgNum === 1) return res.status(400).json({ error: 'Le nœud principal ne peut pas être supprimé' });
+    if (removing || [...jobs.values()].some((j) => j.status === 'running')) {
+      return res.status(409).json({ error: 'Un déploiement ou une suppression est déjà en cours' });
+    }
+
+    removing = true;
+    try {
+      try {
+        await removeOrdererFromRaft(node.orgNum);
+      } catch (e) {
+        const detail = (e.stderr || '').toString().trim().split('\n').slice(-1)[0] || e.message;
+        logger.error(`[deployment] retrait Raft org${node.orgNum} : ${e.message}`);
+        return res.status(409).json({ error: `Retrait du cluster Raft impossible, nœud conservé : ${detail.slice(0, 300)}` });
+      }
       await stopNode(node.orgNum).catch(() => {});
       await db.fabricNode.delete({ where: { id: node.id } });
-    }
-    res.json({ ok: true });
+      reconnect().catch((e) => logger.warn(`[deployment] reconnect fabric: ${e.message}`));
+      logger.info(`[deployment] nœud org${node.orgNum} supprimé par ${req.user?.email}`);
+      res.json({ ok: true });
+    } finally { removing = false; }
   } catch (err) { next(err); }
 });
 
