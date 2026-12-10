@@ -274,4 +274,4 @@ async function reconnect() {
   await getGateway();
 }
 
-module.exports = { submitTransaction, evaluateTransaction, healthCheck, disconnect, reconnect };
+module.exports = { submitTransaction, evaluateTransaction, healthCheck, disconnect, reconnect, getContract };

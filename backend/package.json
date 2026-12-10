@@ -11,7 +11,11 @@
     "seed:admin": "node scripts/seed-admin.js",
     "import:admin": "node scripts/import-admin.js",
     "lab:ransomware": "node scripts/ransomware-lab.js",
-    "test:ransomware": "node scripts/ransomware-live-test.js"
+    "test:ransomware": "node scripts/ransomware-live-test.js",
+    "eval:perf": "node scripts/eval/e1-performance.js",
+    "eval:integrity": "node scripts/eval/e2-integrity.js",
+    "eval:availability": "node scripts/eval/e3-availability.js",
+    "eval:audit": "node scripts/eval/e4-audit-tamper.js"
   },
   "keywords": [],
   "author": "",
