@@ -6,7 +6,7 @@ import {
   Server, CloudUpload, CalendarClock, Bell, ClipboardList, Network,
   Boxes, Activity, ChevronLeft, ChevronRight, ChevronDown, Search, Settings,
   Users, ShieldCheck, Cpu, RotateCcw, Command, HardDriveDownload,
-  Sparkles, Crown, X,
+  Sparkles, Crown, X, User as UserIcon,
 } from 'lucide-react';
 import clsx from 'clsx';
 import ThemeToggle from './ThemeToggle';
@@ -204,10 +204,15 @@ function UserMenu() {
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-full mt-2 w-60 ds-card z-50 overflow-hidden">
-          <div className="px-4 py-3 border-b border-ink-500">
+          <Link to="/profile" role="menuitem" onClick={() => setOpen(false)}
+            className="block px-4 py-3 border-b border-ink-500 hover:bg-ink-600/50 transition-colors">
             <p className="text-xs text-ink-100 truncate">{user.email}</p>
             <span className={clsx('inline-block mt-1.5 text-[10px] px-2 py-0.5 rounded font-semibold uppercase', roleBadge[user.role])}>{roleLabel[user.role]}</span>
-          </div>
+          </Link>
+          <Link to="/profile" role="menuitem" onClick={() => setOpen(false)}
+            className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-ink-200 hover:bg-ink-600/50 hover:text-ink-50 transition-colors">
+            <UserIcon size={14} /> Mon profil
+          </Link>
           <button type="button" role="menuitem" onClick={logout}
             className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-ink-200 hover:bg-red-500/10 hover:text-red-400 transition-colors">
             <LogOut size={14} /> Se déconnecter
@@ -238,6 +243,7 @@ function TopBar({ onOpenCommand }) {
     '/security':      [{ label: 'Dashboard', to: '/' }, { label: 'Sécurité', to: '/security' }],
     '/settings':      [{ label: 'Dashboard', to: '/' }, { label: 'Paramètres', to: '/settings' }],
     '/notifications': [{ label: 'Dashboard', to: '/' }, { label: 'Notifications', to: '/notifications' }],
+    '/profile':       [{ label: 'Dashboard', to: '/' }, { label: 'Mon profil', to: '/profile' }],
   };
 
   // Routes dynamiques (/backups/<id>) : la clé du dictionnaire est '/backups/:id'
@@ -297,6 +303,7 @@ const ALL_PAGES = [
   { label: 'Utilisateurs',    to: '/users',         icon: Users },
   { label: 'Sécurité',        to: '/security',      icon: ShieldCheck },
   { label: 'Paramètres',      to: '/settings',      icon: Settings },
+  { label: 'Mon profil',      to: '/profile',       icon: UserIcon },
 ];
 
 function CommandPalette({ open, onClose }) {

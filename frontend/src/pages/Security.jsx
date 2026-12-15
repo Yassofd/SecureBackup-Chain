@@ -9,7 +9,7 @@ import { Input, Textarea, Select } from '../components/ui/Input';
 import { PageHead, SubNav, IconPanel, ProgressBar } from '../components/ui/Hax';
 
 /* ── MFA Section ──────────────────────────────────────────────────────────── */
-function MfaSection({ onState }) {
+export function MfaSection({ onState }) {
   const [step, setStep]     = useState('idle'); // idle | enabling | confirming | disabling
   const [qr, setQr]         = useState('');
   const [secret, setSecret] = useState('');
@@ -102,7 +102,7 @@ function MfaSection({ onState }) {
 }
 
 /* ── Change password ─────────────────────────────────────────────────────── */
-function ChangePasswordSection() {
+export function ChangePasswordSection() {
   const [form, setForm]     = useState({ current: '', next: '', confirm: '' });
   const [show, setShow]     = useState(false);
   const [loading, setLoading] = useState(false);

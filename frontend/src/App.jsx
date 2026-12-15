@@ -22,6 +22,7 @@ import Monitoring from './pages/Monitoring';
 import Security from './pages/Security';
 import Settings from './pages/Settings';
 import Users from './pages/Users';
+import Profile from './pages/Profile';
 
 function AppRoutes() {
   const [status, setStatus] = useState(null);
@@ -77,6 +78,7 @@ function AppRoutes() {
         <Route path="security" element={<Security />} />
         <Route path="settings" element={<Settings />} />
         <Route path="users" element={<Users />} />
+        <Route path="profile" element={<Profile />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
