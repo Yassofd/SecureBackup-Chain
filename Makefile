@@ -4,7 +4,7 @@
 # ══════════════════════════════════════════════════════════════════════════════
 
 .PHONY: help install start stop restart status logs logs-backend logs-fabric \
-        backup update shell-backend shell-db reset-password purge init-network \
+        backup update shell-backend shell-db reset-password purge purge-eval bench init-network \
         fix-docker-net fix-stack fix-raft fix-chaincode test-ransomware lab-ransomware
 
 # Couleurs
@@ -232,6 +232,12 @@ shell-backend: ## Ouvrir un shell dans le conteneur backend
 
 shell-db: ## Ouvrir psql dans la base de données
 	@docker compose exec db psql -U securebackup -d securebackup
+
+bench: ## Banc d'évaluation E1 à E4 (essai réduit ; FULL=1 pour le protocole complet)
+	@FULL=$(FULL) bash scripts/bench.sh
+
+purge-eval: ## Supprimer l'instance d'évaluation (DRY=1 pour simuler, ALL=1 avec son dossier)
+	@DRY=$(DRY) ALL=$(ALL) bash scripts/purge-eval.sh
 
 purge: ## ⚠ SUPPRIME TOUT, tous les nœuds (irréversible ; DRY=1 pour simuler)
 	@DRY=$(DRY) bash scripts/purge.sh
