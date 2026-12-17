@@ -233,10 +233,5 @@ shell-backend: ## Ouvrir un shell dans le conteneur backend
 shell-db: ## Ouvrir psql dans la base de données
 	@docker compose exec db psql -U securebackup -d securebackup
 
-purge: ## ⚠ SUPPRIME TOUT (données incluses) — irréversible
-	@echo "  ⚠  Cette commande supprime TOUTES les données (blockchain, fichiers, base de données)."
-	@read -rp "  Tapez 'CONFIRMER' pour continuer : " CONFIRM; \
-	[ "$$CONFIRM" = "CONFIRMER" ] || (echo "  Annulé."; exit 1)
-	@docker compose down -v --remove-orphans
-	@rm -rf network/crypto-config network/channel-artifacts network/wallet backend/wallet
-	@echo "  ✓ Environnement purgé"
+purge: ## ⚠ SUPPRIME TOUT, tous les nœuds (irréversible ; DRY=1 pour simuler)
+	@DRY=$(DRY) bash scripts/purge.sh

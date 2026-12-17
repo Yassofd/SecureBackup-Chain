@@ -38,6 +38,13 @@ services:
     image: hyperledger/fabric-orderer:2.5.4
     container_name: orderer.${domain}
     hostname: orderer.${domain}
+    # Un orderer arrêté ne doit pas geler la boucle Raft : sans ces options, résoudre le nom
+    # d'un conteneur arrêté prend ~17 s (DNS externes de l'hôte) alors que le délai d'élection est de 5 s
+    dns_opt:
+      - timeout:1
+      - attempts:1
+    dns_search:
+      - .
     restart: unless-stopped
     environment:
       - FABRIC_LOGGING_SPEC=INFO
@@ -54,6 +61,10 @@ services:
       - ORDERER_GENERAL_CLUSTER_CLIENTCERTIFICATE=/var/hyperledger/orderer/tls/server.crt
       - ORDERER_GENERAL_CLUSTER_CLIENTPRIVATEKEY=/var/hyperledger/orderer/tls/server.key
       - ORDERER_GENERAL_CLUSTER_ROOTCAS=[/var/hyperledger/orderer/cluster-ca-bundle.crt]
+      # Un orderer injoignable ne doit pas retarder les battements Raft vers les autres :
+      # délais de connexion courts (défauts Fabric 5 s / 7 s > délai d'élection de 5 s)
+      - ORDERER_GENERAL_CLUSTER_DIALTIMEOUT=\${ORDERER_CLUSTER_DIAL_TIMEOUT:-1s}
+      - ORDERER_GENERAL_CLUSTER_RPCTIMEOUT=\${ORDERER_CLUSTER_RPC_TIMEOUT:-2s}
       - ORDERER_ADMIN_TLS_ENABLED=true
       - ORDERER_ADMIN_TLS_CERTIFICATE=/var/hyperledger/orderer/tls/server.crt
       - ORDERER_ADMIN_TLS_PRIVATEKEY=/var/hyperledger/orderer/tls/server.key

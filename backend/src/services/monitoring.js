@@ -13,21 +13,22 @@ const WATCHED_CONTAINERS = [
   { name: 'ca.org1.example.com',      type: 'ca',        org: 'Org1', port: 7054 },
   { name: 'couchdb0',                 type: 'couchdb',   org: 'Org1', port: 5984 },
   { name: 'ipfs0',                    type: 'ipfs',      org: 'Org1', port: 5001 },
-  // Nœud 2 — Org2
-  { name: 'orderer.org2.example.com', type: 'orderer',   org: 'Org2', port: 8050 },
-  { name: 'peer0.org2.example.com',   type: 'peer',      org: 'Org2', port: 8051 },
-  { name: 'ca.org2.example.com',      type: 'ca',        org: 'Org2', port: 8054 },
-  { name: 'couchdb1',                 type: 'couchdb',   org: 'Org2', port: 6984 },
-  { name: 'ipfs1',                    type: 'ipfs',      org: 'Org2', port: 5002 },
-  // Nœud 3 — Org3
-  { name: 'orderer.org3.example.com', type: 'orderer',   org: 'Org3', port: 9050 },
-  { name: 'peer0.org3.example.com',   type: 'peer',      org: 'Org3', port: 9051 },
-  { name: 'ca.org3.example.com',      type: 'ca',        org: 'Org3', port: 9054 },
-  { name: 'couchdb2',                 type: 'couchdb',   org: 'Org3', port: 7984 },
-  { name: 'ipfs2',                    type: 'ipfs',      org: 'Org3', port: 5003 },
   // Partagé
   { name: 'backup-cc',                type: 'chaincode', org: null,   port: null },
 ];
+
+// Nœuds 2 à 9 : noms et ports déduits du numéro d'organisation (voir port-allocator)
+for (let n = 2; n <= 9; n++) {
+  const base = 6000 + n * 1000;
+  const org = `Org${n}`;
+  WATCHED_CONTAINERS.splice(WATCHED_CONTAINERS.length - 1, 0,
+    { name: `orderer.org${n}.example.com`, type: 'orderer', org, port: base + 50 },
+    { name: `peer0.org${n}.example.com`,   type: 'peer',    org, port: base + 51 },
+    { name: `ca.org${n}.example.com`,      type: 'ca',      org, port: base + 54 },
+    { name: `couchdb${n - 1}`,             type: 'couchdb', org, port: 5984 + (n - 1) * 1000 },
+    { name: `ipfs${n - 1}`,                type: 'ipfs',    org, port: 5000 + n },
+  );
+}
 
 let intervalHandle = null;
 const prevStatus = {};
